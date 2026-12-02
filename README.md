@@ -4,8 +4,9 @@
 
 ## Status saat ini
 
-- Demo Next.js memakai data contoh fiktif; papan peserta contoh hanya menampilkan alias dan poin sintetis.
-- Tidak ada pendaftaran, backend, unggah karya, komentar, atau penyimpanan poin nyata; Supabase belum dihubungkan. Jangan memasukkan data pribadi atau karya siswa.
+- Demo Next.js memakai data contoh fiktif; papan peserta hanya menampilkan alias dan poin sintetis.
+- Form Masuk/Daftar kini dapat dicoba sebagai simulasi lokal; gunakan alias dan kata sandi demo. Tidak ada akun nyata, backend, unggah karya, komentar, atau penyimpanan poin; Supabase belum dihubungkan.
+- Jangan masukkan nama lengkap, sekolah, kontak, kata sandi asli, atau karya siswa. Isian demo hanya bertahan di memori tab dan hilang saat halaman dimuat ulang.
 - Branch aktif `arena/2f6357bf-bestari-kids` sudah dipush ke GitHub.
 - Deploy Vercel berstatus **READY** pada [bestari-kids.vercel.app](https://bestari-kids.vercel.app), tetapi ditandai privat/protected; akses umum belum terverifikasi. Auto-deploy dari push Git saat ini nonaktif.
 - Pendaftaran, publikasi identitas, atau leaderboard peserta nyata menunggu tinjauan hukum/privasi, persetujuan wali, moderasi, serta kesiapan keamanan dan operator.

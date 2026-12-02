@@ -23,7 +23,7 @@ import {
   UsersRound,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 type Artwork = {
   id: string;
@@ -34,6 +34,10 @@ type Artwork = {
   likes: number;
   tag: string;
 };
+
+type AccountMode = "login" | "register";
+type DemoAccount = { alias: string; password: string };
+type DemoAccountAction = (alias: string, password: string) => string | null;
 
 const artworks: Artwork[] = [
   {
@@ -208,36 +212,45 @@ function ArtworkVisual({ artwork, compact = false }: { artwork: Artwork; compact
   );
 }
 
-function Modal({ kind, onClose }: { kind: "account" | "upload" | "about"; onClose: () => void }) {
-  const copy = {
-    account: {
-      eyebrow: "Akun peserta · belum aktif",
-      title: "Jelajahi demo tanpa mendaftar",
-      description:
-        "Contoh karya dan papan fiktif dapat dilihat tanpa akun setelah demo dibuka. Tombol ini belum membuka registrasi; akun dan pendaftaran siswa nyata belum aktif.",
-      icon: <UsersRound size={22} />,
-      steps: ["Lihat karya dan papan peserta fiktif", "Demo tidak meminta data pribadi", "Registrasi anak menunggu izin wali dan tinjauan keselamatan"],
-      note: "Formulir tidak mengirim atau menyimpan data. Jangan masukkan nama, kontak, atau karya siswa.",
-    },
-    upload: {
-      eyebrow: "Kirim karya",
-      title: "Ruang unggah sedang disiapkan",
-      description:
-        "Dalam versi uji coba ini, karya di galeri hanya ilustrasi fiktif. Fitur unggah baru dibuka setelah alur izin, moderasi, dan perlindungan anak siap.",
-      icon: <Upload size={22} />,
-      steps: ["Pendamping membantu memeriksa izin", "Karya masuk antrean moderasi", "Kurator memberi umpan balik"],
-      note: "Silakan uji navigasi dan dashboard; belum ada berkas yang diunggah atau disimpan.",
-    },
-    about: {
-      eyebrow: "Tentang Bestari Kids",
-      title: "Tempat karya dirayakan, proses dihargai",
-      description:
-        "Bestari Kids dirancang sebagai ruang apresiasi seni dan budaya bagi peserta didik TK/PAUD hingga SMA serta mahasiswa. Akses anak mengikuti gate usia, persetujuan wali, dan kurasi yang membangun.",
-      icon: <Sparkles size={22} />,
-      steps: ["Apresiasi proses, bukan popularitas", "Poin transparan dan terbatas", "Privasi anak sebagai pengaturan awal"],
-      note: "Saat ini yang tersedia adalah purwarupa untuk ditinjau. Data dan karya pada layar sepenuhnya fiktif.",
-    },
-  }[kind];
+function Modal({
+  kind,
+  onClose,
+  currentAlias,
+  initialAccountMode,
+  onSignIn,
+  onRegister,
+  onSignOut,
+}: {
+  kind: "account" | "upload" | "about";
+  onClose: () => void;
+  currentAlias: string | null;
+  initialAccountMode: AccountMode;
+  onSignIn: DemoAccountAction;
+  onRegister: DemoAccountAction;
+  onSignOut: () => void;
+}) {
+  const [accountMode, setAccountMode] = useState<AccountMode>(initialAccountMode);
+  const [alias, setAlias] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [accountError, setAccountError] = useState("");
+  const copy = kind === "upload" ? {
+    eyebrow: "Kirim karya",
+    title: "Ruang unggah sedang disiapkan",
+    description:
+      "Dalam versi uji coba ini, karya di galeri hanya ilustrasi fiktif. Fitur unggah baru dibuka setelah alur izin, moderasi, dan perlindungan anak siap.",
+    icon: <Upload size={22} />,
+    steps: ["Pendamping membantu memeriksa izin", "Karya masuk antrean moderasi", "Kurator memberi umpan balik"],
+    note: "Silakan uji navigasi dan dashboard; belum ada berkas yang diunggah atau disimpan.",
+  } : kind === "about" ? {
+    eyebrow: "Tentang Bestari Kids",
+    title: "Tempat karya dirayakan, proses dihargai",
+    description:
+      "Bestari Kids dirancang sebagai ruang apresiasi seni dan budaya bagi peserta didik TK/PAUD hingga SMA serta mahasiswa. Akses anak mengikuti gate usia, persetujuan wali, dan kurasi yang membangun.",
+    icon: <Sparkles size={22} />,
+    steps: ["Apresiasi proses, bukan popularitas", "Poin transparan dan terbatas", "Privasi anak sebagai pengaturan awal"],
+    note: "Saat ini yang tersedia adalah purwarupa untuk ditinjau. Data dan karya pada layar sepenuhnya fiktif.",
+  } : null;
 
   const dialogRef = useRef<HTMLElement | null>(null);
 
@@ -281,28 +294,125 @@ function Modal({ kind, onClose }: { kind: "account" | "upload" | "about"; onClos
     };
   }, [onClose]);
 
+  const fillDemoAccount = () => {
+    setAccountMode("login");
+    setAlias("seniman017");
+    setPassword("demo017!");
+    setAccountError("");
+  };
+
+  const chooseAccountMode = (mode: AccountMode) => {
+    setAccountMode(mode);
+    setAlias("");
+    setPassword("");
+    setConfirmPassword("");
+    setAccountError("");
+  };
+
+  const leaveDemoSession = () => {
+    onSignOut();
+    setAlias("");
+    setPassword("");
+    setConfirmPassword("");
+    setAccountError("");
+  };
+
+  const submitAccount = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setAccountError("");
+    const cleanAlias = alias.trim();
+    if (!/^[a-zA-Z][a-zA-Z0-9_-]{2,19}$/.test(cleanAlias)) {
+      setAccountError("Gunakan alias demo 3–20 karakter: huruf, angka, garis bawah, atau tanda hubung. Jangan masukkan nama, email, atau nomor HP.");
+      return;
+    }
+    if (password.length < 8) {
+      setAccountError("Kata sandi demo harus minimal 8 karakter. Gunakan kata sandi fiktif, bukan kata sandi pribadi.");
+      return;
+    }
+    if (accountMode === "register" && password !== confirmPassword) {
+      setAccountError("Kedua kata sandi demo belum sama.");
+      return;
+    }
+
+    const error = accountMode === "login" ? onSignIn(cleanAlias, password) : onRegister(cleanAlias, password);
+    if (error) setAccountError(error);
+  };
+
   return (
     <div className="modal-backdrop">
       <section ref={dialogRef} className="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description" tabIndex={-1}>
         <button className="icon-button modal-close" data-dialog-close type="button" onClick={onClose} aria-label="Tutup dialog">
           <X size={19} />
         </button>
-        <div className="modal-icon">{copy.icon}</div>
-        <span className="eyebrow">{copy.eyebrow}</span>
-        <h2 id="modal-title">{copy.title}</h2>
-        <p id="modal-description">{copy.description}</p>
-        <ol className="modal-steps">
-          {copy.steps.map((step, index) => (
-            <li key={step}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              {step}
-            </li>
-          ))}
-        </ol>
-        <div className="modal-note"><ShieldCheck size={17} /> <span>{copy.note}</span></div>
-        <button className="button button-primary button-wide" type="button" onClick={onClose}>
-          Mengerti <ArrowRight size={17} />
-        </button>
+        {kind === "account" ? (
+          <>
+            <div className="modal-icon"><UsersRound size={22} /></div>
+            <span className="eyebrow">SIMULASI AKUN · DEMO SAJA</span>
+            <h2 id="modal-title">Masuk atau daftar demo</h2>
+            <p id="modal-description">Form untuk mencoba alur masuk dan pendaftaran. Tidak ada server atau akun sungguhan di baliknya.</p>
+
+            {currentAlias && (
+              <div className="account-session" role="status">
+                <span className="account-session-icon"><Check size={15} /></span>
+                <div><strong>Sesi demo aktif</strong><small>Masuk sebagai {currentAlias}. Sesi hanya ada di halaman ini.</small></div>
+                <button type="button" onClick={leaveDemoSession}>Keluar</button>
+              </div>
+            )}
+
+            <div className="account-tabs" role="group" aria-label="Pilih alur akun demo">
+              <button type="button" className={accountMode === "login" ? "active" : ""} aria-pressed={accountMode === "login"} onClick={() => chooseAccountMode("login")}>Masuk</button>
+              <button type="button" className={accountMode === "register" ? "active" : ""} aria-pressed={accountMode === "register"} onClick={() => chooseAccountMode("register")}>Daftar</button>
+            </div>
+
+            <form className="account-form" onSubmit={submitAccount} noValidate>
+              <label className="account-field" htmlFor="demo-alias">
+                <span>Alias demo</span>
+                <input id="demo-alias" name="demo-alias" type="text" inputMode="text" autoComplete="off" autoCapitalize="none" maxLength={20} minLength={3} placeholder="contoh: seniman017" value={alias} onChange={(event) => setAlias(event.target.value)} required />
+                <small>Gunakan nama samaran; bukan nama lengkap, email, atau nomor HP.</small>
+              </label>
+              <label className="account-field" htmlFor="demo-password">
+                <span>Kata sandi demo</span>
+                <input id="demo-password" name="demo-password" type="password" autoComplete="off" minLength={8} maxLength={128} placeholder="Khusus untuk simulasi" value={password} onChange={(event) => setPassword(event.target.value)} required />
+                <small>Jangan gunakan kata sandi asli atau yang dipakai di layanan lain.</small>
+              </label>
+              {accountMode === "register" && (
+                <label className="account-field" htmlFor="demo-password-confirm">
+                  <span>Ulangi kata sandi demo</span>
+                  <input id="demo-password-confirm" name="demo-password-confirm" type="password" autoComplete="off" minLength={8} maxLength={128} placeholder="Ketik ulang kata sandi demo" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+                </label>
+              )}
+              {accountError && <p className="account-error" role="alert">{accountError}</p>}
+              <button className="button button-primary button-wide" type="submit">{accountMode === "login" ? "Masuk ke demo" : "Buat akun demo"} <ArrowRight size={17} /></button>
+            </form>
+
+            {accountMode === "login" && (
+              <div className="account-demo-access">
+                <div><strong>Akun contoh siap dicoba</strong><small>Alias: seniman017 · Sandi: demo017!</small></div>
+                <button className="button button-outline" type="button" onClick={fillDemoAccount}>Isi contoh</button>
+              </div>
+            )}
+            <div className="account-safety-note"><ShieldCheck size={16} /><span>Semua isian hanya diproses di memori tab; tidak dikirim ke server atau disimpan ke database/penyimpanan browser, dan hilang saat halaman dimuat ulang. Jangan masukkan data pelajar atau kredensial pribadi.</span></div>
+          </>
+        ) : (
+          <>
+            <div className="modal-icon">{copy?.icon}</div>
+            <span className="eyebrow">{copy?.eyebrow}</span>
+            <h2 id="modal-title">{copy?.title}</h2>
+            <p id="modal-description">{copy?.description}</p>
+            <ol className="modal-steps">
+              {copy?.steps.map((step, index) => (
+                <li key={step}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+            <div className="modal-note"><ShieldCheck size={17} /> <span>{copy?.note}</span></div>
+            <button className="button button-primary button-wide" type="button" onClick={onClose}>
+              Mengerti <ArrowRight size={17} />
+            </button>
+          </>
+        )}
       </section>
     </div>
   );
@@ -310,6 +420,9 @@ function Modal({ kind, onClose }: { kind: "account" | "upload" | "about"; onClos
 
 export default function Home() {
   const [modal, setModal] = useState<"account" | "upload" | "about" | null>(null);
+  const [initialAccountMode, setInitialAccountMode] = useState<AccountMode>("login");
+  const [demoAccounts, setDemoAccounts] = useState<DemoAccount[]>([{ alias: "seniman017", password: "demo017!" }]);
+  const [sessionAlias, setSessionAlias] = useState<string | null>(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [pointsTab, setPointsTab] = useState<"summary" | "history">("summary");
   const [likes, setLikes] = useState<Record<string, boolean>>({});
@@ -317,10 +430,48 @@ export default function Home() {
 
   const closeModal = useCallback(() => setModal(null), []);
 
+  const notify = (message: string) => {
+    setToast(message);
+    window.setTimeout(() => setToast(""), 3500);
+  };
+
   const openDashboard = () => {
     setPointsTab("summary");
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     document.getElementById("dashboard-demo")?.scrollIntoView({ behavior, block: "center" });
+  };
+
+  const openAccount = (mode: AccountMode) => {
+    setInitialAccountMode(mode);
+    setModal("account");
+    setMobileMenu(false);
+  };
+
+  const signInDemo: DemoAccountAction = (alias, password) => {
+    const account = demoAccounts.find((item) => item.alias.toLowerCase() === alias.toLowerCase() && item.password === password);
+    if (!account) return "Alias atau kata sandi demo tidak cocok. Coba akun contoh atau buat akun demo baru.";
+    setSessionAlias(account.alias);
+    setModal(null);
+    window.setTimeout(openDashboard, 80);
+    notify(`Sesi demo aktif sebagai ${account.alias}; belum tersimpan.`);
+    return null;
+  };
+
+  const registerDemo: DemoAccountAction = (alias, password) => {
+    if (demoAccounts.some((item) => item.alias.toLowerCase() === alias.toLowerCase())) {
+      return "Alias itu sudah dipakai di sesi demo ini. Coba alias lain atau masuk dengan akun tersebut.";
+    }
+    setDemoAccounts((current) => [...current, { alias, password }]);
+    setSessionAlias(alias);
+    setModal(null);
+    window.setTimeout(openDashboard, 80);
+    notify(`Akun demo ${alias} dibuat untuk sesi ini saja; data tidak tersimpan.`);
+    return null;
+  };
+
+  const signOutDemo = () => {
+    setSessionAlias(null);
+    notify("Sesi demo ditutup. Tidak ada akun atau data yang disimpan.");
   };
 
   const addLike = (id: string) => {
@@ -330,6 +481,8 @@ export default function Home() {
   };
 
   const closeMenu = () => setMobileMenu(false);
+  const dashboardAlias = sessionAlias ?? "Seniman #024";
+  const dashboardInitial = dashboardAlias.charAt(0).toUpperCase();
 
   return (
     <div id="beranda">
@@ -355,8 +508,8 @@ export default function Home() {
             <a href="#cara-kerja" onClick={closeMenu}>Cara kerja</a>
           </nav>
           <div className="nav-actions">
-            <button className="button button-quiet nav-login" type="button" onClick={() => setModal("account")}>Masuk</button>
-            <button className="button button-primary nav-join" type="button" onClick={() => setModal("account")}>
+            <button className="button button-quiet nav-login" type="button" onClick={() => openAccount("login")}>Masuk</button>
+            <button className="button button-primary nav-join" type="button" onClick={() => openAccount("register")}>
               Daftar <ArrowUpRight size={16} />
             </button>
           </div>
@@ -475,8 +628,8 @@ export default function Home() {
           <section className="dashboard-card" id="dashboard-demo" aria-labelledby="dashboard-title">
             <div className="dashboard-topline">
               <div className="dashboard-person">
-                <div className="avatar avatar-demo">A</div>
-                <div><span className="small-label">DASHBOARD CONTOH</span><h3 id="dashboard-title">Halo, Seniman #024 <span className="verified"><BadgeCheck size={14} /></span></h3></div>
+                <div className="avatar avatar-demo">{dashboardInitial}</div>
+                <div><span className="small-label">{sessionAlias ? "SESI DEMO AKTIF" : "DASHBOARD CONTOH"}</span><h3 id="dashboard-title">Halo, {dashboardAlias} <span className="verified"><BadgeCheck size={14} /></span></h3></div>
               </div>
               <span className="demo-account-pill"><span /> akun fiktif</span>
             </div>
@@ -620,12 +773,12 @@ export default function Home() {
       <section className="closing-cta section-wrap">
         <div className="closing-sun" aria-hidden="true"><Sparkles size={30} /></div>
         <div><span className="eyebrow">SETIAP IDE PANTAS DIRAYAKAN</span><h2>Temukan ruang untuk<br /><em>menjadi berani.</em></h2><p>Jelajahi purwarupa dan bantu kami menyempurnakan pengalaman Bestari Kids.</p></div>
-        <div className="closing-actions"><button className="button button-primary" type="button" onClick={() => setModal("account")}>Lihat alur pendaftaran <ArrowUpRight size={16} /></button><button className="button button-outline" type="button" onClick={() => setModal("upload")}>Tentang kirim karya <Upload size={16} /></button></div>
+        <div className="closing-actions"><button className="button button-primary" type="button" onClick={() => openAccount("register")}>Coba daftar demo <ArrowUpRight size={16} /></button><button className="button button-outline" type="button" onClick={() => setModal("upload")}>Tentang kirim karya <Upload size={16} /></button></div>
       </section>
 
       <section className="demo-note section-wrap" id="catatan-demo">
         <div className="demo-note-icon"><ShieldCheck size={20} /></div>
-        <div><strong>Catatan penting untuk uji coba</strong><p>Ini purwarupa visual dengan data fiktif. Pendaftaran, unggah, komentar, dan penyimpanan poin nyata belum aktif. Jangan memasukkan data pribadi atau karya siswa. Akses anak dan pengumpulan data nyata hanya dibuka setelah persyaratan hukum, persetujuan, moderasi, dan keamanan siap.</p></div>
+        <div><strong>Catatan penting untuk uji coba</strong><p>Ini purwarupa visual dengan data fiktif. Form Masuk/Daftar hanya simulasi lokal, tanpa akun nyata atau penyimpanan persisten; unggah, komentar, dan poin nyata belum aktif. Jangan memasukkan data pribadi, kredensial asli, atau karya siswa. Akses anak dan pengumpulan data nyata hanya dibuka setelah persyaratan hukum, persetujuan, moderasi, dan keamanan siap.</p></div>
         <span className="demo-note-badge">MODE DEMO</span>
       </section>
       </main>
@@ -640,7 +793,7 @@ export default function Home() {
         <div className="footer-bottom section-wrap"><span>© 2026 Bestari Kids · Purwarupa uji coba</span><span>Data demo sepenuhnya fiktif <span className="footer-dot">✳</span> Dibuat untuk berkarya dengan aman</span></div>
       </footer>
 
-      {modal && <Modal kind={modal} onClose={closeModal} />}
+      {modal && <Modal kind={modal} onClose={closeModal} currentAlias={sessionAlias} initialAccountMode={initialAccountMode} onSignIn={signInDemo} onRegister={registerDemo} onSignOut={signOutDemo} />}
       {toast && <div className="toast-message" role="status"><Check size={16} />{toast}</div>}
     </div>
   );
