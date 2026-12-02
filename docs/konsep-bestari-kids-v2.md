@@ -2,7 +2,7 @@
 
 **Tanggal:** 2 Desember 2026
 **Tagline:** “BERKARYA DAN BERSENANG-SENANG”
-**Status:** Demo data fiktif sudah dipush ke GitHub (commit `941eddd`) dan deploy Vercel berstatus **READY** pada target production. Deployment ditandai privat/protected; akses publik belum terverifikasi. Tidak ada backend/Supabase atau data anak nyata.
+**Status:** Demo data fiktif sudah dipush ke GitHub dan deploy Vercel berstatus **READY**, tetapi masih privat/protected. Pengguna meminta akses demo terbuka dan papan peserta; UI papan hanya memakai alias/nilai sintetik. Pendaftaran, unggah, Supabase, dan data anak nyata belum aktif.
 **Disusun oleh:** Tim Arena (riset publik per Desember 2026)
 
 > Dokumen ini adalah bahan diskusi, **bukan nasihat hukum**. Sebelum peluncuran, verifikasi seluruh poin kepatuhan kepada penasihat hukum dan Komdigi.
@@ -121,7 +121,7 @@ Anda memilih **GitHub, Supabase, Vercel, dan free tier terkait** sebagai opsi pi
 
 - Target mencakup SD, SMP, SMA/MA, mahasiswa, dan **rubrik puisi TK/PAUD**. Pendaftaran siswa dapat dibantu orang tua/wali atau guru; persetujuan wali tetap wajib. Perlu legal/policy gate khusus sebelum kelompok usia dini atau anak di bawah 16 mengakses layanan.
 - Pisahkan **poin/lencana progres** dari **hadiah bulanan juri**. Hadiah boleh berupa uang tunai atau alat tulis/alat lukis sesuai keputusan Anda, tetapi poin tidak otomatis ditukar menjadi uang.
-- Dashboard siswa memperlihatkan jumlah poin, sumber/riwayat, progres bulanan dan pencapaian berikutnya agar memotivasi tanpa papan peringkat publik.
+- Dashboard demo memperlihatkan jumlah poin, sumber/riwayat, dan progres. Sesuai arahan terbaru, ditambahkan mockup urutan peserta yang hanya memakai alias/angka fiktif; leaderboard nyata belum aktif dan tidak menentukan pilihan juri.
 - Sediakan kontrol orang tua sesuai regulasi; pertimbangkan dashboard wali untuk persetujuan dan pemantauan.
 
 ### 1.3 Dashboard siswa + review admin — 4/5
@@ -227,7 +227,7 @@ Anda menetapkan **retensi = tayangan, like, dan komentar**. Belum ditentukan bob
 |---|---|---|
 | Hadiah materiil yang diharapkan menurunkan motivasi intrinsik (terutama tugas yang sudah menarik); **pujian verbal justru meningkatkan** (d ≈ +0,33) | [Deci, Koestner & Ryan 1999](https://doi.org/10.1037/0033-2909.125.6.627) | Poin jangan jadi alasan utama berkarya; **umpan balik kurator tertulis** lebih berharga daripada poin |
 | Gamifikasi berefek positif tapi kecil (kognitif g=0,49; motivasional g=0,36; perilaku g=0,25); **narasi + kolaborasi** paling efektif | [Sailer & Homner 2020](https://link.springer.com/article/10.1007/s10648-019-09498-w) | Tambahkan cerita/tema budaya dan kerja sama kelas |
-| Papan peringkat individu bisa mempermalukan siswa peringkat bawah | [Li dkk. 2024](https://onlinelibrary.wiley.com/doi/10.1111/jcal.13077) | Hindari papan peringkat publik; tampilkan progres pribadi dan papan tingkat kelas/sekolah |
+| Papan peringkat individu bisa mempermalukan siswa peringkat bawah | [Li dkk. 2024](https://onlinelibrary.wiley.com/doi/10.1111/jcal.13077) | Permintaan leaderboard dicatat; demo hanya memakai alias/angka fiktif. Sebelum melibatkan anak nyata, tinjau dampak, visibilitas minimum, kontrol wali, dan alternatif progres privat |
 | Gamifikasi meningkatkan otonomi & keterhubungan, tapi dampak kecil pada kompetensi | [Xu dkk. 2024](https://link.springer.com/article/10.1007/s11423-023-10337-7) | Beri pilihan (kategori, tema), bangun komunitas |
 | Anak yang bersaing memperebutkan hadiah membuat karya **kurang kreatif** | [Amabile 1982](https://www.hbs.edu/faculty/Pages/item.aspx?num=7358) | Kompetisi harus ringan; penghargaan jangan terlalu besar |
 | Hadiah yang **tidak terduga** atau yang mendukung keterlibatan (mis. alat seni) bisa bersifat sinergi | [Amabile, Greater Good](https://greatergood.berkeley.edu/article/ITEM/how_your_work_environment_influences_your_creativity) | Bentuk reward: alat seni, lokakarya, pameran |
@@ -375,19 +375,19 @@ Siswa yang diizinkan ──────► unggah karya (draf) ──► pra-skr
 - Minimal **3 judul puisi** per satu unggahan karya.
 - Tema bebas; karya harus orisinal, bukan hasil AI, plagiasi, atau karya orang lain.
 - Setiap unggahan menyertakan thumbnail/ilustrasi karya yang dibuat sendiri, bukan diambil dari internet.
-- Frasa frekuensi "karya baru minimal 2 hari sekali" dicatat apa adanya. Belum ditafsirkan sebagai target karya atau jarak minimum antarunggahan dan belum menjadi jadwal/rate limit; perlu konfirmasi.
+- Frekuensi Puisi: target **setidaknya satu karya baru setiap 2 hari**. Ini dicatat sebagai target, bukan kewajiban teknis/rate limit pada demo tanpa unggah.
 
 **Cerpen**
 
 - Terbuka untuk peserta didik SD, SMP, dan SMA sederajat.
-- **1 judul** per unggahan; panjang disebut "maksimal 1.500–2.000 karakter". Angka maksimum tunggal harus dipilih sebelum aturan dikodekan.
+- **1 judul** per unggahan; tema dan panjang cerpen bebas sesuai arahan terbaru. Jika karakter dihitung, **spasi tidak dihitung**. Demo tidak menerapkan batas karakter; detail penghitung baru relevan bila batas ditetapkan kelak.
 - Tema bebas; karya harus orisinal, bukan hasil AI, plagiasi, atau karya orang lain.
 - Setiap unggahan menyertakan thumbnail/ilustrasi yang dibuat sendiri, bukan diambil dari internet.
-- Arahan frekuensi sama: interpretasi kerja adalah jeda paling cepat 2 hari antarunggahan, perlu dikonfirmasi.
+- Frekuensi Cerpen: target **setidaknya satu karya baru setiap 2 hari**, dicatat sebagai target saja dan belum diberlakukan otomatis.
 
 **Identitas, akun, dan hak cipta**
 
-- Anda meminta nama lengkap, nama sekolah, serta akun tetap menggunakan nomor HP atau alamat email yang sama untuk tiap unggahan. Karena target mencakup anak usia dini dan anak di bawah umur, demo **tidak** meminta atau menyimpan data tersebut, dan nama/sekolah tidak boleh ditampilkan di galeri publik.
+- Anda meminta nama lengkap, nama sekolah, serta akun tetap menggunakan nomor HP atau alamat email yang sama untuk tiap unggahan. Anda juga meminta daftar peserta publik seperti leaderboard. Demo hanya menampilkan **alias dan angka fiktif**; demo tidak meminta/menyimpan data nyata, dan tidak menampilkan nama, sekolah, atau kontak pelajar. Pendaftaran umum untuk anak serta publikasi identitas/leaderboard peserta nyata tetap tidak aktif sampai dasar hukum, persetujuan wali/siswa, minimisasi data, keamanan, dan moderasi siap.
 - Sebelum pilot, tinjau dasar pemrosesan dan persetujuan wali. Usulan minimisasi: verifikasi identitas sekali secara privat melalui pendamping/wali, akun/kontak wali yang sesuai usia, gunakan alias di galeri, dan jangan mengulang nama lengkap/sekolah pada setiap karya kecuali kebutuhan dan dasar hukumnya jelas. Jangan meminta kontak pribadi anak di demo.
 - Permintaan agar redaksi "tidak bertanggung jawab" atas dugaan plagiasi tidak dimasukkan sebagai pelepasan tanggung jawab menyeluruh. Syarat hak cipta, pernyataan orisinalitas, kanal pengaduan, pemeriksaan, dan takedown perlu dirumuskan bersama penasihat hukum; pernyataan peserta tidak menghapus kewajiban hukum.
 - Aturan pengiriman untuk Jurnalistik, Visual Art, Gambar Mewarnai, Komik, Poster, serta seluruh rubrik video masih perlu disusun. Demo tidak menerima unggahan apa pun.
@@ -790,12 +790,12 @@ Bayangkan **galeri seni anak di rumah tua yang hangat**: kertas krem, cahaya lem
 ### Mohon konfirmasi sebelum aturan dan pilot ditetapkan
 
 1. **Retensi:** komponen tayangan, like, komentar sudah ditetapkan. Apakah metrik ini hanya ditampilkan, menjadi poin, atau menjadi penghargaan terpisah? Bobot, periode, tayangan valid/unik, dan komentar yang masuk hitungan bagaimana? Jangan gunakan nama/daftar penonton; agregat per karya?
-2. **Jadwal unggah:** apakah "karya baru minimal 2 hari sekali" berarti target membuat/mengirim setidaknya satu karya tiap 2 hari, jarak paling cepat 2 hari antarunggahan, atau maksud lain? Demo tidak menetapkan rate limit sebelum dikonfirmasi.
-3. **Batas cerpen:** pilih batas maksimum tunggal (1.500 atau 2.000 karakter, atau angka lain) dan apakah spasi dihitung.
-4. **Identitas:** apakah nama lengkap/sekolah dan nomor HP/email diminta untuk verifikasi privat saja, bukan dipublikasikan? Usulan aman: sekali saat pendaftaran lewat wali, bukan diulang di tiap karya; alias publik.
+2. **Jadwal unggah:** dicatat sebagai target setidaknya satu karya baru setiap 2 hari untuk Puisi dan Cerpen; tidak diberlakukan otomatis pada demo.
+3. **Cerpen:** arahan terbaru menyebut tema/panjang bebas dan spasi tidak dihitung. Demo tidak membatasi jumlah karakter; bila maksud “bebas” bukan berarti tanpa batas panjang, perlu ditetapkan batas sebelum validasi teknis.
+4. **Identitas & papan publik:** permintaan publikasi leaderboard dicatat, tetapi hanya alias boleh dipertimbangkan setelah penilaian hukum, izin wali/siswa, dan kontrol privasi. Nama lengkap, sekolah, serta nomor/email pelajar tidak akan dipublikasikan atau dikumpulkan lewat demo.
 5. **Penghargaan:** apakah 100 poin hanya milestone dashboard (bukan syarat juri)? Bolehkah satu siswa memenangkan lebih dari satu karya dalam sebulan?
 6. **Hak cipta & operator:** ketentuan tanggung jawab redaksi perlu kajian hukum. Siapa operator/PSE dan apakah Vercel Hobby sesuai syarat personal non-komersialnya?
-7. **Pilot nyata:** demo Vercel sudah READY tetapi privat/protected dan memakai data fiktif saja. Akun, karya/video, dan data anak menunggu izin, persetujuan wali, klasifikasi usia, moderator, operator, serta infrastruktur terpisah yang aman.
+7. **Pilot nyata:** demo Vercel READY tetapi privat/protected dan memakai data fiktif saja. Akses publik masih menunggu perubahan proteksi Vercel; akun, karya/video, dan data anak tetap menunggu izin, persetujuan wali, klasifikasi usia, moderator, operator, serta infrastruktur aman.
 
 ## 11. Daftar pustaka
 

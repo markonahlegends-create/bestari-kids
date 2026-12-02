@@ -96,6 +96,13 @@ const rubrics: Rubric[] = [
 
 const videoRubrics = ["Pembacaan Puisi", "Pidato", "Solo Vokal", "Gitar Akustik", "Monolog"];
 
+const demoLeaderboard = [
+  { alias: "Seniman #017", approvedWorks: 6, points: 92, marker: "B" },
+  { alias: "Seniman #024", approvedWorks: 5, points: 65, marker: "A" },
+  { alias: "Seniman #031", approvedWorks: 4, points: 54, marker: "C" },
+  { alias: "Seniman #045", approvedWorks: 3, points: 42, marker: "D" },
+];
+
 const ledger = [
   { date: "Season demo", label: "5 karya disetujui (maks. 3 per bulan)", source: "Karya", points: "+50", tone: "green" },
   { date: "Season demo", label: "50 apresiasi valid diterima", source: "Interaksi", points: "+5", tone: "gold" },
@@ -204,13 +211,13 @@ function ArtworkVisual({ artwork, compact = false }: { artwork: Artwork; compact
 function Modal({ kind, onClose }: { kind: "account" | "upload" | "about"; onClose: () => void }) {
   const copy = {
     account: {
-      eyebrow: "Pendaftaran bertahap",
-      title: "Akun dibuat dengan pendampingan",
+      eyebrow: "Akun peserta · belum aktif",
+      title: "Jelajahi demo tanpa mendaftar",
       description:
-        "Pada peluncuran resmi, orang tua/wali atau guru dapat membantu proses pendaftaran siswa. Persetujuan wali dicatat terpisah sebelum akun anak diaktifkan.",
+        "Contoh karya dan papan fiktif dapat dilihat tanpa akun setelah demo dibuka. Tombol ini belum membuka registrasi; akun dan pendaftaran siswa nyata belum aktif.",
       icon: <UsersRound size={22} />,
-      steps: ["Pendamping memulai pendaftaran", "Sekolah membantu verifikasi", "Wali menyetujui sebelum akun aktif"],
-      note: "Ini masih demo. Formulir belum mengirim atau menyimpan data. Jangan masukkan nama, kontak, atau karya siswa.",
+      steps: ["Lihat karya dan papan peserta fiktif", "Demo tidak meminta data pribadi", "Registrasi anak menunggu izin wali dan tinjauan keselamatan"],
+      note: "Formulir tidak mengirim atau menyimpan data. Jangan masukkan nama, kontak, atau karya siswa.",
     },
     upload: {
       eyebrow: "Kirim karya",
@@ -342,6 +349,7 @@ export default function Home() {
           <nav id="main-navigation" className={`main-nav${mobileMenu ? " is-open" : ""}`} aria-label="Navigasi utama">
             <a href="#galeri" onClick={closeMenu}>Jelajahi</a>
             <a href="#rubrik" onClick={closeMenu}>Rubrik</a>
+            <a href="#papan-peserta" onClick={closeMenu}>Papan demo</a>
             <a href="#panduan" onClick={closeMenu}>Panduan karya</a>
             <a href="#poin" onClick={closeMenu}>Poin & apresiasi</a>
             <a href="#cara-kerja" onClick={closeMenu}>Cara kerja</a>
@@ -349,7 +357,7 @@ export default function Home() {
           <div className="nav-actions">
             <button className="button button-quiet nav-login" type="button" onClick={() => setModal("account")}>Masuk</button>
             <button className="button button-primary nav-join" type="button" onClick={() => setModal("account")}>
-              Daftar dibantu <ArrowUpRight size={16} />
+              Daftar <ArrowUpRight size={16} />
             </button>
           </div>
         </div>
@@ -385,7 +393,7 @@ export default function Home() {
       </section>
 
       <section className="promise-bar section-wrap" aria-label="Prinsip Bestari Kids">
-        <div><span className="promise-number">01</span><span>Ruang apresiasi, bukan adu popularitas</span></div>
+        <div><span className="promise-number">01</span><span>Papan demo, progres bukan hadiah</span></div>
         <div><span className="promise-number">02</span><span>Umpan balik yang membangun</span></div>
         <div><span className="promise-number">03</span><span>Privasi anak sejak awal</span></div>
       </section>
@@ -455,7 +463,7 @@ export default function Home() {
           <div className="points-intro">
             <span className="eyebrow eyebrow-light"><span className="eyebrow-line" /> DASHBOARD SENIMAN MUDA</span>
             <h2>Setiap langkah<br /><em>terlihat.</em></h2>
-            <p>Poin memberi gambaran perjalanan berkarya—apa yang sudah dicapai dan dari mana progres datang. Bukan papan peringkat untuk membandingkan anak.</p>
+            <p>Papan progres contoh dapat dilihat umum dengan alias dan angka fiktif. Poin atau urutan tidak menentukan hadiah; tiga karya terbaik bulanan tetap dipilih juri.</p>
             <ul className="point-benefits">
               <li><span><Check size={14} /></span>Riwayat poin terbuka dan mudah dipahami</li>
               <li><span><Check size={14} /></span>Poin karya lebih penting daripada popularitas</li>
@@ -504,6 +512,34 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="leaderboard-section section-wrap" id="papan-peserta" aria-labelledby="leaderboard-title">
+        <div className="leaderboard-copy">
+          <span className="eyebrow"><span className="eyebrow-line" /> PAPAN PESERTA · DEMO</span>
+          <h2 id="leaderboard-title">Progres yang <em>terlihat.</em></h2>
+          <p>Contoh papan yang dapat dilihat umum. Semua alias, jumlah karya, dan poin di sini fiktif—tidak ada data pelajar nyata.</p>
+          <p className="leaderboard-copy-note">Untuk peserta nyata, jangan tampilkan nama lengkap, sekolah, atau kontak. Publikasi identitas dan leaderboard anak menunggu izin wali, tinjauan hukum, dan keputusan privasi.</p>
+        </div>
+        <div className="leaderboard-card">
+          <div className="leaderboard-header">
+            <div><span className="small-label">URUTAN CONTOH · POIN DEMO</span><h3>Musim berkarya</h3></div>
+            <span className="season-chip"><Sparkles size={13} /> FIKTIF</span>
+          </div>
+          <ol className="leaderboard-list" aria-label="Urutan peserta fiktif berdasarkan poin demo">
+            {demoLeaderboard.map((participant, index) => (
+              <li className="leaderboard-row" key={participant.alias}>
+                <span className={`leaderboard-rank leaderboard-rank-${index + 1}`}>{String(index + 1).padStart(2, "0")}</span>
+                <div className="leaderboard-person">
+                  <span className={`leaderboard-avatar leaderboard-avatar-${index + 1}`} aria-hidden="true">{participant.marker}</span>
+                  <div><strong>{participant.alias}</strong><small>{participant.approvedWorks} karya disetujui · akun demo</small></div>
+                </div>
+                <span className="leaderboard-points"><strong>{participant.points}</strong><small>poin</small></span>
+              </li>
+            ))}
+          </ol>
+          <div className="leaderboard-note"><ShieldCheck size={16} /><span>Mockup statis; tidak ada peserta, pendaftaran, atau data nyata. Poin dan urutan ini tidak menentukan tiga karya pilihan juri.</span></div>
+        </div>
+      </section>
+
       <section className="monthly-section section-wrap" id="apresiasi">
         <div className="monthly-copy">
           <span className="eyebrow"><span className="eyebrow-line" /> APRESIASI BULANAN</span>
@@ -546,7 +582,7 @@ export default function Home() {
           <div>
             <span className="eyebrow"><span className="eyebrow-line" /> KETENTUAN KIRIM KARYA · RANCANGAN</span>
             <h2 id="submission-title">Panduan yang <em>jelas dan aman.</em></h2>
-            <p>Aturan berikut merangkum arahan awal. Pengiriman belum aktif; batas yang masih ambigu ditandai untuk dikonfirmasi.</p>
+            <p>Ringkasan arahan untuk Puisi dan Cerpen. Pendaftaran, unggah, dan penyimpanan karya belum aktif di demo.</p>
           </div>
         </div>
         <div className="submission-grid">
@@ -557,7 +593,7 @@ export default function Home() {
               <li>Minimal 3 judul puisi dalam satu kiriman.</li>
               <li>Tema bebas; karya harus orisinal, bukan hasil AI, plagiasi, atau karya orang lain.</li>
               <li>Sertakan thumbnail/ilustrasi buatan sendiri—bukan gambar yang diambil dari internet.</li>
-              <li>Frasa &ldquo;karya baru minimal 2 hari sekali&rdquo; belum jelas sebagai target atau jarak unggah. Demo tidak mewajibkan atau membatasi frekuensi; perlu konfirmasi.</li>
+              <li>Target frekuensi: kirim setidaknya 1 karya baru setiap 2 hari. Demo tidak memantau atau membatasi jadwal karena fitur unggah belum aktif.</li>
             </ul>
           </article>
           <article className="submission-card">
@@ -565,10 +601,10 @@ export default function Home() {
             <h3>Cerpen</h3>
             <ul>
               <li>Satu judul cerpen dalam setiap kiriman.</li>
-              <li>Arahan tertulis &ldquo;maksimal 1.500–2.000 karakter&rdquo;; batas tunggal (mis. 1.500 atau 2.000) dan apakah spasi dihitung belum dipastikan.</li>
+              <li>Tema dan panjang cerpen bebas; spasi tidak dihitung bila jumlah karakter dicatat. Demo tidak memberlakukan batas karakter.</li>
               <li>Tema bebas; karya harus orisinal, bukan hasil AI, plagiasi, atau karya orang lain.</li>
               <li>Sertakan thumbnail/ilustrasi buatan sendiri—bukan gambar yang diambil dari internet.</li>
-              <li>Frasa &ldquo;karya baru minimal 2 hari sekali&rdquo; belum jelas sebagai target atau jarak unggah. Demo tidak mewajibkan atau membatasi frekuensi; perlu konfirmasi.</li>
+              <li>Target frekuensi: kirim setidaknya 1 karya baru setiap 2 hari. Demo tidak memantau atau membatasi jadwal karena fitur unggah belum aktif.</li>
             </ul>
           </article>
         </div>
