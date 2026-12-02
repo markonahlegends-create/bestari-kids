@@ -2,7 +2,7 @@
 
 **Tanggal:** 2 Desember 2026
 **Tagline:** “BERKARYA DAN BERSENANG-SENANG”
-**Status:** Arahan rubrik baru sudah dicatat; prototipe lokal tersedia, belum di-deploy. Akun dan karya siswa nyata belum dibuka.
+**Status:** Demo data fiktif sudah dipush ke GitHub (commit `941eddd`) dan deploy Vercel berstatus **READY** pada target production. Deployment ditandai privat/protected; akses publik belum terverifikasi. Tidak ada backend/Supabase atau data anak nyata.
 **Disusun oleh:** Tim Arena (riset publik per Desember 2026)
 
 > Dokumen ini adalah bahan diskusi, **bukan nasihat hukum**. Sebelum peluncuran, verifikasi seluruh poin kepatuhan kepada penasihat hukum dan Komdigi.
@@ -41,7 +41,7 @@ Target program mencakup **SD, SMP, SMA/MA, dan mahasiswa**; arahan baru membuka 
 
 ### 3) "Gratis, unlimited, open source" tidak bisa dipenuhi sekaligus
 
-Anda memilih **GitHub, Supabase, Vercel, dan free tier terkait** sebagai opsi untuk **pilot terbatas setelah gerbang keselamatan, hukum, operator, dan biaya terpenuhi**. Ini belum berarti deployment atau integrasi layanan telah dilakukan. Konsekuensinya: kuota dapat berubah/terlampaui, layanan tersebut tidak seluruhnya open source, dan paket Vercel Hobby/Supabase Free bukan unlimited. Purwarupa tetap memakai data fiktif sampai kesiapan disetujui; rincian ada di §6.
+Anda memilih **GitHub, Supabase, Vercel, dan free tier terkait** sebagai opsi pilot terbatas. Sesuai permintaan push/deploy terbaru, branch demo data-fiktif sudah dipush dan deploy Vercel berstatus **READY**; Vercel menandainya privat/protected, sehingga akses publik belum terverifikasi. Supabase belum dihubungkan; tidak ada akun, unggahan, komentar, atau data anak nyata. Kuota dan syarat tetap berlaku—free tier bukan unlimited atau sepenuhnya OSS; rincian ada di §6.
 
 ### Ringkasan perubahan dari konsep awal
 
@@ -54,7 +54,7 @@ Anda memilih **GitHub, Supabase, Vercel, dan free tier terkait** sebagai opsi un
 | 10 komen = 2 poin | Komentar bermakna dimoderasi dan dibatasi | Mengurangi spam/perundungan |
 | 100 poin → 10 karya poin terbanyak | 3 karya terbaik setiap bulan dipilih juri; komponen metrik retensi: tayangan, like, dan komentar | Aturan metrik serta pengaruhnya pada poin/hadiah belum ditetapkan |
 | Reward dari poin | Poin/lencana untuk progres; hadiah bulanan dapat berupa uang tunai/alat tulis/alat lukis melalui sponsor | Hadiah bukan jaminan sampai sponsor, aturan, dan mekanisme wali disepakati |
-| Gratis, unlimited, open source | Pilot terbatas kelak dapat memakai free tier GitHub, Vercel, Supabase setelah gate; belum ada integrasi/deployment Bestari Kids | Layanan gratis tidak unlimited dan tidak semuanya OSS |
+| Gratis, unlimited, open source | GitHub branch demo sudah dipush; Vercel Hobby deployment READY tetapi privat/protected; Supabase belum diintegrasikan; pilot data nyata masih menunggu gate | Layanan gratis tidak unlimited dan tidak semuanya OSS |
 | Keamanan (belum dirancang) | Model ancaman + kontrol + kepatuhan | Risiko spesifik platform anak |
 | UI/UX (belum dirancang) | Design system "Ruang Pamer" | Konsistensi, aksesibilitas, seni |
 | Responsif | Mobile-first + PWA | 84% pengguna internet RI lewat HP |
@@ -82,12 +82,12 @@ Anda memilih **GitHub, Supabase, Vercel, dan free tier terkait** sebagai opsi un
 4. Dasar poin revisi disetujui: karya disetujui +10 (maks. 3/bulan), 10 like valid +1, 10 komentar bermakna yang lolos moderasi +2; interaksi dibatasi dan share tidak berpoin. Detail cap dan definisi komentar masih usulan.
 5. **3 karya terbaik tiap bulan mendapat reward** dan dipilih juri. Anda menetapkan metrik retensi berisi **tayangan, like, dan komentar**; bobot, validasi, periode, anti-manipulasi, serta pengaruhnya pada poin/hadiah belum diputuskan.
 6. Hadiah yang diinginkan: uang tunai, alat tulis, atau alat lukis; sponsor masih dicari.
-7. Opsi awal pilot adalah free tier GitHub, Supabase, Vercel, dan layanan terkait; koneksi/deployment menunggu gerbang keselamatan, hukum, operator, biaya, serta pemeriksaan kuota dan ketentuan.
+7. Free tier GitHub/Vercel/Supabase tetap opsi pilot terbatas. Atas permintaan terbaru, branch demo fiktif sudah dipush ke GitHub dan di-deploy ke Vercel Hobby; Supabase tidak dihubungkan. Akses publik dan data nyata tetap menunggu gate keselamatan, hukum, operator, biaya, kuota, serta ketentuan.
 8. Rekomendasi keamanan, arah desain "Ruang Pamer", dan responsivitas semua device: disetujui.
 
 ### Pengaman sebelum peluncuran terbuka
 
-- Gunakan situs sebagai **demo lokal/preview internal dengan data fiktif**. Deployment publik dan pengumpulan data/karya nyata anak menunggu persetujuan, klasifikasi usia, PSE, privasi, operator, moderasi, dan kesiapan biaya.
+- Saat ini ada **deployment Vercel privat/protected** yang hanya memuat demo data fiktif. Akses publik dan pengumpulan data/karya nyata anak tetap menunggu persetujuan, klasifikasi usia, PSE, privasi, operator, moderasi, dan kesiapan biaya.
 - Free tier dipakai hanya sesuai ketentuan penyedia; tidak disebut unlimited atau sepenuhnya open source.
 - Penilaian bulanan dilakukan juri terpisah dari poin dashboard. Retensi mencakup tayangan, like, komentar; pengaruhnya belum diputuskan. Status 100 poin masih perlu konfirmasi.
 
@@ -568,13 +568,13 @@ Guardrail di bawah adalah rancangan awal untuk ditinjau; interval/rate limit buk
 
 ### 6.1 Rencana stack & batas deployment
 
-> **Opsi setelah gate:** GitHub untuk kode; Vercel Hobby untuk preview/publikasi demo fiktif; Supabase Free hanya jika tersedia proyek Bestari Kids terpisah yang aman. Belum ada deployment atau proyek Supabase/Vercel yang dibuat/diubah untuk aplikasi ini.
+> **Status pascapermintaan push/deploy:** branch `arena/2f6357bf-bestari-kids` sudah dipush (commit `941eddd`); proyek Vercel `bestari-kids` dibuat dan target production berstatus **READY** di [bestari-kids.vercel.app](https://bestari-kids.vercel.app). Vercel menandai deployment privat/protected (`private: true`), jadi akses publik belum terverifikasi. Supabase belum dihubungkan.
 
-Pilihan free tier yang pernah disetujui tetap merupakan rencana, bukan integrasi aktif. GitHub/Vercel/Supabase dapat membantu purwarupa terbatas, tetapi kuota dan ketentuan layanan berlaku; layanan terkelola tersebut tidak semuanya open source dan tidak unlimited. Deployment dan koneksi layanan menunggu gerbang keselamatan, hukum, operator, serta biaya.
+Deployment ini hanya untuk demo dengan data fiktif; tidak membuka pendaftaran/unggah/komentar dan tidak menyimpan data anak. Kuota dan ketentuan Vercel Hobby tetap berlaku; free tier bukan unlimited atau sepenuhnya OSS. Akses publik tanpa proteksi dan pilot data nyata tetap memerlukan gate keselamatan, hukum, operator, serta biaya.
 
 **Batas keselamatan jika demo dipublikasikan:**
 
-- Situs ini adalah **demo visual dengan data fiktif**. Pada saat revisi ini, aplikasinya belum di-deploy; pendaftaran, unggah, komentar, serta penyimpanan poin nyata tidak aktif. Jika kelak dipublikasikan, jangan masukkan data/karya siswa.
+- Situs ini adalah **demo visual dengan data fiktif** dan saat ini sudah di-deploy ke Vercel pada target production, namun statusnya privat/protected. Pendaftaran, unggah, komentar, serta penyimpanan poin nyata tidak aktif; jangan masukkan data/karya siswa. Akses tanpa proteksi belum terverifikasi.
 - Anak di bawah 16 tahun tidak diikutkan sebagai pengguna nyata sebelum penilaian hukum, kewajiban PSE, persetujuan, moderasi, dan klasifikasi risiko diselesaikan. Live preview tidak sama dengan izin mengoperasikan layanan untuk anak.
 - Tidak ditemukan proyek Supabase khusus Bestari Kids pada pemeriksaan awal; akun memiliki proyek lain yang tidak terkait. Jangan menumpangkan data Bestari Kids ke proyek tersebut. Buat proyek terpisah hanya setelah kuota/plan dan penyimpanan kredensialnya dipastikan.
 - Gunakan Vercel Hobby hanya selama sesuai syarat penggunaan non-komersialnya; cek ulang kuota Supabase/Vercel sebelum pilot nyata.
@@ -607,7 +607,7 @@ Untuk tahap setelah sponsor/infrastruktur tersedia, komponen di bawah menjaga op
 
 **Prasyarat infrastruktur:** perangkat lunak ini tidak membutuhkan lisensi berbayar, tetapi layanan publik memerlukan server, listrik, koneksi stabil, domain/subdomain, backup, dan pengelola. Agar biaya tunai mendekati Rp0, server dan koneksi harus sudah dimiliki atau disponsori sekolah/yayasan. Self-host menghindari kuota vendor, **bukan** kapasitas tanpa batas: disk, trafik, RAM, dan waktu moderasi tetap terbatas. Untuk situs publik HTTPS, layanan CA seperti Let's Encrypt juga menjadi dependensi eksternal; jika "semua tools" dimaknai termasuk seluruh layanan jaringan, syarat itu perlu diperjelas.
 
-**Opsi stack untuk tahap setelah gate:** Vercel Hobby untuk situs demo dan GitHub untuk kode; Supabase Free hanya dipertimbangkan setelah ada proyek khusus Bestari Kids yang terpisah. Kuota dan ketentuan paket wajib dicek, dan konfigurasi ini tidak unlimited/sepenuhnya OSS. Belum ada koneksi/deployment baru yang diaktifkan; jangan mengumpulkan data anak pada demo.
+**Status stack saat ini:** GitHub branch demo sudah dipush; proyek Vercel Hobby terhubung dan deploy target production berstatus READY di [bestari-kids.vercel.app](https://bestari-kids.vercel.app), tetapi ditandai privat/protected. Metadata project saat ini menyatakan auto-deploy Git nonaktif, jadi push berikutnya perlu deployment manual sampai pengaturannya ditinjau. Supabase belum terhubung/proyek terpisah belum dibuat. Kuota dan ketentuan tetap berlaku; jangan mengumpulkan data anak pada demo.
 
 ### 6.3 Kapasitas & prakiraan biaya
 
@@ -743,7 +743,7 @@ Bayangkan **galeri seni anak di rumah tua yang hangat**: kertas krem, cahaya lem
 
 | Fase | Durasi | Deliverable | Gate (syarat lanjut) |
 |---|---|---|---|
-| **0 — Demo lokal/preview** | 1–2 minggu | Galeri, dashboard poin, rubrik, dan alur pendaftaran visual dengan data fiktif; tanpa integrasi Supabase atau deployment publik; tidak mengumpulkan data, akun, unggahan, atau komentar nyata | Review UI/UX oleh pemilik dan orang dewasa; semua tombol menjelaskan fungsi yang belum aktif; deployment publik menunggu gate keselamatan, hukum, operator, dan biaya |
+| **0 — Demo Vercel terbatas** | 1–2 minggu | Build data-fiktif dipush ke GitHub dan deploy ke Vercel Hobby; status privat/protected; tanpa Supabase, akun, unggahan, komentar, atau penyimpanan nyata | Review UI/UX; pastikan akses publik dan proteksi sebelum dibuka; data nyata tetap menunggu gate keselamatan, hukum, operator, dan biaya |
 | **1 — Uji coba desain** | 2–4 minggu | Pengujian navigasi dengan orang tua/wali, guru, kurator, dan mahasiswa/dewasa; feedback tidak meminta data pribadi siswa; Supabase hanya setelah proyek terpisah dan RLS disiapkan | Perbaikan aksesibilitas dan keamanan; cek kuota/ketentuan layanan; legal review dan operator jelas sebelum siswa mengakses |
 | **2 — Pilot tertutup** | 8–10 minggu setelah persyaratan siap | Persetujuan wali, verifikasi usia/sekolah, pendaftaran didampingi, unggah → moderasi → tayang, ledger poin, dashboard siswa, panel kurator, pelaporan, audit log, backup; akses kelompok usia mengikuti clearance resmi | Penilaian mandiri/PSE, DPIA, SOP, pentest, RLS tests, moderator siap; pilot terbatas dan persetujuan tercatat |
 | **3 — Apresiasi bulanan & skala** | 10–12 minggu+ | Juri memilih 3 karya terbaik tiap bulan; bila disetujui, metrik tayangan/like/komentar; hadiah sponsor bila tersedia; PWA dan kemitraan | Aturan metrik dan pengaruhnya (jika ada) diputuskan tanpa waktu layar atau peringkat publik; kapasitas moderasi dan pendanaan siap |
@@ -795,7 +795,7 @@ Bayangkan **galeri seni anak di rumah tua yang hangat**: kertas krem, cahaya lem
 4. **Identitas:** apakah nama lengkap/sekolah dan nomor HP/email diminta untuk verifikasi privat saja, bukan dipublikasikan? Usulan aman: sekali saat pendaftaran lewat wali, bukan diulang di tiap karya; alias publik.
 5. **Penghargaan:** apakah 100 poin hanya milestone dashboard (bukan syarat juri)? Bolehkah satu siswa memenangkan lebih dari satu karya dalam sebulan?
 6. **Hak cipta & operator:** ketentuan tanggung jawab redaksi perlu kajian hukum. Siapa operator/PSE dan apakah Vercel Hobby sesuai syarat personal non-komersialnya?
-7. **Pilot nyata:** prototipe belum di-deploy dan hanya memakai data fiktif. Akun, karya/video, dan data anak menunggu izin, persetujuan wali, klasifikasi usia, moderator, serta infrastruktur terpisah yang aman.
+7. **Pilot nyata:** demo Vercel sudah READY tetapi privat/protected dan memakai data fiktif saja. Akun, karya/video, dan data anak menunggu izin, persetujuan wali, klasifikasi usia, moderator, operator, serta infrastruktur terpisah yang aman.
 
 ## 11. Daftar pustaka
 

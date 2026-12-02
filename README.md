@@ -6,7 +6,9 @@
 
 - Demo interaktif tersedia di aplikasi Next.js; semua profil, karya, jumlah apresiasi, dan poin adalah data contoh fiktif.
 - Belum ada backend, akun, unggah karya, komentar, atau penyimpanan poin nyata.
-- Belum di-deploy. Jangan memasukkan data pribadi atau karya siswa.
+- Branch `arena/2f6357bf-bestari-kids` sudah dipush ke GitHub pada commit `941eddd`.
+- Deploy Vercel berstatus **READY** pada [bestari-kids.vercel.app](https://bestari-kids.vercel.app). Vercel menandainya sebagai deployment privat/protected, jadi akses dapat meminta autentikasi dan belum terverifikasi terbuka untuk umum.
+- Tidak ada backend, akun, unggah karya, komentar, atau penyimpanan poin nyata; Supabase belum dihubungkan. Jangan memasukkan data pribadi atau karya siswa.
 - Akses nyata untuk anak menunggu tinjauan hukum/kebijakan, persetujuan wali, moderasi, serta kesiapan keamanan dan operator.
 
 ## Menjalankan demo lokal
