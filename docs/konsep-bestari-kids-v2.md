@@ -2,7 +2,7 @@
 
 **Tanggal:** 2 Desember 2026
 **Tagline:** “BERKARYA DAN BERSENANG-SENANG”
-**Status:** Commit `9b5c4d3` sudah dipush dan deploy production Vercel `dpl_HVe7atqPmB1TsFhLfC1PAHZtvAtv` berstatus **READY/PROMOTED** di [bestari-kids.vercel.app](https://bestari-kids.vercel.app), tetapi `public: false` dan proteksi SSO masih aktif; akses anonim belum terbukti. UI memiliki leaderboard fiktif dan form Masuk/Daftar simulasi lokal (client-side, memori tab saja). Akun nyata, unggah, Supabase, dan data pelajar nyata belum aktif; auto-deploy Git tidak aktif.
+**Status:** Commit `359db79` sudah dipush dan deploy production Vercel `dpl_DZ93LGxeebXDG9mDSVRbJM3Cwkjb` berstatus **READY/PROMOTED** di [bestari-kids.vercel.app](https://bestari-kids.vercel.app), tetapi `public: false` dan proteksi SSO masih aktif; akses anonim belum terbukti. UI memiliki leaderboard fiktif dan form Masuk/Daftar simulasi lokal (client-side, memori tab saja). Akun nyata, unggah, Supabase, dan data pelajar nyata belum aktif; auto-deploy Git tidak aktif.
 **Disusun oleh:** Tim Arena (riset publik per Desember 2026)
 
 > Dokumen ini adalah bahan diskusi, **bukan nasihat hukum**. Sebelum peluncuran, verifikasi seluruh poin kepatuhan kepada penasihat hukum dan Komdigi.
@@ -568,7 +568,7 @@ Guardrail di bawah adalah rancangan awal untuk ditinjau; interval/rate limit buk
 
 ### 6.1 Rencana stack & batas deployment
 
-> **Status deployment:** branch `arena/2f6357bf-bestari-kids`, commit `9b5c4d3`, sudah dideploy ke target production Vercel `dpl_HVe7atqPmB1TsFhLfC1PAHZtvAtv` dengan status **READY/PROMOTED** dan alias [bestari-kids.vercel.app](https://bestari-kids.vercel.app). Deployment tetap `public: false` dengan SSO aktif; akses anonim belum terverifikasi. Auto-deploy Git nonaktif. Supabase belum dihubungkan.
+> **Status deployment:** branch `arena/2f6357bf-bestari-kids`, commit `359db79`, sudah dideploy ke target production Vercel `dpl_DZ93LGxeebXDG9mDSVRbJM3Cwkjb` dengan status **READY/PROMOTED** dan alias [bestari-kids.vercel.app](https://bestari-kids.vercel.app). Deployment tetap `public: false` dengan SSO aktif; akses anonim belum terverifikasi. Auto-deploy Git nonaktif. Supabase belum dihubungkan.
 
 Deployment ini hanya untuk demo dengan data fiktif. Form Masuk/Daftar baru simulasi client-side: tidak membuat akun nyata, tidak mengirim atau menyimpan isian ke server/database, dan sesi hilang saat halaman dimuat ulang. Unggah dan komentar belum aktif. Kuota dan ketentuan Vercel Hobby tetap berlaku; free tier bukan unlimited atau sepenuhnya OSS. Akses publik tanpa proteksi dan pilot data nyata tetap memerlukan gate keselamatan, hukum, operator, serta biaya.
 
