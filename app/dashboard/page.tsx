@@ -4,7 +4,7 @@ import "./dashboard.css";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, ExternalLink, LoaderCircle, LogOut, PenLine, ShieldCheck, Trash2, UsersRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, RefreshCw, BookOpen, Check, Clock3, ExternalLink, LoaderCircle, LogOut, PenLine, ShieldCheck, Trash2, UsersRound } from "lucide-react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Database, SubmissionCategory } from "@/lib/supabase/database.types";
 
@@ -23,6 +23,9 @@ function statusLabel(status: Submission["status"]) {
 
 export default function UserDashboardPage() {
   const router = useRouter();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [notifications, setNotifications] = useState<Database["public"]["Tables"]["notifications"]["Row"][]>([]);
+  const [notificationError, setNotificationError] = useState("");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
@@ -63,6 +66,9 @@ export default function UserDashboardPage() {
       setLoading(false);
       return;
     }
+    const { data: updates, error: updatesError } = await supabase.from("notifications").select("*").eq("user_id", authData.user.id).order("created_at", { ascending: false }).limit(50);
+    if (updatesError) setNotificationError("Notifikasi belum dapat dimuat. Coba muat ulang.");
+    else { setNotifications(updates ?? []); setNotificationError(""); }
     setProfile(profileData);
     setSubmissions(submissionData ?? []);
     setPageError("");
@@ -76,7 +82,10 @@ export default function UserDashboardPage() {
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") router.replace("/auth?mode=login");
     });
-    return () => listener.subscription.unsubscribe();
+    const refresh = () => { if (document.visibilityState === "visible") void loadDashboard(); };
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener("focus", refresh);
+    return () => { listener.subscription.unsubscribe(); window.clearInterval(timer); window.removeEventListener("focus", refresh); };
   }, [loadDashboard, router]);
 
   const submitWork = async (event: FormEvent<HTMLFormElement>) => {
@@ -95,6 +104,17 @@ export default function UserDashboardPage() {
     }
     setSaving(true);
     const supabase = getSupabaseBrowserClient();
+    if (editingId) {
+      const { error } = await supabase.rpc("resubmit_revision", { work_id: editingId, new_title: cleanTitle, new_content: cleanContent, new_category: category });
+      if (error) setFormError("Revisi gagal dikirim. Pastikan status masih perlu revisi, lalu muat ulang dan coba lagi.");
+      else {
+        setEditingId(null); setTitle(""); setContent("");
+        setSuccess("Revisi terkirim. Kiriman kembali privat dan menunggu moderasi ulang.");
+        await loadDashboard();
+      }
+      setSaving(false);
+      return;
+    }
     const { data, error } = await supabase
       .from("submissions")
       .insert({ user_id: userId, category, title: cleanTitle, content: cleanContent })
@@ -122,6 +142,13 @@ export default function UserDashboardPage() {
       setSubmissions((current) => current.filter((submission) => submission.id !== submissionId));
     }
     setDeleting(null);
+  };
+
+  const markRead = async (id: string) => {
+    const readAt = new Date().toISOString();
+    const { error } = await getSupabaseBrowserClient().from("notifications").update({ read_at: readAt }).eq("id", id).select("id").single();
+    if (error) setNotificationError("Gagal menandai notifikasi dibaca. Coba lagi.");
+    else setNotifications((current) => current.map((item) => item.id === id ? { ...item, read_at: readAt } : item));
   };
 
   const signOut = async () => {
@@ -163,6 +190,18 @@ export default function UserDashboardPage() {
 
           {pageError && <div className="workspace-alert workspace-alert-error" role="alert">{pageError}<button type="button" onClick={() => void loadDashboard()}>Coba muat ulang</button></div>}
 
+          <section className="workspace-panel" aria-labelledby="notifications-title">
+            <div className="workspace-panel-heading"><div><h2 id="notifications-title"><Bell size={18} /> Notifikasi ({notifications.filter((item) => !item.read_at).length} belum dibaca)</h2><p>Pembaruan di dalam aplikasi, diperiksa setiap 15 detik saat dashboard terbuka. Bukan email atau push browser.</p></div><button type="button" className="workspace-refresh" onClick={() => void loadDashboard()}><RefreshCw size={15} /> Muat ulang</button></div>
+            {notificationError && <p role="alert" className="account-error">{notificationError}</p>}
+            <div aria-live="polite" aria-relevant="additions text">
+              {notifications.length === 0 ? <p>Belum ada pembaruan moderasi.</p> : notifications.map((item) => <article className="workspace-submission-card" key={item.id}>
+                <strong>{!item.read_at ? "Baru · " : ""}{item.title}</strong><p>{item.message}</p><small>{formatDate(item.created_at)}</small>
+                {item.submission_id && <p><a href={`#work-${item.submission_id}`}>Lihat kiriman</a></p>}
+                {!item.read_at && <button type="button" className="button button-outline" onClick={() => void markRead(item.id)}>Tandai dibaca</button>}
+              </article>)}
+            </div>
+          </section>
+
           <div className="workspace-stat-grid">
             <article className="workspace-stat-card"><span className="workspace-stat-icon"><BookOpen size={18} /></span><span className="workspace-stat-number">{submissions.length}</span><span className="workspace-stat-label">Kiriman saya</span></article>
             <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-gold"><Clock3 size={18} /></span><span className="workspace-stat-number">{submissions.filter((submission) => submission.status === "pending").length}</span><span className="workspace-stat-label">Menunggu moderasi</span></article>
@@ -170,8 +209,9 @@ export default function UserDashboardPage() {
           </div>
 
           <section className="workspace-panel" id="kirim-karya" aria-labelledby="submit-title">
-            <div className="workspace-panel-heading"><div><span className="small-label">FORM UJI LANGSUNG</span><h2 id="submit-title">Kirim karya teks fiktif</h2><p>Kiriman tersimpan di database privat dan menunggu moderasi.</p></div><span className="workspace-panel-icon"><PenLine size={18} /></span></div>
+            <div className="workspace-panel-heading"><div><span className="small-label">FORM UJI LANGSUNG</span><h2 id="submit-title">{editingId ? "Perbaiki dan kirim ulang karya" : "Kirim karya teks fiktif"}</h2><p>Kiriman tersimpan di database privat dan menunggu moderasi.</p></div><span className="workspace-panel-icon"><PenLine size={18} /></span></div>
             <div className="workspace-demo-warning"><ShieldCheck size={16} /><span>Hanya untuk tester dewasa. Jangan kirim karya nyata, nama, kontak, nama sekolah, foto, atau informasi tentang siswa.</span></div>
+            {editingId && <div className="workspace-review-note"><strong>Catatan admin:</strong> {submissions.find((item) => item.id === editingId)?.reviewer_note ?? "Periksa isi karya sebelum mengirim ulang."}<p>Setelah dikirim ulang, status kembali menunggu moderasi dan karya tetap privat.</p><button type="button" className="button button-outline" disabled={saving} onClick={() => { setEditingId(null); setTitle(""); setContent(""); setFormError(""); }}>Batal revisi</button></div>}
             <form className="workspace-work-form" onSubmit={submitWork}>
               <div className="workspace-form-row">
                 <label className="account-field" htmlFor="submission-category"><span>Rubrik teks</span><select id="submission-category" value={category} onChange={(event) => setCategory(event.target.value as SubmissionCategory)}><option value="Cerpen">Cerpen</option><option value="Puisi">Puisi</option><option value="Jurnalistik">Jurnalistik</option></select></label>
@@ -180,7 +220,7 @@ export default function UserDashboardPage() {
               <label className="account-field" htmlFor="submission-content"><span>Teks demo</span><textarea id="submission-content" rows={7} placeholder="Tulis teks rekaan untuk menguji dashboard dan antrean admin…" value={content} onChange={(event) => setContent(event.target.value)} required /></label>
               {formError && <p className="account-error" role="alert">{formError}</p>}
               {success && <p className="auth-success" role="status">{success}</p>}
-              <div className="workspace-form-footer"><span>Spasi tidak dihitung bila jumlah karakter Cerpen dicatat. Tidak ada batas jumlah karakter demo.</span><button className="button button-primary" type="submit" disabled={saving}>{saving ? <><LoaderCircle size={16} className="auth-spinner" /> Mengirim…</> : <>Kirim ke moderasi <ArrowRight size={16} /></>}</button></div>
+              <div className="workspace-form-footer"><span>Spasi tidak dihitung bila jumlah karakter Cerpen dicatat. Tidak ada batas jumlah karakter demo.</span><button className="button button-primary" type="submit" disabled={saving}>{saving ? <><LoaderCircle size={16} className="auth-spinner" /> Mengirim…</> : <>{editingId ? "Kirim ulang revisi" : "Kirim ke moderasi"} <ArrowRight size={16} /></>}</button></div>
             </form>
           </section>
 
@@ -191,11 +231,12 @@ export default function UserDashboardPage() {
             ) : (
               <div className="workspace-submission-list">
                 {submissions.map((submission) => (
-                  <article className="workspace-submission-card" key={submission.id}>
+                  <article className="workspace-submission-card" id={`work-${submission.id}`} key={submission.id}>
                     <div className="workspace-submission-top"><div><span className="workspace-category-tag">{submission.category}</span><h3>{submission.title}</h3><small>Dikirim {formatDate(submission.created_at)}</small></div><span className={`workspace-status workspace-status-${submission.status}`}>{submission.status === "pending" ? <Clock3 size={13} /> : submission.status === "approved" ? <Check size={13} /> : <ArrowLeft size={13} />}{submission.is_public ? "Tayang publik" : submission.status === "approved" ? "Disetujui—belum tayang" : statusLabel(submission.status)}</span></div>
                     <p className="workspace-submission-preview">{submission.content}</p>
                     {submission.reviewer_note && <div className="workspace-review-note"><strong>Catatan admin:</strong> {submission.reviewer_note}</div>}
                     {submission.is_public && submission.published_at && <p className="workspace-published-note"><ExternalLink size={14} /> Tayang publik di galeri karya terbit.</p>}
+                    {submission.status === "rejected" && <button className="button button-primary" type="button" disabled={saving} onClick={() => { setEditingId(submission.id); setTitle(submission.title); setContent(submission.content); setCategory(submission.category); setFormError(""); setSuccess(""); document.getElementById("kirim-karya")?.scrollIntoView({ behavior: "smooth" }); }}><PenLine size={15} /> Edit & kirim ulang revisi</button>}
                     {submission.status === "pending" && <button className="workspace-delete-link" type="button" disabled={deleting === submission.id} onClick={() => void deletePending(submission.id)}><Trash2 size={14} />{deleting === submission.id ? "Menghapus…" : "Tarik kiriman"}</button>}
                   </article>
                 ))}

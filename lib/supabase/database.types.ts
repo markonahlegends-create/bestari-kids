@@ -5,6 +5,12 @@ export type SubmissionStatus = "pending" | "approved" | "rejected";
 export type Database = {
   public: {
     Tables: {
+      notifications: {
+        Row: { id: string; user_id: string; submission_id: string | null; title: string; message: string; created_at: string; read_at: string | null };
+        Insert: never;
+        Update: { read_at?: string | null };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           id: string;
@@ -92,6 +98,10 @@ export type Database = {
       };
     };
     Functions: {
+      resubmit_revision: {
+        Args: { work_id: string; new_title: string; new_content: string; new_category: string };
+        Returns: string;
+      };
       is_bestari_admin: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;

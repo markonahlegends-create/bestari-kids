@@ -39,3 +39,23 @@ access for members, private submission isolation, revision notes, withdrawal,
 refresh, counts, and explicit publication. No production promotion or opening
 student access is included in this change. SMTP delivery reliability remains a
 separate readiness item.
+
+## Revision workflow and in-app notifications
+
+Migration `20261203011657_bestari_revisions_notifications` applied. Owner-only
+`resubmit_revision` RPC edits rejected private submissions atomically and resets
+them to pending/private with review metadata cleared. No direct content UPDATE
+grants added. Review history messages remain in private notifications.
+
+Database transaction test PASS: cross-owner revision denied; owner revision
+updates text/category/title and resets review state; pending work cannot be
+revised again; notification ownership isolation and read acknowledgement; five
+lifecycle events (revision request, resubmission, approval, publication,
+withdrawal). Fictional fixtures rolled back, existing submissions untouched.
+Existing approved/rejected works seeded with their current state notification.
+
+Dashboard now displays up to 50 recent notifications with unread count and
+read acknowledgement; polls every 15 seconds while visible and on window focus.
+No email or browser push delivery. Browser acceptance remains to be confirmed:
+click Edit & kirim ulang revisi, verify prefilled fields/admin note, submit, then
+check pending state and admin queue. Test read state survives a page reload.
