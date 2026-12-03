@@ -616,3 +616,13 @@ button:disabled, .button:disabled { opacity: .55; cursor: not-allowed; transform
   .section-heading { align-items: flex-start; gap: 16px; }
   .demo-strip { letter-spacing: .04em; }
 }
+
+.additional-guidelines { display: grid; gap: 24px; margin-top: 24px; }
+.additional-guidelines .submission-card { min-width: 0; scroll-margin-top: 110px; }
+.additional-guidelines h3 { max-width: 40ch; }
+.additional-guidelines ol { margin: 20px 0 0; padding-left: 24px; display: grid; gap: 12px; }
+.additional-guidelines li { padding-left: 6px; color: var(--muted); font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
+.additional-guidelines li::marker { color: var(--terracotta); font-weight: 700; }
+.editorial-guidelines-note { margin-top: 24px; padding: 20px; border: 1px solid #ead9b0; border-radius: 10px; color: #705924; background: #f9f0d8; font-size: 14px; line-height: 1.8; }
+.editorial-guidelines-note p { margin: 8px 0 0; }
+@media (min-width: 1001px) { .additional-guidelines .submission-card ol { columns: 2; column-gap: 48px; display: block; } .additional-guidelines li { break-inside: avoid; margin-bottom: 12px; } }

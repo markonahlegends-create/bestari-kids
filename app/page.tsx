@@ -1,5 +1,7 @@
 "use client";
 
+import { additionalSubmissionGuidelines } from "@/lib/submission-guidelines";
+
 import {
   ArrowDown,
   ArrowRight,
@@ -86,9 +88,9 @@ const rubrics: Rubric[] = [
   { title: "Kabar Kreatif", category: "Berita redaksi", description: "Kabar kreatif yang dikelola redaksi.", managedBy: "Redaksi" },
   { title: "Puisi", category: "Karya tulis", description: "TK/PAUD, SD, SMP, dan SMA sederajat · minimal 3 judul per kiriman.", managedBy: "Peserta" },
   { title: "Cerpen", category: "Karya tulis", description: "SD, SMP, dan SMA sederajat · 1 judul per kiriman.", managedBy: "Peserta" },
-  { title: "Jurnalistik", category: "Karya tulis", description: "Rubrik jurnalistik peserta; tata cara pengiriman menyusul.", managedBy: "Peserta" },
-  { title: "Visual Art", category: "Seni visual", description: "Rubrik untuk lukisan, gambar cerita, dan ilustrasi.", managedBy: "Peserta" },
-  { title: "Gambar Mewarnai", category: "Seni visual", description: "Rubrik karya mewarnai; detail format kiriman menyusul.", managedBy: "Peserta" },
+  { title: "Jurnalistik", category: "Karya tulis", description: "SMP dan SMA sederajat · Straight News atau Feature · 1 judul, maksimal 1.000 karakter.", managedBy: "Peserta" },
+  { title: "Visual Art", category: "Seni visual", description: "SD, SMP, dan SMA sederajat · minimal 3 judul · JPG resolusi tinggi, 300 dpi.", managedBy: "Peserta" },
+  { title: "Gambar Mewarnai", category: "Seni visual", description: "TK/PAUD sederajat · minimal 2 judul · pasangan Before dan After setiap judul.", managedBy: "Peserta" },
   { title: "Komik", category: "Seni visual", description: "Rubrik komik; ketentuan format kiriman menyusul.", managedBy: "Peserta" },
   { title: "Poster", category: "Seni visual", description: "Rubrik poster; ketentuan format dan isi menyusul.", managedBy: "Peserta" },
   { title: "Prestasi", category: "Berita redaksi", description: "Berita prestasi anak yang dikelola redaksi.", managedBy: "Redaksi" },
@@ -573,7 +575,7 @@ export default function Home() {
           <div>
             <span className="eyebrow"><span className="eyebrow-line" /> KETENTUAN KIRIM KARYA · RANCANGAN</span>
             <h2 id="submission-title">Panduan yang <em>jelas dan aman.</em></h2>
-            <p>Ringkasan arahan untuk Puisi dan Cerpen. Pilot dewasa sudah menerima teks fiktif melalui dashboard; unggah ilustrasi belum aktif.</p>
+            <p>Ketentuan editorial Puisi, Cerpen, Jurnalistik, Visual Art, dan Gambar Mewarnai. Pilot saat ini khusus tester dewasa dengan teks fiktif; belum untuk siswa dan unggah media belum aktif.</p>
           </div>
         </div>
         <div className="submission-grid">
@@ -598,6 +600,19 @@ export default function Home() {
               <li>Target frekuensi: kirim setidaknya 1 karya baru setiap 2 hari. Pilot belum memantau atau membatasi jadwal kiriman.</li>
             </ul>
           </article>
+        </div>
+        <div className="editorial-guidelines-note" role="note">
+          <strong>Ketentuan editorial, bukan pembukaan akses siswa.</strong>
+          <p>Ketentuan C–E di bawah dicatat lengkap sebagai arahan redaksi. Form pilot belum menerapkan batas 1.000 karakter jurnalistik, jadwal 2 hari, paket beberapa judul, maupun pemeriksaan JPG/300 dpi. Batas antispam teknis pilot tetap terpisah. Jangan masukkan nama lengkap, sekolah, nomor HP, foto, atau karya siswa ke pilot.</p>
+        </div>
+        <div className="additional-guidelines">
+          {additionalSubmissionGuidelines.map((guideline) => (
+            <article className="submission-card" key={guideline.id} id={`ketentuan-${guideline.id}`} aria-labelledby={`title-${guideline.id}`}>
+              <span className="submission-kicker">{guideline.audience}</span>
+              <h3 id={`title-${guideline.id}`}>{guideline.title}</h3>
+              <ol>{guideline.rules.map((rule, index) => <li key={index}>{rule}</li>)}</ol>
+            </article>
+          ))}
         </div>
         <div className="privacy-caution">
           <span className="demo-note-icon"><ShieldCheck size={20} /></span>
