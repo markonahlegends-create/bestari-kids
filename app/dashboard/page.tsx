@@ -135,7 +135,7 @@ export default function UserDashboardPage() {
     if (!window.confirm("Hapus kiriman demo yang masih menunggu moderasi?")) return;
     setDeleting(submissionId);
     const supabase = getSupabaseBrowserClient();
-    const { error } = await supabase.from("submissions").delete().eq("id", submissionId);
+    const { error } = await supabase.from("submissions").delete().eq("id", submissionId).eq("status", "pending").eq("is_public", false).select("id").single();
     if (error) {
       setPageError("Kiriman belum dapat dihapus. Muat ulang dan coba lagi.");
     } else {
@@ -220,7 +220,7 @@ export default function UserDashboardPage() {
               <label className="account-field" htmlFor="submission-content"><span>Teks demo</span><textarea id="submission-content" rows={7} placeholder="Tulis teks rekaan untuk menguji dashboard dan antrean admin…" value={content} onChange={(event) => setContent(event.target.value)} required /></label>
               {formError && <p className="account-error" role="alert">{formError}</p>}
               {success && <p className="auth-success" role="status">{success}</p>}
-              <div className="workspace-form-footer"><span>{Array.from(content).length} karakter termasuk spasi dan baris baru. Belum ada batas panjang pilot.</span><button className="button button-primary" type="submit" disabled={saving}>{saving ? <><LoaderCircle size={16} className="auth-spinner" /> Mengirim…</> : <>{editingId ? "Kirim ulang revisi" : "Kirim ke moderasi"} <ArrowRight size={16} /></>}</button></div>
+              <div className="workspace-form-footer"><span>{Array.from(content.trim()).length} karakter termasuk spasi dan baris baru. Spasi/baris kosong di awal dan akhir dirapikan saat disimpan. Belum ada batas panjang pilot.</span><button className="button button-primary" type="submit" disabled={saving}>{saving ? <><LoaderCircle size={16} className="auth-spinner" /> Mengirim…</> : <>{editingId ? "Kirim ulang revisi" : "Kirim ke moderasi"} <ArrowRight size={16} /></>}</button></div>
             </form>
           </section>
 
