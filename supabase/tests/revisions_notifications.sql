@@ -19,7 +19,7 @@ begin
  perform set_config('request.jwt.claim.sub',a::text,true); execute 'set local role authenticated';
  if not exists(select 1 from public.notifications where submission_id=w) then raise exception 'FAIL owner notification'; end if;
  update public.notifications set read_at=now() where submission_id=w;
- get diagnostics n=row_count; if n<>1 then raise exception 'FAIL read acknowledgement'; end if;
+ get diagnostics n=row_count; if n<>2 then raise exception 'FAIL read acknowledgement'; end if;
  perform public.resubmit_revision(w,'Revised fictional title','Revised fictional text','Puisi');
  if not exists(select 1 from public.submissions where id=w and status='pending' and title='Revised fictional title' and content='Revised fictional text' and category='Puisi' and not is_public and reviewer_note is null and reviewer_id is null and published_at is null and reviewed_at is null) then raise exception 'FAIL revision reset'; end if;
  begin
@@ -32,8 +32,8 @@ begin
  update public.submissions set status='approved' where id=w;
  update public.submissions set is_public=true,published_at=now() where id=w;
  update public.submissions set is_public=false,published_at=null where id=w;
- select count(*) into n from public.notifications where submission_id=w;
- if n<>5 then raise exception 'FAIL lifecycle event count %',n; end if;
+ select count(*) into n from public.notifications where submission_id=w and user_id=a;
+ if n<>6 then raise exception 'FAIL lifecycle event count %',n; end if;
 end $$;
 rollback;
 select 'PASS: revision and notification lifecycle; fixtures rolled back' as result;

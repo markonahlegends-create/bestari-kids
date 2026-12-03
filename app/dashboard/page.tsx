@@ -220,7 +220,7 @@ export default function UserDashboardPage() {
               <label className="account-field" htmlFor="submission-content"><span>Teks demo</span><textarea id="submission-content" rows={7} placeholder="Tulis teks rekaan untuk menguji dashboard dan antrean admin…" value={content} onChange={(event) => setContent(event.target.value)} required /></label>
               {formError && <p className="account-error" role="alert">{formError}</p>}
               {success && <p className="auth-success" role="status">{success}</p>}
-              <div className="workspace-form-footer"><span>Spasi tidak dihitung bila jumlah karakter Cerpen dicatat. Tidak ada batas jumlah karakter demo.</span><button className="button button-primary" type="submit" disabled={saving}>{saving ? <><LoaderCircle size={16} className="auth-spinner" /> Mengirim…</> : <>{editingId ? "Kirim ulang revisi" : "Kirim ke moderasi"} <ArrowRight size={16} /></>}</button></div>
+              <div className="workspace-form-footer"><span>{Array.from(content).length} karakter termasuk spasi dan baris baru. Belum ada batas panjang pilot.</span><button className="button button-primary" type="submit" disabled={saving}>{saving ? <><LoaderCircle size={16} className="auth-spinner" /> Mengirim…</> : <>{editingId ? "Kirim ulang revisi" : "Kirim ke moderasi"} <ArrowRight size={16} /></>}</button></div>
             </form>
           </section>
 
@@ -233,7 +233,7 @@ export default function UserDashboardPage() {
                 {submissions.map((submission) => (
                   <article className="workspace-submission-card" id={`work-${submission.id}`} key={submission.id}>
                     <div className="workspace-submission-top"><div><span className="workspace-category-tag">{submission.category}</span><h3>{submission.title}</h3><small>Dikirim {formatDate(submission.created_at)}</small></div><span className={`workspace-status workspace-status-${submission.status}`}>{submission.status === "pending" ? <Clock3 size={13} /> : submission.status === "approved" ? <Check size={13} /> : <ArrowLeft size={13} />}{submission.is_public ? "Tayang publik" : submission.status === "approved" ? "Disetujui—belum tayang" : statusLabel(submission.status)}</span></div>
-                    <p className="workspace-submission-preview">{submission.content}</p>
+                    <p><Link href={`/dashboard/karya/${submission.id}`}>Buka detail & riwayat moderasi</Link></p><p className="workspace-submission-preview">{submission.content}</p>
                     {submission.reviewer_note && <div className="workspace-review-note"><strong>Catatan admin:</strong> {submission.reviewer_note}</div>}
                     {submission.is_public && submission.published_at && <p className="workspace-published-note"><ExternalLink size={14} /> Tayang publik di galeri karya terbit.</p>}
                     {submission.status === "rejected" && <button className="button button-primary" type="button" disabled={saving} onClick={() => { setEditingId(submission.id); setTitle(submission.title); setContent(submission.content); setCategory(submission.category); setFormError(""); setSuccess(""); document.getElementById("kirim-karya")?.scrollIntoView({ behavior: "smooth" }); }}><PenLine size={15} /> Edit & kirim ulang revisi</button>}

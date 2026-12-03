@@ -592,7 +592,7 @@ export default function Home() {
             <h3>Cerpen</h3>
             <ul>
               <li>Satu judul cerpen dalam setiap kiriman.</li>
-              <li>Tema dan panjang cerpen bebas; spasi tidak dihitung bila jumlah karakter dicatat. Demo tidak memberlakukan batas karakter.</li>
+              <li>Tema dan panjang cerpen bebas; spasi ikut dihitung bila jumlah karakter dicatat. Demo tidak memberlakukan batas karakter.</li>
               <li>Tema bebas; karya harus orisinal, bukan hasil AI, plagiasi, atau karya orang lain.</li>
               <li>Sertakan thumbnail/ilustrasi buatan sendiri—bukan gambar yang diambil dari internet.</li>
               <li>Target frekuensi: kirim setidaknya 1 karya baru setiap 2 hari. Pilot belum memantau atau membatasi jadwal kiriman.</li>

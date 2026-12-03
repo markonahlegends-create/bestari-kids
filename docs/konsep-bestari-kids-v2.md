@@ -380,7 +380,7 @@ Siswa yang diizinkan ──────► unggah karya (draf) ──► pra-skr
 **Cerpen**
 
 - Terbuka untuk peserta didik SD, SMP, dan SMA sederajat.
-- **1 judul** per unggahan; tema dan panjang cerpen bebas sesuai arahan terbaru. Jika karakter dihitung, **spasi tidak dihitung**. Demo tidak menerapkan batas karakter; detail penghitung baru relevan bila batas ditetapkan kelak.
+- **1 judul** per unggahan; tema dan panjang cerpen bebas sesuai arahan terbaru. Jika karakter dihitung, **spasi ikut dihitung**. Demo tidak menerapkan batas karakter; detail penghitung baru relevan bila batas ditetapkan kelak.
 - Tema bebas; karya harus orisinal, bukan hasil AI, plagiasi, atau karya orang lain.
 - Setiap unggahan menyertakan thumbnail/ilustrasi yang dibuat sendiri, bukan diambil dari internet.
 - Frekuensi Cerpen: target **setidaknya satu karya baru setiap 2 hari**, dicatat sebagai target saja dan belum diberlakukan otomatis.
@@ -791,7 +791,7 @@ Bayangkan **galeri seni anak di rumah tua yang hangat**: kertas krem, cahaya lem
 
 1. **Retensi:** komponen tayangan, like, komentar sudah ditetapkan. Apakah metrik ini hanya ditampilkan, menjadi poin, atau menjadi penghargaan terpisah? Bobot, periode, tayangan valid/unik, dan komentar yang masuk hitungan bagaimana? Jangan gunakan nama/daftar penonton; agregat per karya?
 2. **Jadwal unggah:** dicatat sebagai target setidaknya satu karya baru setiap 2 hari untuk Puisi dan Cerpen; tidak diberlakukan otomatis pada demo.
-3. **Cerpen:** arahan terbaru menyebut tema/panjang bebas dan spasi tidak dihitung. Demo tidak membatasi jumlah karakter; bila maksud “bebas” bukan berarti tanpa batas panjang, perlu ditetapkan batas sebelum validasi teknis.
+3. **Cerpen:** arahan terbaru menyebut tema/panjang bebas dan spasi ikut dihitung. Demo tidak membatasi jumlah karakter; bila maksud “bebas” bukan berarti tanpa batas panjang, perlu ditetapkan batas sebelum validasi teknis.
 4. **Identitas & papan publik:** permintaan publikasi leaderboard dicatat, tetapi hanya alias boleh dipertimbangkan setelah penilaian hukum, izin wali/siswa, dan kontrol privasi. Nama lengkap, sekolah, serta nomor/email pelajar tidak akan dipublikasikan atau dikumpulkan lewat demo.
 5. **Penghargaan:** apakah 100 poin hanya milestone dashboard (bukan syarat juri)? Bolehkah satu siswa memenangkan lebih dari satu karya dalam sebulan?
 6. **Hak cipta & operator:** ketentuan tanggung jawab redaksi perlu kajian hukum. Siapa operator/PSE dan apakah Vercel Hobby sesuai syarat personal non-komersialnya?

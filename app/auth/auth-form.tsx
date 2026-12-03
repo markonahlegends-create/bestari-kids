@@ -164,6 +164,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
               <span>Email untuk masuk dan verifikasi</span>
               <input id="auth-email" name="email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" maxLength={254} placeholder="nama@contoh.id" value={email} onChange={(event) => setEmail(event.target.value)} required />
             </label>
+            {mode === "login" && <p><Link href="/auth/forgot">Lupa kata sandi?</Link></p>}
             <label className="account-field" htmlFor="auth-password">
               <span>Kata sandi</span>
               <span className="auth-password-input">

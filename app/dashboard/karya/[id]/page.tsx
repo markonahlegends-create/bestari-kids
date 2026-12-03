@@ -1,0 +1,40 @@
+"use client";
+
+import "../../dashboard.css";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import type { Database } from "@/lib/supabase/database.types";
+
+type Work = Database["public"]["Tables"]["submissions"]["Row"];
+type Notice = Database["public"]["Tables"]["notifications"]["Row"];
+export default function WorkDetail() {
+  const { id } = useParams<{ id: string }>();
+  const [work, setWork] = useState<Work | null>(null);
+  const [history, setHistory] = useState<Notice[]>([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const load = useCallback(async () => {
+    setLoading(true); setError(""); setWork(null); setHistory([]);
+    try {
+      if (!isSupabaseConfigured()) throw new Error("Backend belum dikonfigurasi.");
+      const client = getSupabaseBrowserClient();
+      const { data, error: readError } = await client.from("submissions").select("*").eq("id", id).maybeSingle();
+      if (readError || !data) { setWork(null); throw new Error("Kiriman tidak ditemukan atau Anda tidak memiliki akses. Silakan masuk sebagai pemilik atau admin."); }
+      setWork(data);
+      const { data: events, error: historyError } = await client.from("notifications").select("*").eq("submission_id", id).eq("user_id", data.user_id).order("created_at", { ascending: false });
+      if (historyError) throw new Error("Riwayat belum dapat dimuat. Coba lagi.");
+      setHistory(events ?? []);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Gagal memuat kiriman."); }
+    finally { setLoading(false); }
+  }, [id]);
+  useEffect(() => { void Promise.resolve().then(load); }, [load]);
+  return <main className="published-page">
+    <header className="published-header"><Link href="/dashboard">← Dashboard saya</Link><Link href="/admin">Panel admin</Link><button className="workspace-refresh" disabled={loading} onClick={() => void load()}>Muat ulang</button></header>
+    {loading && <p role="status">Memuat detail…</p>}
+    {error && <p className="workspace-alert workspace-alert-error" role="alert">{error}</p>}
+    {work && <><section className="workspace-panel"><span className="small-label">DETAIL PRIVAT · PEMILIK & ADMIN</span><h1>{work.title}</h1><p>{work.category} · {work.is_public ? "Tayang publik" : work.status === "approved" ? "Disetujui—belum tayang" : work.status === "rejected" ? "Perlu revisi" : "Menunggu moderasi"}</p><div className="published-work-content">{work.content}</div><p>{Array.from(work.content).length} karakter, termasuk spasi dan baris baru.</p>{work.reviewer_note && <div className="workspace-review-note"><strong>Catatan admin:</strong> {work.reviewer_note}</div>}{work.status === "rejected" && <p><Link className="button button-primary" href={`/dashboard#work-${work.id}`}>Ke tombol revisi di dashboard</Link></p>}</section>
+    <section className="workspace-panel"><h2>Riwayat moderasi</h2><p>Riwayat tersedia sejak fitur notifikasi aktif. Kiriman lama memiliki ringkasan status, bukan rekonstruksi seluruh kejadian sebelumnya.</p>{history.length ? history.map((item) => <article className="workspace-submission-card" key={item.id}><strong>{item.title}</strong><p>{item.message}</p><small>{new Date(item.created_at).toLocaleString("id-ID")}</small></article>) : <p>Belum ada riwayat tercatat.</p>}</section></>}
+  </main>;
+}

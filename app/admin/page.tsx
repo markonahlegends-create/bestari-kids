@@ -17,6 +17,9 @@ function formatDate(value: string) {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
+  const [filter, setFilter] = useState("all");
+  const [inbox, setInbox] = useState<Database["public"]["Tables"]["notifications"]["Row"][]>([]);
+  const [inboxError, setInboxError] = useState("");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
@@ -60,9 +63,12 @@ export default function AdminDashboardPage() {
       setLoading(false);
       return;
     }
+    const { data: notifications, error: noticeError } = await supabase.from("notifications").select("*").eq("user_id", authData.user.id).order("created_at", { ascending: false }).limit(50);
+    setInboxError(noticeError ? "Notifikasi admin belum dapat dimuat." : "");
+    if (!noticeError) setInbox(notifications ?? []);
     const rows = submissionData ?? [];
     setSubmissions(rows);
-    setNotes(Object.fromEntries(rows.map((row) => [row.id, row.reviewer_note ?? ""])));
+    setNotes((current) => Object.fromEntries(rows.map((row) => [row.id, current[row.id] ?? row.reviewer_note ?? ""])));
     const userIds = [...new Set(rows.map((row) => row.user_id))];
     if (userIds.length) {
       const { data: profileRows } = await supabase.from("profiles").select("id,alias").in("id", userIds);
@@ -81,7 +87,10 @@ export default function AdminDashboardPage() {
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") router.replace("/auth?mode=login");
     });
-    return () => listener.subscription.unsubscribe();
+    const refresh = () => { if (document.visibilityState === "visible") void loadAdminData(); };
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener("focus", refresh);
+    return () => { listener.subscription.unsubscribe(); window.clearInterval(timer); window.removeEventListener("focus", refresh); };
   }, [loadAdminData, router]);
 
   const activateAdmin = async () => {
@@ -153,6 +162,15 @@ export default function AdminDashboardPage() {
     setBusy(null);
   };
 
+  const markRead = async (id: string) => {
+    const readAt = new Date().toISOString();
+    const { error } = await getSupabaseBrowserClient().from("notifications").update({ read_at: readAt }).eq("id", id).select("id").single();
+    if (error) setInboxError("Gagal menandai notifikasi dibaca.");
+    else setInbox((items) => items.map((item) => item.id === id ? { ...item, read_at: readAt } : item));
+  };
+
+  const visibleSubmissions = submissions.filter((row) => filter === "all" || (filter === "public" ? row.is_public : filter === "private" ? row.status === "approved" && !row.is_public : row.status === filter));
+
   const signOut = async () => {
     await getSupabaseBrowserClient().auth.signOut();
     router.replace("/auth?mode=login");
@@ -187,6 +205,7 @@ export default function AdminDashboardPage() {
             </section>
           ) : (
             <>
+              <section className="workspace-panel"><h2>Notifikasi admin ({inbox.filter((item) => !item.read_at).length} belum dibaca)</h2><p>Kiriman baru dan revisi masuk diperiksa setiap 15 detik saat panel terbuka.</p>{inboxError && <p role="alert">{inboxError}</p>}<div aria-live="polite">{!inbox.length && <p>Belum ada notifikasi.</p>}{inbox.map((item) => <article className="workspace-submission-card" key={item.id}><strong>{!item.read_at && "Baru · "}{item.title}</strong><p>{item.message}</p><small>{formatDate(item.created_at)}</small>{item.submission_id && <p><Link href={`/dashboard/karya/${item.submission_id}`}>Buka detail & riwayat</Link> · <a href={`#work-${item.submission_id}`} onClick={() => setFilter("all")}>Ke antrean</a></p>}{!item.read_at && <button className="button button-outline" onClick={() => void markRead(item.id)}>Tandai dibaca</button>}</article>)}</div></section>
               <div className="workspace-stat-grid">
                 <article className="workspace-stat-card"><span className="workspace-stat-icon"><Clock3 size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.status === "pending").length}</span><span className="workspace-stat-label">Menunggu moderasi</span></article>
                 <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-green"><Check size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.status === "approved" && !row.is_public).length}</span><span className="workspace-stat-label">Disetujui privat</span></article>
@@ -195,12 +214,13 @@ export default function AdminDashboardPage() {
 
               <section className="workspace-panel">
                 <div className="workspace-panel-heading"><div><span className="small-label">KIRIMAN AKUN TERKONFIRMASI</span><h2>Antrean moderasi</h2><p>Konten adalah teks uji; jangan izinkan data pribadi pada contoh publik.</p></div><span className="workspace-panel-icon"><UsersRound size={18} /></span></div>
-                {submissions.length === 0 ? <div className="workspace-empty"><span><Clock3 size={20} /></span><strong>Antrean masih kosong</strong><p>Kiriman tester akan muncul setelah akun mengirim teks fiktif.</p></div> : (
+                <label className="account-field" htmlFor="queue-filter"><span>Filter antrean</span><select id="queue-filter" value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">Semua status</option><option value="pending">Menunggu</option><option value="rejected">Perlu revisi</option><option value="private">Disetujui privat</option><option value="public">Tayang publik</option></select></label>
+                {visibleSubmissions.length === 0 ? <div className="workspace-empty"><span><Clock3 size={20} /></span><strong>Tidak ada kiriman pada filter ini</strong><p>Kiriman tester akan muncul setelah akun mengirim teks fiktif.</p></div> : (
                   <div className="workspace-submission-list">
-                    {submissions.map((submission) => (
-                      <article className="workspace-submission-card admin-submission-card" key={submission.id}>
+                    {visibleSubmissions.map((submission) => (
+                      <article className="workspace-submission-card admin-submission-card" id={`work-${submission.id}`} key={submission.id}>
                         <div className="workspace-submission-top"><div><span className="workspace-category-tag">{submission.category}</span><h3>{submission.title}</h3><small>Alias {aliases[submission.user_id] ?? "peserta demo"} · {formatDate(submission.created_at)}</small></div><span className={`workspace-status workspace-status-${submission.status}`}>{submission.status === "pending" ? <Clock3 size={13} /> : submission.status === "approved" ? <Check size={13} /> : <X size={13} />}{submission.status === "pending" ? "Menunggu" : submission.status === "approved" ? (submission.is_public ? "Tayang publik" : "Disetujui—belum tayang") : "Perlu revisi"}</span></div>
-                        <div className="workspace-admin-content">{submission.content}</div>
+                        <p><Link href={`/dashboard/karya/${submission.id}`}>Buka detail & riwayat moderasi</Link></p><div className="workspace-admin-content">{submission.content}</div>
                         <label className="account-field admin-note-field" htmlFor={`review-note-${submission.id}`}><span>Catatan admin (opsional)</span><textarea id={`review-note-${submission.id}`} rows={2} maxLength={1000} placeholder="Umpan balik singkat yang membangun…" value={notes[submission.id] ?? ""} onChange={(event) => setNotes((current) => ({ ...current, [submission.id]: event.target.value }))} /></label>
                         <div className="workspace-review-actions">
                           {submission.status !== "approved" && <button className="button button-primary" type="button" disabled={busy === submission.id} onClick={() => void updateReview(submission, "approved")}>{busy === submission.id ? "Menyimpan…" : <><Check size={15} /> Setujui privat</>}</button>}
