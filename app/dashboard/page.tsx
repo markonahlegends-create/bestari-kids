@@ -9,6 +9,7 @@ import { ArrowLeft, ArrowRight, Bell, RefreshCw, BookOpen, Check, Clock3, Extern
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Database, SubmissionCategory } from "@/lib/supabase/database.types";
 
+import {useWorkspaceView} from "@/lib/use-workspace-view";
 import PointsPanel from "./points-panel";
 import DraftControls from "./draft-controls";
 import { removeDraft } from "@/lib/local-drafts";
@@ -30,8 +31,8 @@ function statusLabel(status: Submission["status"]) {
 
 export default function UserDashboardPage() {
   const router = useRouter();
-  const [view,setView]=useState("ringkasan");
-  useEffect(()=>{const sync=()=>{const h=window.location.hash;if(h.startsWith('#work-'))setView('kiriman');if(h==='#kirim-karya')setView('teks');};window.addEventListener('hashchange',sync);void Promise.resolve().then(sync);return()=>window.removeEventListener('hashchange',sync);},[]);
+  const [view,setView]=useWorkspaceView("ringkasan",["ringkasan","kiriman","pesan","teks"]);
+  useEffect(()=>{const sync=()=>{const h=window.location.hash;if(h.startsWith('#work-'))setView('kiriman');if(h==='#kirim-karya')setView('teks');};window.addEventListener('hashchange',sync);void Promise.resolve().then(sync);return()=>window.removeEventListener('hashchange',sync);},[setView]);
   const [query, setQuery] = useState("");
   const [listFilter, setListFilter] = useState("all");
   const [listPage, setListPage] = useState(0);

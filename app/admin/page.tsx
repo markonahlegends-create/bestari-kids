@@ -2,6 +2,7 @@
 
 import "../dashboard/dashboard.css";
 import { useCallback, useEffect, useRef, useState } from "react";
+import {useWorkspaceView} from "@/lib/use-workspace-view";
 import AdminAnalytics from "../components/admin-analytics";
 import CommentModeration from "./comment-moderation";
 import Link from "next/link";
@@ -24,7 +25,7 @@ function formatDate(value: string) {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const [adminView,setAdminView]=useState("queue");
+  const [adminView,setAdminView]=useWorkspaceView("queue",["queue","comments","messages","stats"]);
   const [query, setQuery] = useState("");
   const [searchField, setSearchField] = useState("title");
   const [listPage, setListPage] = useState(0);
@@ -251,7 +252,7 @@ export default function AdminDashboardPage() {
           ) : (
             <>
 
-              <section hidden={adminView!=="messages"} className="workspace-panel"><h2>Notifikasi admin ({inbox.filter((item) => !item.read_at).length} belum dibaca di halaman ini)</h2><p>Kiriman baru dan revisi masuk diperiksa setiap 15 detik saat panel terbuka.</p>{inboxError && <p role="alert">{inboxError}</p>}<div className="compact-inbox" aria-live="polite">{!inbox.length && <p>Belum ada notifikasi.</p>}{inbox.map((item) => <article className="workspace-submission-card" key={item.id}><strong>{!item.read_at && "Baru · "}{item.title}</strong><p>{item.message}</p><small>{formatDate(item.created_at)}</small>{item.submission_id && <p><Link href={`/dashboard/karya/${item.submission_id}`}>Buka detail & riwayat</Link> · <a href={`#work-${item.submission_id}`} onClick={() => {setFilter("all");setAdminView("queue");}}>Ke antrean</a></p>}{!item.read_at && <button className="button button-outline" onClick={() => void markRead(item.id)}>Tandai dibaca</button>}</article>)}</div><nav className="points-live-pagination" aria-label="Halaman inbox admin"><button className="button button-outline" disabled={!inboxPage} onClick={()=>setInboxPage(n=>n-1)}>Pesan sebelumnya</button><span>{inboxTotal} pesan · Halaman {inboxPage+1}</span><button className="button button-outline" disabled={(inboxPage+1)*10>=inboxTotal} onClick={()=>setInboxPage(n=>n+1)}>Pesan berikutnya</button></nav></section>
+              <section hidden={adminView!=="messages"} className="workspace-panel"><h2>Notifikasi admin ({inbox.filter((item) => !item.read_at).length} belum dibaca di halaman ini)</h2><p>Kiriman baru dan revisi masuk diperiksa setiap 15 detik saat panel terbuka.</p>{inboxError && <p role="alert">{inboxError}</p>}<div className="compact-inbox" aria-live="polite">{!inbox.length && <p>Belum ada notifikasi.</p>}{inbox.map((item) => <article className="workspace-submission-card" key={item.id}><strong>{!item.read_at && "Baru · "}{item.title}</strong><p>{item.message}</p><small>{formatDate(item.created_at)}</small>{item.submission_id && <p><Link href={`/dashboard/karya/${item.submission_id}`}>Buka detail & riwayat</Link></p>}{!item.read_at && <button className="button button-outline" onClick={() => void markRead(item.id)}>Tandai dibaca</button>}</article>)}</div><nav className="points-live-pagination" aria-label="Halaman inbox admin"><button className="button button-outline" disabled={!inboxPage} onClick={()=>setInboxPage(n=>n-1)}>Pesan sebelumnya</button><span>{inboxTotal} pesan · Halaman {inboxPage+1}</span><button className="button button-outline" disabled={(inboxPage+1)*10>=inboxTotal} onClick={()=>setInboxPage(n=>n+1)}>Pesan berikutnya</button></nav></section>
               <div hidden={adminView!=="queue"}><p className="list-scope-note">Ringkasan hasil pada halaman ini, bukan total seluruh antrean.</p>
               <div className="workspace-stat-grid">
                 <article className="workspace-stat-card"><span className="workspace-stat-icon"><Clock3 size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.status === "pending").length}</span><span className="workspace-stat-label">Menunggu moderasi</span></article>
