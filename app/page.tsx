@@ -358,6 +358,7 @@ export default function Home() {
       </header>
 
       <main id="main-content" tabIndex={-1}><nav className="home-quick-menu section-wrap" aria-label="Akses cepat"><Link href="/karya"><BookOpen/>Jelajah karya</Link><Link href="/dashboard/unggah"><Leaf/>Kirim karya</Link><Link href="/redaksi"><BookOpen/>Redaksi</Link><Link href="/dashboard"><BarChart3/>Poin saya</Link><Link href="/dashboard/profil"><ShieldCheck/>Profil peserta</Link><Link href="/kerja-sama"><Heart/>Kemitraan</Link></nav>
+      <SponsorStrip placement="Beranda · sebelum sorotan karya" />
       <section className="hero section-wrap" id="hero-content">
         <div className="hero-copy">
           <div className="eyebrow hero-eyebrow"><span className="eyebrow-line" /> BERKARYA DAN BERSENANG-SENANG</div>
@@ -639,7 +640,7 @@ export default function Home() {
       </section>
       </main>
 
-      <SponsorStrip />
+
       <footer className="site-footer">
         <div className="footer-main section-wrap">
           <div className="footer-brand"><Wordmark light /><p>Ruang apresiasi seni dan budaya<br />untuk pelajar Indonesia.</p></div>
