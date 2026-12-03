@@ -180,7 +180,7 @@ export default function AdminDashboardPage() {
 
   const togglePublication = async (submission: Submission) => {
     if (submission.status !== "approved") return;
-    if (!submission.is_public && !window.confirm("Publikasikan alias dan teks ini ke halaman karya demo yang dapat dilihat umum? Pastikan isinya hanya fiktif dan tanpa data pribadi. Foto paket tetap privat dan tidak ikut ditayangkan.")) return;
+    if (!submission.is_public && !window.confirm("Publikasikan alias dan teks ini ke halaman karya demo yang dapat dilihat umum? Pastikan isinya hanya fiktif dan tanpa data pribadi. Foto paket yang telah Anda tinjau juga akan tampil publik. Jangan tayangkan foto berisi identitas, wajah, atau data siswa.")) return;
     setError("");
     setNotice("");
     setBusy(submission.id);
@@ -269,7 +269,7 @@ export default function AdminDashboardPage() {
                         <div className="workspace-review-actions">
                           {submission.status !== "approved" && <button className="button button-primary" type="button" disabled={busy === submission.id} onClick={() => void updateReview(submission, "approved")}>{busy === submission.id ? "Menyimpan…" : <><Check size={15} /> Setujui privat</>}</button>}
                           {submission.status !== "rejected" && <button className="button button-outline" type="button" disabled={busy === submission.id} onClick={() => void updateReview(submission, "rejected")}><X size={15} /> Minta revisi</button>}
-                          {submission.status === "approved" && <button className={submission.is_public ? "button button-outline" : "button button-primary"} type="button" disabled={busy === submission.id} onClick={() => void togglePublication(submission)}>{submission.is_public ? <><ExternalLink size={15} /> Tarik dari publik</> : <><ExternalLink size={15} /> Tayangkan alias + teks</>}</button>}
+                          {submission.status === "approved" && <button className={submission.is_public ? "button button-outline" : "button button-primary"} type="button" disabled={busy === submission.id} onClick={() => void togglePublication(submission)}>{submission.is_public ? <><ExternalLink size={15} /> Tarik dari publik</> : <><ExternalLink size={15} /> Tayangkan karya & foto</>}</button>}
                         </div>
                         {submission.is_public && <p className="workspace-published-note"><ExternalLink size={14} /> Sedang tayang publik. <Link href="/karya">Lihat halaman publik</Link></p>}
                       </article>

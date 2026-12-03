@@ -55,7 +55,7 @@ export default function UploadWorkPage() {
       const { data, error } = await getSupabaseBrowserClient().rpc("submit_work_package", { package: { ...pack, items: pack.items.map((item) => ({ ...item, photos: item.photos.filter(Boolean) })) } as unknown as Json, revision_id: revision });
       if (error) throw error;
       setDirty(false); setReady(false);
-      setSuccess(`Paket tersimpan dan menunggu moderasi. Foto tetap privat. ID kiriman: ${data}`);
+      setSuccess(`Paket tersimpan dan menunggu moderasi. Foto privat sampai admin menayangkan karya. ID kiriman: ${data}`);
     } catch (cause) { setError(cause instanceof Error ? cause.message : (cause as { message?: string })?.message ?? "Paket gagal disimpan. Isi form dan foto tetap tersedia; coba lagi."); }
     finally { setBusy(false); }
   };
@@ -64,7 +64,7 @@ export default function UploadWorkPage() {
     <section className="workspace-panel">
       <span className="eyebrow">PILOT DEWASA · FOTO PRIVAT</span><h1>{revision ? "Revisi paket karya" : "Kirim paket karya & foto"}</h1>
       <p>1. Pilih rubrik → 2. Lengkapi tiap judul dan unggah foto → 3. Kirim ke moderasi.</p>
-      <div className="workspace-demo-warning">Gunakan karya/foto fiktif milik tester dewasa. Tanpa wajah, nama, sekolah, kontak, atau karya siswa. Akses siswa belum dibuka. Foto hanya dapat dibaca pemilik dan admin peninjau; tidak tampil di galeri publik.</div>
+      <div className="workspace-demo-warning">Gunakan karya/foto fiktif milik tester dewasa. Tanpa wajah, nama, sekolah, kontak, atau karya siswa. Akses siswa belum dibuka. Foto privat saat moderasi. Setelah disetujui dan ditayangkan admin, foto paket ikut tampil di galeri publik.</div>
       <p className="workspace-review-note">Form paket belum memiliki autosave. Teks yang belum dikirim hilang saat reload/keluar. Foto yang berhasil diunggah sudah tersimpan privat dan memakai kuota; hapus foto lepas jika tidak jadi dipakai.</p>
       {error && <p className="account-error" role="alert">{error}</p>}
       {success && <div role="status" className="auth-success"><p>{success}</p><Link className="button button-primary" href="/dashboard">Lihat kiriman saya</Link></div>}

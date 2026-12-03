@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { additionalSubmissionGuidelines } from "@/lib/submission-guidelines";
 
@@ -216,7 +217,7 @@ function Modal({ kind, onClose }: { kind: "upload" | "about"; onClose: () => voi
     eyebrow: "Kirim karya",
     title: "Paket karya dan foto privat",
     description:
-      "Tester dewasa terverifikasi dapat mengirim paket karya fiktif dengan foto JPG privat melalui dashboard. Foto ditinjau pemilik dan admin; belum dipublikasikan di galeri. Video belum dibuka.",
+      "Tester dewasa terverifikasi dapat mengirim paket karya fiktif dengan foto JPG privat melalui dashboard. Foto ditinjau pemilik dan admin, lalu ikut tampil saat admin menayangkan karya. Video belum dibuka.",
     icon: <Upload size={22} />,
     steps: ["Gunakan akun tester dewasa", "Kirim paket karya/foto fiktif", "Admin memoderasi sebelum publikasi"],
     note: "Jangan masukkan nama, kontak, sekolah, atau karya nyata pelajar.",
@@ -341,7 +342,7 @@ export default function Home() {
             <a href="#galeri" onClick={closeMenu}>Jelajahi</a>
             <a href="#rubrik" onClick={closeMenu}>Rubrik</a>
             <a href="#papan-peserta" onClick={closeMenu}>Papan demo</a>
-            <a href="/karya" onClick={closeMenu}>Karya terbit</a>
+            <Link href="/karya" onClick={closeMenu}>Karya terbit</Link>
             <a href="#panduan" onClick={closeMenu}>Panduan karya</a>
             <a href="#poin" onClick={closeMenu}>Poin & apresiasi</a>
             <a href="#cara-kerja" onClick={closeMenu}>Cara kerja</a>
@@ -362,7 +363,7 @@ export default function Home() {
           <h1>Karya kecil,<br /><em>cerita besar.</em></h1>
           <p className="hero-lede">Apresiasi untuk imajinasi, budaya, dan keberanian pelajar berkarya. Setiap proses punya tempat untuk dirayakan.</p>
           <div className="hero-actions">
-            <a className="button button-primary" href="/karya">Karya terbit live <ArrowDown size={17} /></a>
+            <Link className="button button-primary" href="/karya">Karya terbit live <ArrowDown size={17} /></Link>
             <button className="button button-outline" type="button" onClick={openDashboard}>Lihat dashboard contoh <BarChart3 size={17} /></button>
           </div>
           <div className="hero-proof">
@@ -417,7 +418,7 @@ export default function Home() {
             </article>
           ))}
         </div>
-        <a className="button button-primary" href="/karya">Lihat karya terbit live <ArrowRight size={16} /></a>
+        <Link className="button button-primary" href="/karya">Lihat karya terbit live <ArrowRight size={16} /></Link>
         <div className="gallery-footer-note"><span className="tiny-leaf"><Leaf size={15} /></span><span>Apresiasi diberikan dengan tulus. Jumlah suka tidak menentukan karya pemenang.</span></div>
       </section>
 
@@ -631,7 +632,7 @@ export default function Home() {
 
       <section className="demo-note section-wrap" id="catatan-demo">
         <div className="demo-note-icon"><ShieldCheck size={20} /></div>
-        <div><strong>Catatan penting untuk uji coba</strong><p>Ini purwarupa visual dengan data fiktif. Pendaftaran, login, kiriman teks privat, moderasi, dan publikasi sudah tersimpan di Supabase untuk tester dewasa. Galeri contoh dan poin di beranda tetap statis; unggah JPG privat tersedia pada form paket; publikasi foto, video dan komentar belum aktif. Gunakan alias dan karya fiktif saja; jangan masukkan data atau karya siswa. Akses anak dan pengumpulan data nyata hanya dibuka setelah persyaratan hukum, persetujuan, moderasi, dan keamanan siap.</p></div>
+        <div><strong>Catatan penting untuk uji coba</strong><p>Ini purwarupa visual dengan data fiktif. Pendaftaran, login, kiriman teks privat, moderasi, dan publikasi sudah tersimpan di Supabase untuk tester dewasa. Galeri contoh dan poin di beranda tetap statis; unggah JPG privat tersedia pada form paket; foto paket ikut tampil setelah admin menayangkan karya; video dan komentar belum aktif. Gunakan alias dan karya fiktif saja; jangan masukkan data atau karya siswa. Akses anak dan pengumpulan data nyata hanya dibuka setelah persyaratan hukum, persetujuan, moderasi, dan keamanan siap.</p></div>
         <span className="demo-note-badge">MODE DEMO</span>
       </section>
       </main>
@@ -639,7 +640,7 @@ export default function Home() {
       <footer className="site-footer">
         <div className="footer-main section-wrap">
           <div className="footer-brand"><Wordmark light /><p>Ruang apresiasi seni dan budaya<br />untuk pelajar Indonesia.</p></div>
-          <div className="footer-links"><span className="footer-label">JELAJAHI</span><a href="#galeri">Galeri contoh</a><a href="#rubrik">Rubrik</a><a href="#panduan">Panduan karya</a><a href="#poin">Dashboard poin</a><a href="/karya">Karya terbit</a><a href="#cara-kerja">Cara kerja</a></div>
+          <div className="footer-links"><span className="footer-label">JELAJAHI</span><a href="#galeri">Galeri contoh</a><a href="#rubrik">Rubrik</a><a href="#panduan">Panduan karya</a><a href="#poin">Dashboard poin</a><Link href="/karya">Karya terbit</Link><a href="#cara-kerja">Cara kerja</a></div>
           <div className="footer-links"><span className="footer-label">PRINSIP KAMI</span><span>Aman dan suportif</span><span>Apresiasi proses</span><span>Privasi secara baku</span></div>
           <button className="back-top" type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>Kembali ke atas <ArrowUpRight size={15} /></button>
         </div>

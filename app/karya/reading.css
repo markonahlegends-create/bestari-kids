@@ -1,0 +1,39 @@
+.published-intro { max-width: 920px; }
+.published-intro h1 { line-height: 1.13; letter-spacing: -.04em; }
+.published-work-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; align-items: start; }
+.published-work-card { padding: 0; overflow: hidden; border-radius: 18px; background: #fffdf8; box-shadow: 0 5px 24px #41342206; transition: box-shadow .2s, transform .2s; }
+.published-work-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px #41342212; }
+.reading-card-body { padding: 24px; min-width: 0; }
+.published-work-card h3 { font-size: 25px; line-height: 1.35; overflow-wrap: anywhere; }
+.published-work-card h3 a { color: inherit; text-decoration: none; }
+.published-work-card h3 a:hover { color: var(--terracotta); }
+.reading-excerpt { font-size: 14px; line-height: 1.9; color: var(--muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; min-height: 5.5em; }
+.reading-card-footer { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.reading-more { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 13px; font-weight: 700; color: var(--terracotta); text-decoration: none; }
+.reading-more:hover { text-decoration: underline; }
+.reading-art { height: 190px; background: #ebece2; color: #66715a; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; font-size: 11px; text-transform: uppercase; letter-spacing: .16em; }
+.published-work-card:nth-child(3n + 2) .reading-art { background: #f2e4d9; color: #a36347; }
+.reading-photo { margin: 30px 0; overflow: hidden; }
+.reading-photo img { width: 100%; max-height: 680px; display: block; object-fit: contain; background: #eeebe4; border-radius: 12px; }
+.reading-photo figcaption { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 10px; text-align: center; }
+.reading-cover { margin: 0; }
+.reading-cover img { height: 210px; object-fit: cover; border-radius: 0; }
+.reading-photo-placeholder { min-height: 190px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; background: #eeeae1; color: var(--muted); font-size: 13px; }
+.reading-article { max-width: 760px; margin: 60px auto 0; }
+.reading-title { text-align: center; margin-bottom: 42px; }
+.reading-title h1 { font-family: var(--font-serif), Georgia, serif; font-size: clamp(32px,5vw,56px); font-weight: 500; line-height: 1.2; letter-spacing: -.025em; margin: 24px 0; overflow-wrap: anywhere; }
+.reading-title p, .reading-title time { font-size: 13px; color: var(--muted); line-height: 2; }
+.reading-prose { font-family: Georgia, serif; font-size: 19px; line-height: 2; white-space: pre-wrap; overflow-wrap: anywhere; color: #353c35; padding: 20px 24px; }
+.reading-poetry { line-height: 2.2; }
+.reading-back { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; }
+.reading-photo-gallery { display: grid; gap: 20px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.reading-photo-gallery .reading-photo { margin: 0; }
+.reading-end { margin-top: 56px; padding: 48px 20px; border-top: 1px solid var(--line); text-align: center; }
+.reading-end > span { color: var(--terracotta); font-size: 26px; }
+.reading-end h2 { font-family: Georgia, serif; font-weight: 400; font-size: 27px; line-height: 1.5; margin: 20px 0; }
+.reading-state { text-align: center; padding: 100px 20px; }
+.reading-more:focus-visible, .published-work-card a:focus-visible { outline: 3px solid var(--terracotta); outline-offset: 5px; }
+@media (max-width:1100px) { .published-work-list { grid-template-columns: 1fr; } }
+@media (max-width:700px) { .reading-article { margin-top: 36px; } .reading-prose { padding: 12px 0; font-size: 18px; } .reading-photo-gallery { grid-template-columns: 1fr; } .reading-card-body { padding: 20px; } .reading-title { text-align: left; } }
+@media (prefers-reduced-motion:reduce) { .published-work-card { transition:none; } .published-work-card:hover { transform:none; } }
+.reading-title h1 { font-family: var(--serif), Georgia, serif; }

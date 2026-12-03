@@ -89,6 +89,7 @@ export type Database = {
       };
     };
     Views: {
+      published_work_photos: { Row: { work_id: string; photo_id: string; path: string; title: string; label: string; item_order: number; photo_order: number }; Relationships: [] };
       published_works: {
         Row: {
           id: string;
