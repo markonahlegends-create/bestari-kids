@@ -192,10 +192,10 @@ export default function UserDashboardPage() {
               <div className="workspace-submission-list">
                 {submissions.map((submission) => (
                   <article className="workspace-submission-card" key={submission.id}>
-                    <div className="workspace-submission-top"><div><span className="workspace-category-tag">{submission.category}</span><h3>{submission.title}</h3><small>Dikirim {formatDate(submission.created_at)}</small></div><span className={`workspace-status workspace-status-${submission.status}`}>{submission.status === "pending" ? <Clock3 size={13} /> : submission.status === "approved" ? <Check size={13} /> : <ArrowLeft size={13} />}{statusLabel(submission.status)}</span></div>
+                    <div className="workspace-submission-top"><div><span className="workspace-category-tag">{submission.category}</span><h3>{submission.title}</h3><small>Dikirim {formatDate(submission.created_at)}</small></div><span className={`workspace-status workspace-status-${submission.status}`}>{submission.status === "pending" ? <Clock3 size={13} /> : submission.status === "approved" ? <Check size={13} /> : <ArrowLeft size={13} />}{submission.is_public ? "Tayang publik" : submission.status === "approved" ? "Disetujui—belum tayang" : statusLabel(submission.status)}</span></div>
                     <p className="workspace-submission-preview">{submission.content}</p>
                     {submission.reviewer_note && <div className="workspace-review-note"><strong>Catatan admin:</strong> {submission.reviewer_note}</div>}
-                    {submission.is_public && submission.published_at && <p className="workspace-published-note"><ExternalLink size={14} /> Disetujui dan ditandai untuk publikasi demo.</p>}
+                    {submission.is_public && submission.published_at && <p className="workspace-published-note"><ExternalLink size={14} /> Tayang publik di galeri karya terbit.</p>}
                     {submission.status === "pending" && <button className="workspace-delete-link" type="button" disabled={deleting === submission.id} onClick={() => void deletePending(submission.id)}><Trash2 size={14} />{deleting === submission.id ? "Menghapus…" : "Tarik kiriman"}</button>}
                   </article>
                 ))}

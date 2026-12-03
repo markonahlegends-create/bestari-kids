@@ -360,7 +360,7 @@ export default function Home() {
           <h1>Karya kecil,<br /><em>cerita besar.</em></h1>
           <p className="hero-lede">Apresiasi untuk imajinasi, budaya, dan keberanian pelajar berkarya. Setiap proses punya tempat untuk dirayakan.</p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#galeri">Jelajahi karya <ArrowDown size={17} /></a>
+            <a className="button button-primary" href="/karya">Karya terbit live <ArrowDown size={17} /></a>
             <button className="button button-outline" type="button" onClick={openDashboard}>Lihat dashboard contoh <BarChart3 size={17} /></button>
           </div>
           <div className="hero-proof">
@@ -392,8 +392,8 @@ export default function Home() {
         <div className="section-heading">
           <div>
             <span className="eyebrow"><span className="eyebrow-line" /> GALERI PILIHAN</span>
-            <h2>Ruang pamer <em>karya.</em></h2>
-            <p>Ide, warna, dan cerita dari para seniman muda. Semua nama dan karya pada demo ini bersifat fiktif.</p>
+            <h2>Galeri <em>contoh.</em></h2>
+            <p>Ini galeri contoh statis, bukan kiriman tester. Karya yang dipublikasikan admin tersedia di halaman Karya terbit.</p>
           </div>
           <button className="text-link" type="button" onClick={() => setModal("about")}>Tentang galeri <ArrowUpRight size={16} /></button>
         </div>
@@ -415,6 +415,7 @@ export default function Home() {
             </article>
           ))}
         </div>
+        <a className="button button-primary" href="/karya">Lihat karya terbit live <ArrowRight size={16} /></a>
         <div className="gallery-footer-note"><span className="tiny-leaf"><Leaf size={15} /></span><span>Apresiasi diberikan dengan tulus. Jumlah suka tidak menentukan karya pemenang.</span></div>
       </section>
 
@@ -423,7 +424,7 @@ export default function Home() {
           <div>
             <span className="eyebrow"><span className="eyebrow-line" /> REDAKSI & RUBRIK KARYA</span>
             <h2 id="rubric-title">Banyak cara untuk <em>bercerita.</em></h2>
-            <p>Berita dikelola redaksi; karya peserta masuk kurasi. Rubrik ini adalah rancangan—demo belum menerima kiriman.</p>
+            <p>Berita dikelola redaksi; karya peserta masuk kurasi. Rubrik ini adalah rancangan; pilot dewasa menerima teks fiktif Puisi, Cerpen, dan Jurnalistik melalui dashboard.</p>
           </div>
         </div>
         <div className="rubric-grid">
@@ -572,7 +573,7 @@ export default function Home() {
           <div>
             <span className="eyebrow"><span className="eyebrow-line" /> KETENTUAN KIRIM KARYA · RANCANGAN</span>
             <h2 id="submission-title">Panduan yang <em>jelas dan aman.</em></h2>
-            <p>Ringkasan arahan untuk Puisi dan Cerpen. Pendaftaran, unggah, dan penyimpanan karya belum aktif di demo.</p>
+            <p>Ringkasan arahan untuk Puisi dan Cerpen. Pilot dewasa sudah menerima teks fiktif melalui dashboard; unggah ilustrasi belum aktif.</p>
           </div>
         </div>
         <div className="submission-grid">
@@ -583,7 +584,7 @@ export default function Home() {
               <li>Minimal 3 judul puisi dalam satu kiriman.</li>
               <li>Tema bebas; karya harus orisinal, bukan hasil AI, plagiasi, atau karya orang lain.</li>
               <li>Sertakan thumbnail/ilustrasi buatan sendiri—bukan gambar yang diambil dari internet.</li>
-              <li>Target frekuensi: kirim setidaknya 1 karya baru setiap 2 hari. Demo tidak memantau atau membatasi jadwal karena fitur unggah belum aktif.</li>
+              <li>Target frekuensi: kirim setidaknya 1 karya baru setiap 2 hari. Pilot belum memantau atau membatasi jadwal kiriman.</li>
             </ul>
           </article>
           <article className="submission-card">
@@ -594,7 +595,7 @@ export default function Home() {
               <li>Tema dan panjang cerpen bebas; spasi tidak dihitung bila jumlah karakter dicatat. Demo tidak memberlakukan batas karakter.</li>
               <li>Tema bebas; karya harus orisinal, bukan hasil AI, plagiasi, atau karya orang lain.</li>
               <li>Sertakan thumbnail/ilustrasi buatan sendiri—bukan gambar yang diambil dari internet.</li>
-              <li>Target frekuensi: kirim setidaknya 1 karya baru setiap 2 hari. Demo tidak memantau atau membatasi jadwal karena fitur unggah belum aktif.</li>
+              <li>Target frekuensi: kirim setidaknya 1 karya baru setiap 2 hari. Pilot belum memantau atau membatasi jadwal kiriman.</li>
             </ul>
           </article>
         </div>
@@ -615,7 +616,7 @@ export default function Home() {
 
       <section className="demo-note section-wrap" id="catatan-demo">
         <div className="demo-note-icon"><ShieldCheck size={20} /></div>
-        <div><strong>Catatan penting untuk uji coba</strong><p>Ini purwarupa visual dengan data fiktif. Form Masuk/Daftar hanya simulasi lokal, tanpa akun nyata atau penyimpanan persisten; unggah, komentar, dan poin nyata belum aktif. Jangan memasukkan data pribadi, kredensial asli, atau karya siswa. Akses anak dan pengumpulan data nyata hanya dibuka setelah persyaratan hukum, persetujuan, moderasi, dan keamanan siap.</p></div>
+        <div><strong>Catatan penting untuk uji coba</strong><p>Ini purwarupa visual dengan data fiktif. Pendaftaran, login, kiriman teks privat, moderasi, dan publikasi sudah tersimpan di Supabase untuk tester dewasa. Galeri contoh dan poin di beranda tetap statis; unggah media serta komentar belum aktif. Gunakan alias dan karya fiktif saja; jangan masukkan data atau karya siswa. Akses anak dan pengumpulan data nyata hanya dibuka setelah persyaratan hukum, persetujuan, moderasi, dan keamanan siap.</p></div>
         <span className="demo-note-badge">MODE DEMO</span>
       </section>
       </main>
