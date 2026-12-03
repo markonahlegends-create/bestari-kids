@@ -1,0 +1,210 @@
+"use client";
+
+import "./dashboard.css";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, ExternalLink, LoaderCircle, LogOut, PenLine, ShieldCheck, Trash2, UsersRound } from "lucide-react";
+import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import type { Database, SubmissionCategory } from "@/lib/supabase/database.types";
+
+type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+type Submission = Database["public"]["Tables"]["submissions"]["Row"];
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+}
+
+function statusLabel(status: Submission["status"]) {
+  if (status === "approved") return "Disetujui";
+  if (status === "rejected") return "Perlu revisi";
+  return "Menunggu moderasi";
+}
+
+export default function UserDashboardPage() {
+  const router = useRouter();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [pageError, setPageError] = useState("");
+  const [formError, setFormError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [category, setCategory] = useState<SubmissionCategory>("Cerpen");
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+
+  const loadDashboard = useCallback(async () => {
+    if (!isSupabaseConfigured()) {
+      setPageError("Backend belum dikonfigurasi pada deployment ini.");
+      setLoading(false);
+      return;
+    }
+    const supabase = getSupabaseBrowserClient();
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) {
+      router.replace("/auth?mode=login");
+      return;
+    }
+    setUserId(authData.user.id);
+    const [{ data: profileData, error: profileError }, { data: submissionData, error: submissionError }] = await Promise.all([
+      supabase.from("profiles").select("id,alias,role,created_at").eq("id", authData.user.id).maybeSingle(),
+      supabase.from("submissions").select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at").eq("user_id", authData.user.id).order("created_at", { ascending: false }),
+    ]);
+    if (profileError || submissionError) {
+      setPageError(profileError?.message ?? submissionError?.message ?? "Data dashboard belum dapat dimuat.");
+      setLoading(false);
+      return;
+    }
+    if (!profileData) {
+      setPageError("Profil belum siap. Coba muat ulang halaman setelah beberapa detik.");
+      setLoading(false);
+      return;
+    }
+    setProfile(profileData);
+    setSubmissions(submissionData ?? []);
+    setPageError("");
+    setLoading(false);
+  }, [router]);
+
+  useEffect(() => {
+    void Promise.resolve().then(() => loadDashboard());
+    if (!isSupabaseConfigured()) return;
+    const supabase = getSupabaseBrowserClient();
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") router.replace("/auth?mode=login");
+    });
+    return () => listener.subscription.unsubscribe();
+  }, [loadDashboard, router]);
+
+  const submitWork = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setFormError("");
+    setSuccess("");
+    if (!userId) {
+      setFormError("Sesi belum siap. Muat ulang lalu masuk kembali.");
+      return;
+    }
+    const cleanTitle = title.trim();
+    const cleanContent = content.trim();
+    if (!cleanTitle || !cleanContent) {
+      setFormError("Isi judul dan teks karya fiktif sebelum mengirim.");
+      return;
+    }
+    setSaving(true);
+    const supabase = getSupabaseBrowserClient();
+    const { data, error } = await supabase
+      .from("submissions")
+      .insert({ user_id: userId, category, title: cleanTitle, content: cleanContent })
+      .select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at")
+      .single();
+    if (error) {
+      setFormError("Kiriman belum tersimpan. Periksa koneksi dan coba lagi.");
+    } else if (data) {
+      setSubmissions((current) => [data, ...current]);
+      setTitle("");
+      setContent("");
+      setSuccess("Teks demo terkirim ke antrean moderasi. Kiriman tersimpan di backend dan belum ditayangkan.");
+    }
+    setSaving(false);
+  };
+
+  const deletePending = async (submissionId: string) => {
+    if (!window.confirm("Hapus kiriman demo yang masih menunggu moderasi?")) return;
+    setDeleting(submissionId);
+    const supabase = getSupabaseBrowserClient();
+    const { error } = await supabase.from("submissions").delete().eq("id", submissionId);
+    if (error) {
+      setPageError("Kiriman belum dapat dihapus. Muat ulang dan coba lagi.");
+    } else {
+      setSubmissions((current) => current.filter((submission) => submission.id !== submissionId));
+    }
+    setDeleting(null);
+  };
+
+  const signOut = async () => {
+    const { error } = await getSupabaseBrowserClient().auth.signOut();
+    if (error) setPageError("Sesi belum dapat ditutup. Coba lagi.");
+    else router.replace("/auth?mode=login");
+  };
+
+  if (loading) {
+    return <main className="workspace-loading"><LoaderCircle size={24} className="auth-spinner" /><p>Memuat dashboard aman…</p></main>;
+  }
+
+  return (
+    <div className="workspace-page">
+      <header className="workspace-header">
+        <Link className="workspace-brand" href="/"><span className="workspace-brand-icon"><PenLine size={17} /></span><span><strong>bestari<span>kids</span></strong><small>RUANG APRESIASI</small></span></Link>
+        <div className="workspace-header-actions">
+          {profile?.role === "admin" && <Link className="workspace-admin-link" href="/admin"><UsersRound size={15} /> Panel admin</Link>}
+          <span className="workspace-user-pill"><span className="workspace-online-dot" />{profile?.alias ?? "Akun"}</span>
+          <button className="workspace-logout" type="button" onClick={signOut}><LogOut size={15} /><span>Keluar</span></button>
+        </div>
+      </header>
+
+      <div className="workspace-layout">
+        <aside className="workspace-sidebar" aria-label="Navigasi dashboard">
+          <span className="workspace-sidebar-label">MENU AKUN</span>
+          <a className="workspace-side-link active" href="#ringkasan"><BookOpen size={17} />Ringkasan</a>
+          <a className="workspace-side-link" href="#kirim-karya"><PenLine size={17} />Kirim teks demo</a>
+          {profile?.role === "admin" && <Link className="workspace-side-link" href="/admin"><UsersRound size={17} />Panel admin</Link>}
+          <Link className="workspace-side-link" href="/"><ArrowLeft size={17} />Kembali ke galeri</Link>
+          <div className="workspace-sidebar-note"><ShieldCheck size={17} /><p>Akun tester dewasa. Gunakan alias dan karya fiktif saja.</p></div>
+        </aside>
+
+        <main className="workspace-main" id="ringkasan">
+          <div className="workspace-page-heading">
+            <div><span className="eyebrow"><span className="eyebrow-line" /> DASHBOARD PENGGUNA · PILOT</span><h1>Halo, {profile?.alias ?? "teman berkarya"}.</h1><p>Kelola kiriman uji Anda. Karya hanya terlihat oleh akun ini dan admin sampai dimoderasi.</p></div>
+            <span className="workspace-live-badge"><span className="workspace-online-dot" /> Terhubung ke akun</span>
+          </div>
+
+          {pageError && <div className="workspace-alert workspace-alert-error" role="alert">{pageError}<button type="button" onClick={() => void loadDashboard()}>Coba muat ulang</button></div>}
+
+          <div className="workspace-stat-grid">
+            <article className="workspace-stat-card"><span className="workspace-stat-icon"><BookOpen size={18} /></span><span className="workspace-stat-number">{submissions.length}</span><span className="workspace-stat-label">Kiriman saya</span></article>
+            <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-gold"><Clock3 size={18} /></span><span className="workspace-stat-number">{submissions.filter((submission) => submission.status === "pending").length}</span><span className="workspace-stat-label">Menunggu moderasi</span></article>
+            <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-green"><Check size={18} /></span><span className="workspace-stat-number">{submissions.filter((submission) => submission.status === "approved").length}</span><span className="workspace-stat-label">Disetujui admin</span></article>
+          </div>
+
+          <section className="workspace-panel" id="kirim-karya" aria-labelledby="submit-title">
+            <div className="workspace-panel-heading"><div><span className="small-label">FORM UJI LANGSUNG</span><h2 id="submit-title">Kirim karya teks fiktif</h2><p>Kiriman tersimpan di database privat dan menunggu moderasi.</p></div><span className="workspace-panel-icon"><PenLine size={18} /></span></div>
+            <div className="workspace-demo-warning"><ShieldCheck size={16} /><span>Hanya untuk tester dewasa. Jangan kirim karya nyata, nama, kontak, nama sekolah, foto, atau informasi tentang siswa.</span></div>
+            <form className="workspace-work-form" onSubmit={submitWork}>
+              <div className="workspace-form-row">
+                <label className="account-field" htmlFor="submission-category"><span>Rubrik teks</span><select id="submission-category" value={category} onChange={(event) => setCategory(event.target.value as SubmissionCategory)}><option value="Cerpen">Cerpen</option><option value="Puisi">Puisi</option><option value="Jurnalistik">Jurnalistik</option></select></label>
+                <label className="account-field" htmlFor="submission-title"><span>Judul</span><input id="submission-title" type="text" maxLength={160} placeholder="Judul karya fiktif" value={title} onChange={(event) => setTitle(event.target.value)} required /></label>
+              </div>
+              <label className="account-field" htmlFor="submission-content"><span>Teks demo</span><textarea id="submission-content" rows={7} placeholder="Tulis teks rekaan untuk menguji dashboard dan antrean admin…" value={content} onChange={(event) => setContent(event.target.value)} required /></label>
+              {formError && <p className="account-error" role="alert">{formError}</p>}
+              {success && <p className="auth-success" role="status">{success}</p>}
+              <div className="workspace-form-footer"><span>Spasi tidak dihitung bila jumlah karakter Cerpen dicatat. Tidak ada batas jumlah karakter demo.</span><button className="button button-primary" type="submit" disabled={saving}>{saving ? <><LoaderCircle size={16} className="auth-spinner" /> Mengirim…</> : <>Kirim ke moderasi <ArrowRight size={16} /></>}</button></div>
+            </form>
+          </section>
+
+          <section className="workspace-panel" aria-labelledby="works-title">
+            <div className="workspace-panel-heading"><div><span className="small-label">HANYA TERLIHAT UNTUK ANDA & ADMIN</span><h2 id="works-title">Kiriman saya</h2><p>Status diperbarui setelah admin meninjau.</p></div><span className="workspace-panel-icon"><BookOpen size={18} /></span></div>
+            {submissions.length === 0 ? (
+              <div className="workspace-empty"><span><BookOpen size={20} /></span><strong>Belum ada kiriman</strong><p>Gunakan formulir di atas untuk mengirim teks fiktif pertama.</p></div>
+            ) : (
+              <div className="workspace-submission-list">
+                {submissions.map((submission) => (
+                  <article className="workspace-submission-card" key={submission.id}>
+                    <div className="workspace-submission-top"><div><span className="workspace-category-tag">{submission.category}</span><h3>{submission.title}</h3><small>Dikirim {formatDate(submission.created_at)}</small></div><span className={`workspace-status workspace-status-${submission.status}`}>{submission.status === "pending" ? <Clock3 size={13} /> : submission.status === "approved" ? <Check size={13} /> : <ArrowLeft size={13} />}{statusLabel(submission.status)}</span></div>
+                    <p className="workspace-submission-preview">{submission.content}</p>
+                    {submission.reviewer_note && <div className="workspace-review-note"><strong>Catatan admin:</strong> {submission.reviewer_note}</div>}
+                    {submission.is_public && submission.published_at && <p className="workspace-published-note"><ExternalLink size={14} /> Disetujui dan ditandai untuk publikasi demo.</p>}
+                    {submission.status === "pending" && <button className="workspace-delete-link" type="button" disabled={deleting === submission.id} onClick={() => void deletePending(submission.id)}><Trash2 size={14} />{deleting === submission.id ? "Menghapus…" : "Tarik kiriman"}</button>}
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+          <p className="workspace-footer-note"><ShieldCheck size={15} /> Akun demo menyimpan email dan kiriman di Supabase. Tidak ada data pelajar yang boleh dimasukkan. <Link href="/">Kembali ke Bestari Kids</Link></p>
+        </main>
+      </div>
+    </div>
+  );
+}

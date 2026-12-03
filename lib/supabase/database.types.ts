@@ -1,0 +1,103 @@
+export type AccountRole = "member" | "admin";
+export type SubmissionCategory = "Puisi" | "Cerpen" | "Jurnalistik";
+export type SubmissionStatus = "pending" | "approved" | "rejected";
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: {
+        Row: {
+          id: string;
+          alias: string;
+          role: AccountRole;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          alias: string;
+          role?: AccountRole;
+          created_at?: string;
+        };
+        Update: {
+          alias?: string;
+        };
+        Relationships: [];
+      };
+      submissions: {
+        Row: {
+          id: string;
+          user_id: string;
+          category: SubmissionCategory;
+          title: string;
+          content: string;
+          status: SubmissionStatus;
+          is_public: boolean;
+          reviewer_note: string | null;
+          reviewer_id: string | null;
+          reviewed_at: string | null;
+          created_at: string;
+          published_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          category: SubmissionCategory;
+          title: string;
+          content: string;
+          status?: SubmissionStatus;
+          is_public?: boolean;
+          reviewer_note?: string | null;
+          reviewer_id?: string | null;
+          reviewed_at?: string | null;
+          created_at?: string;
+          published_at?: string | null;
+        };
+        Update: {
+          status?: SubmissionStatus;
+          is_public?: boolean;
+          reviewer_note?: string | null;
+          reviewer_id?: string | null;
+          reviewed_at?: string | null;
+          published_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "submissions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "submissions_reviewer_id_fkey";
+            columns: ["reviewer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      published_works: {
+        Row: {
+          id: string;
+          category: SubmissionCategory;
+          title: string;
+          content: string;
+          published_at: string;
+          author_alias: string;
+        };
+        Relationships: [];
+      };
+    };
+    Functions: {
+      is_bestari_admin: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+};

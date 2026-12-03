@@ -1,31 +1,52 @@
 # Bestari Kids — Ruang Pamer
 
-**BERKARYA DAN BERSENANG-SENANG**. Prototipe responsif untuk kanal apresiasi seni dan budaya bagi pelajar. Arah visual: **Ruang Pamer**.
+**BERKARYA DAN BERSENANG-SENANG.** Aplikasi Next.js untuk kanal apresiasi seni dan budaya. Tampilan publik memakai ilustrasi dan poin fiktif; dashboard akun kini terhubung ke Supabase.
 
-## Status saat ini
+## Status pilot live
 
-- Demo Next.js memakai data contoh fiktif; papan peserta hanya menampilkan alias dan poin sintetis.
-- Form Masuk/Daftar kini dapat dicoba sebagai simulasi lokal; gunakan alias dan kata sandi demo. Tidak ada akun nyata, backend, unggah karya, komentar, atau penyimpanan poin; Supabase belum dihubungkan.
-- Jangan masukkan nama lengkap, sekolah, kontak, kata sandi asli, atau karya siswa. Isian demo hanya bertahan di memori tab dan hilang saat halaman dimuat ulang.
-- Branch aktif `arena/2f6357bf-bestari-kids` sudah dipush ke GitHub.
-- Deploy production Vercel untuk commit `359db79` berstatus **READY/PROMOTED** pada [bestari-kids.vercel.app](https://bestari-kids.vercel.app), tetapi ditandai privat/protected; akses umum belum terverifikasi. Auto-deploy dari push Git saat ini nonaktif.
-- Pendaftaran, publikasi identitas, atau leaderboard peserta nyata menunggu tinjauan hukum/privasi, persetujuan wali, moderasi, serta kesiapan keamanan dan operator.
+- **Pilot hanya untuk tester dewasa** dengan akun email milik sendiri dan karya/data fiktif. Jangan gunakan akun siswa, nama sekolah, kontak, foto, karya nyata pelajar, atau data pribadi lain.
+- Pendaftaran memakai email/kata sandi dan meminta konfirmasi email. Pernyataan usia di formulir adalah **self-attestation**, bukan verifikasi usia atau izin memakai layanan untuk siswa.
+- Dashboard pengguna menyimpan kiriman teks privat; dashboard admin dapat memberi catatan, menyetujui secara privat, meminta revisi, dan menayangkan karya satu per satu.
+- Halaman `/karya` hanya membaca view publik terkurasi yang mengembalikan judul, teks, rubrik, tanggal terbit, dan alias. Akses anonim ke tabel profil dan kiriman mentah telah dicabut.
+- Unggah gambar/video, komentar, poin aktif, hadiah, dan penggunaan oleh siswa belum dibuka. Aturan karakter untuk demo tidak diberlakukan.
+- Project Supabase khusus pilot aktif. Custom SMTP belum dikonfigurasi; uji pengiriman email konfirmasi sebelum mengandalkan pendaftaran live.
+- Fungsi bootstrap admin awal sudah aktif, tetapi **belum diizinkan untuk email tertentu**. Sebelum aktivasi, pemilik proyek perlu menetapkan secret Supabase `BESTARI_ADMIN_EMAIL`; akun dengan email itu harus mendaftar dan mengonfirmasi email lebih dahulu. Jangan membagikan kata sandi.
+- Deploy Vercel masih menggunakan perlindungan SSO. Preview untuk branch ini: [bestari-kids-git-arena-2f-ea846b-markonahlegends-2875s-projects.vercel.app](https://bestari-kids-git-arena-2f-ea846b-markonahlegends-2875s-projects.vercel.app). Tester harus memiliki akses Vercel; jangan membuka akses umum tanpa keputusan terpisah dan kesiapan mitigasi penyalahgunaan.
+- Pendaftaran siswa, publikasi karya/identitas anak, atau peluncuran terbuka menunggu tinjauan hukum/privasi, dasar pemrosesan dan persetujuan yang sesuai, minimisasi data, moderasi, serta kesiapan operator.
 
-## Menjalankan demo lokal
+## Menjalankan lokal
+
+Buat `.env.local` berisi URL Supabase dan publishable key **publik** untuk project pilot; jangan pernah menaruh service-role key di browser atau repo.
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable-key>
+```
+
+Kemudian:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Buka alamat lokal yang dicetak oleh Next.js. Pemeriksaan proyek:
+Pemeriksaan proyek:
 
 ```bash
 npm run lint
 npm run build
 ```
 
+## Struktur layanan
+
+- `app/auth` — pendaftaran, masuk, dan callback konfirmasi email.
+- `app/dashboard` — kiriman privat milik akun.
+- `app/admin` — antrean dan moderasi untuk admin.
+- `app/karya` — galeri publik dengan alias dan teks yang disetujui serta diterbitkan.
+- `supabase/migrations` — skema, RLS, dan view publik terkurasi.
+- `supabase/functions/bestari-admin-bootstrap` — promosi admin pertama satu kali dengan allowlist email.
+
 ## Dokumen
 
-- [Evaluasi konsep dan revisi (v2.2)](docs/konsep-bestari-kids-v2.md) — riset, aturan usia, rancangan poin/reward, batas pilot, keamanan, stack, dan roadmap.
+- [Evaluasi konsep dan revisi (v2.2)](docs/konsep-bestari-kids-v2.md) — arah produk, aturan, risiko, dan roadmap.
 - [Moodboard “Ruang Pamer”](docs/moodboard-bestari-kids.jpg)

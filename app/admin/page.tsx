@@ -1,0 +1,223 @@
+"use client";
+
+import "../dashboard/dashboard.css";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Check, Clock3, ExternalLink, LoaderCircle, LogOut, RefreshCw, ShieldCheck, UsersRound, X } from "lucide-react";
+import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import type { Database } from "@/lib/supabase/database.types";
+
+type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+type Submission = Database["public"]["Tables"]["submissions"]["Row"];
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+}
+
+export default function AdminDashboardPage() {
+  const router = useRouter();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [aliases, setAliases] = useState<Record<string, string>>({});
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const loadAdminData = useCallback(async () => {
+    if (!isSupabaseConfigured()) {
+      setError("Backend belum dikonfigurasi pada deployment ini.");
+      setLoading(false);
+      return;
+    }
+    const supabase = getSupabaseBrowserClient();
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) {
+      router.replace("/auth?mode=login");
+      return;
+    }
+    setUserId(authData.user.id);
+    const { data: profileData, error: profileError } = await supabase.from("profiles").select("id,alias,role,created_at").eq("id", authData.user.id).maybeSingle();
+    if (profileError || !profileData) {
+      setError("Profil akun belum siap atau tidak dapat dibaca. Muat ulang halaman.");
+      setLoading(false);
+      return;
+    }
+    setProfile(profileData);
+    if (profileData.role !== "admin") {
+      setLoading(false);
+      return;
+    }
+    const { data: submissionData, error: submissionError } = await supabase
+      .from("submissions")
+      .select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at")
+      .order("created_at", { ascending: false });
+    if (submissionError) {
+      setError("Antrean moderasi belum dapat dimuat. Pastikan skema database sudah siap.");
+      setLoading(false);
+      return;
+    }
+    const rows = submissionData ?? [];
+    setSubmissions(rows);
+    setNotes(Object.fromEntries(rows.map((row) => [row.id, row.reviewer_note ?? ""])));
+    const userIds = [...new Set(rows.map((row) => row.user_id))];
+    if (userIds.length) {
+      const { data: profileRows } = await supabase.from("profiles").select("id,alias").in("id", userIds);
+      setAliases(Object.fromEntries((profileRows ?? []).map((row) => [row.id, row.alias])));
+    } else {
+      setAliases({});
+    }
+    setError("");
+    setLoading(false);
+  }, [router]);
+
+  useEffect(() => {
+    void Promise.resolve().then(() => loadAdminData());
+    if (!isSupabaseConfigured()) return;
+    const supabase = getSupabaseBrowserClient();
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") router.replace("/auth?mode=login");
+    });
+    return () => listener.subscription.unsubscribe();
+  }, [loadAdminData, router]);
+
+  const activateAdmin = async () => {
+    setError("");
+    setNotice("");
+    setBusy("bootstrap");
+    const { data, error: invokeError } = await getSupabaseBrowserClient().functions.invoke<{ message?: string; error?: string }>("bestari-admin-bootstrap", { body: {} });
+    if (invokeError) {
+      const context = invokeError.context;
+      if (context instanceof Response) {
+        try {
+          const result = await context.json() as { error?: string };
+          setError(result.error ?? invokeError.message);
+        } catch {
+          setError(invokeError.message);
+        }
+      } else {
+        setError(invokeError.message);
+      }
+    } else if (data?.error) {
+      setError(data.error);
+    } else {
+      setNotice(data?.message ?? "Permintaan aktivasi selesai.");
+      await loadAdminData();
+    }
+    setBusy(null);
+  };
+
+  const updateReview = async (submission: Submission, status: "approved" | "rejected") => {
+    setError("");
+    setNotice("");
+    setBusy(submission.id);
+    const supabase = getSupabaseBrowserClient();
+    const { data, error: updateError } = await supabase.from("submissions").update({
+      status,
+      is_public: false,
+      published_at: null,
+      reviewer_note: notes[submission.id]?.trim() || null,
+      reviewer_id: userId,
+      reviewed_at: new Date().toISOString(),
+    }).eq("id", submission.id).select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at").single();
+    if (updateError) setError("Perubahan status gagal. Periksa izin admin dan coba lagi.");
+    else if (data) {
+      setSubmissions((current) => current.map((row) => row.id === data.id ? data : row));
+      setNotes((current) => ({ ...current, [data.id]: data.reviewer_note ?? "" }));
+      setNotice(status === "approved" ? "Disetujui tetapi tetap privat. Gunakan tombol publikasi jika aman untuk demo." : "Kiriman ditandai perlu revisi; tetap privat.");
+    }
+    setBusy(null);
+  };
+
+  const togglePublication = async (submission: Submission) => {
+    if (submission.status !== "approved") return;
+    if (!submission.is_public && !window.confirm("Publikasikan alias dan teks ini ke halaman karya demo yang dapat dilihat umum? Pastikan isinya hanya fiktif dan tanpa data pribadi.")) return;
+    setError("");
+    setNotice("");
+    setBusy(submission.id);
+    const nextPublic = !submission.is_public;
+    const { data, error: updateError } = await getSupabaseBrowserClient().from("submissions").update({
+      is_public: nextPublic,
+      published_at: nextPublic ? new Date().toISOString() : null,
+      reviewer_id: userId,
+      reviewed_at: new Date().toISOString(),
+    }).eq("id", submission.id).select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at").single();
+    if (updateError) setError("Status publikasi gagal diperbarui.");
+    else if (data) {
+      setSubmissions((current) => current.map((row) => row.id === data.id ? data : row));
+      setNotice(nextPublic ? "Kiriman demo ditayangkan; alias dan teks dapat dilihat publik." : "Kiriman ditarik dari halaman publik.");
+    }
+    setBusy(null);
+  };
+
+  const signOut = async () => {
+    await getSupabaseBrowserClient().auth.signOut();
+    router.replace("/auth?mode=login");
+  };
+
+  if (loading) return <main className="workspace-loading"><LoaderCircle size={24} className="auth-spinner" /><p>Memeriksa peran admin…</p></main>;
+
+  return (
+    <div className="workspace-page">
+      <header className="workspace-header">
+        <Link className="workspace-brand" href="/"><span className="workspace-brand-icon"><ShieldCheck size={17} /></span><span><strong>bestari<span>kids</span></strong><small>PANEL ADMIN</small></span></Link>
+        <div className="workspace-header-actions"><Link className="workspace-admin-link" href="/dashboard">Dashboard pengguna</Link><span className="workspace-user-pill"><span className="workspace-online-dot" />{profile?.alias ?? "Akun"}</span><button className="workspace-logout" type="button" onClick={signOut}><LogOut size={15} /><span>Keluar</span></button></div>
+      </header>
+
+      <div className="workspace-layout">
+        <aside className="workspace-sidebar" aria-label="Navigasi admin"><span className="workspace-sidebar-label">MENU ADMIN</span><a className="workspace-side-link active" href="#antrean"><Clock3 size={17} />Antrean moderasi</a><Link className="workspace-side-link" href="/dashboard"><UsersRound size={17} />Akun saya</Link><Link className="workspace-side-link" href="/karya"><ExternalLink size={17} />Halaman publik</Link><Link className="workspace-side-link" href="/"><ArrowLeft size={17} />Kembali ke galeri</Link><div className="workspace-sidebar-note"><ShieldCheck size={17} /><p>Admin dapat meninjau kiriman. Publikasi harus dilakukan satu per satu.</p></div></aside>
+
+        <main className="workspace-main" id="antrean">
+          <div className="workspace-page-heading"><div><span className="eyebrow"><span className="eyebrow-line" /> KURASI · AKSES TERBATAS</span><h1>Panel admin.</h1><p>Antrean data live untuk pilot dewasa dengan teks fiktif. Hanya admin yang diizinkan dapat mengubah status.</p></div><button className="workspace-refresh" type="button" onClick={() => { setLoading(true); void loadAdminData(); }}><RefreshCw size={15} /> Muat ulang</button></div>
+
+          {error && <div className="workspace-alert workspace-alert-error" role="alert">{error}{profile?.role !== "admin" && <button type="button" onClick={activateAdmin} disabled={busy === "bootstrap"}>Coba aktivasi lagi</button>}</div>}
+          {notice && <div className="workspace-alert workspace-alert-success" role="status">{notice}</div>}
+
+          {profile?.role !== "admin" ? (
+            <section className="workspace-panel workspace-admin-gate">
+              <div className="workspace-panel-icon"><ShieldCheck size={20} /></div>
+              <span className="small-label">PERLU DISETEL SEKALI</span>
+              <h2>Aktivasi admin awal</h2>
+              <p>Akun ini belum memiliki peran admin. Tombol ini hanya akan berhasil setelah email akun dikonfirmasi dan cocok dengan allowlist pemilik proyek. Aktivasi pertama saja yang diizinkan.</p>
+              <button className="button button-primary" type="button" onClick={activateAdmin} disabled={busy === "bootstrap"}>{busy === "bootstrap" ? <><LoaderCircle size={16} className="auth-spinner" /> Memeriksa…</> : <>Aktifkan admin awal <ArrowRight size={16} /></>}</button>
+              <small>Email admin belum disetel? Minta pemilik proyek mengonfigurasi allowlist lalu coba kembali.</small>
+            </section>
+          ) : (
+            <>
+              <div className="workspace-stat-grid">
+                <article className="workspace-stat-card"><span className="workspace-stat-icon"><Clock3 size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.status === "pending").length}</span><span className="workspace-stat-label">Menunggu moderasi</span></article>
+                <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-green"><Check size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.status === "approved").length}</span><span className="workspace-stat-label">Disetujui privat</span></article>
+                <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-gold"><ExternalLink size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.is_public).length}</span><span className="workspace-stat-label">Ditayangkan publik</span></article>
+              </div>
+
+              <section className="workspace-panel">
+                <div className="workspace-panel-heading"><div><span className="small-label">KIRIMAN AKUN TERKONFIRMASI</span><h2>Antrean moderasi</h2><p>Konten adalah teks uji; jangan izinkan data pribadi pada contoh publik.</p></div><span className="workspace-panel-icon"><UsersRound size={18} /></span></div>
+                {submissions.length === 0 ? <div className="workspace-empty"><span><Clock3 size={20} /></span><strong>Antrean masih kosong</strong><p>Kiriman tester akan muncul setelah akun mengirim teks fiktif.</p></div> : (
+                  <div className="workspace-submission-list">
+                    {submissions.map((submission) => (
+                      <article className="workspace-submission-card admin-submission-card" key={submission.id}>
+                        <div className="workspace-submission-top"><div><span className="workspace-category-tag">{submission.category}</span><h3>{submission.title}</h3><small>Alias {aliases[submission.user_id] ?? "peserta demo"} · {formatDate(submission.created_at)}</small></div><span className={`workspace-status workspace-status-${submission.status}`}>{submission.status === "pending" ? <Clock3 size={13} /> : submission.status === "approved" ? <Check size={13} /> : <X size={13} />}{submission.status === "pending" ? "Menunggu" : submission.status === "approved" ? "Disetujui" : "Perlu revisi"}</span></div>
+                        <div className="workspace-admin-content">{submission.content}</div>
+                        <label className="account-field admin-note-field" htmlFor={`review-note-${submission.id}`}><span>Catatan admin (opsional)</span><textarea id={`review-note-${submission.id}`} rows={2} maxLength={1000} placeholder="Umpan balik singkat yang membangun…" value={notes[submission.id] ?? ""} onChange={(event) => setNotes((current) => ({ ...current, [submission.id]: event.target.value }))} /></label>
+                        <div className="workspace-review-actions">
+                          {submission.status !== "approved" && <button className="button button-primary" type="button" disabled={busy === submission.id} onClick={() => void updateReview(submission, "approved")}>{busy === submission.id ? "Menyimpan…" : <><Check size={15} /> Setujui privat</>}</button>}
+                          {submission.status !== "rejected" && <button className="button button-outline" type="button" disabled={busy === submission.id} onClick={() => void updateReview(submission, "rejected")}><X size={15} /> Minta revisi</button>}
+                          {submission.status === "approved" && <button className={submission.is_public ? "button button-outline" : "button button-primary"} type="button" disabled={busy === submission.id} onClick={() => void togglePublication(submission)}>{submission.is_public ? <><ExternalLink size={15} /> Tarik dari publik</> : <><ExternalLink size={15} /> Tayangkan alias + teks</>}</button>}
+                        </div>
+                        {submission.is_public && <p className="workspace-published-note"><ExternalLink size={14} /> Sedang tayang publik. <Link href="/karya">Lihat halaman publik</Link></p>}
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+              <p className="workspace-footer-note"><ShieldCheck size={15} /> Admin awal dibatasi ke satu akun. Email peserta tidak ditampilkan di antrean. <Link href="/karya">Buka halaman karya publik <ArrowRight size={14} /></Link></p>
+            </>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
