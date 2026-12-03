@@ -337,3 +337,4 @@
 @media(max-width:1024px){.list-controls input,.list-controls select,.workspace-work-form .account-field input,.workspace-work-form .account-field select,.workspace-work-form .account-field textarea,.admin-note-field textarea{font-size:16px}}
 /* Keep filter controls comfortably readable at every viewport. */
 .list-controls input,.list-controls select{font-size:16px}
+.workspace-panel input,.workspace-panel select,.workspace-panel textarea,.workspace-work-form .account-field input,.workspace-work-form .account-field select,.workspace-work-form .account-field textarea,.admin-note-field textarea{font-size:16px}
