@@ -75,7 +75,7 @@ export default function UserDashboardPage() {
     }
     draftOwner.current = authData.user.id;
     setUserId(authData.user.id);
-    let listQuery = supabase.from("submissions").select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at", { count: "exact" }).eq("user_id", authData.user.id);
+    let listQuery = supabase.from("submissions").select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at,work_package", { count: "exact" }).eq("user_id", authData.user.id);
     if (query) listQuery = listQuery.ilike("title", searchPattern(query));
     if (listFilter !== "all") listQuery = listQuery.eq("status", listFilter as Submission["status"]);
     const [{ data: profileData, error: profileError }, { data: submissionData, error: submissionError, count }] = await Promise.all([
@@ -158,7 +158,7 @@ export default function UserDashboardPage() {
     const { data, error } = await supabase
       .from("submissions")
       .insert({ user_id: userId, category, title: cleanTitle, content: cleanContent })
-      .select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at")
+      .select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at,work_package")
       .single();
     if (error) {
       if (!error.message.startsWith("PILOT_RATE_LIMIT:")) void reportPilotError("submission_write", "dashboard");
@@ -251,8 +251,9 @@ export default function UserDashboardPage() {
             <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-green"><Check size={18} /></span><span className="workspace-stat-number">{submissions.filter((submission) => submission.status === "approved").length}</span><span className="workspace-stat-label">Disetujui admin</span></article>
           </div>
 
+          <section className="workspace-panel"><h2>Kirim sesuai panduan karya</h2><p>Puisi beberapa judul, Cerpen, Jurnalistik, Visual Art, dan Gambar Mewarnai kini memiliki form paket dengan foto privat, pratinjau, dan pemeriksaan admin.</p><Link className="button button-primary" href="/dashboard/unggah">Kirim paket karya & foto</Link><p>Foto tidak otomatis tayang publik. Khusus tester dewasa dengan karya/foto fiktif.</p></section>
           <section className="workspace-panel" id="kirim-karya" aria-labelledby="submit-title">
-            <div className="workspace-panel-heading"><div><span className="small-label">FORM UJI LANGSUNG</span><h2 id="submit-title">{editingId ? "Perbaiki dan kirim ulang karya" : "Kirim karya teks fiktif"}</h2><p>Kiriman tersimpan di database privat dan menunggu moderasi. Antispam: jeda 60 detik, maksimal 10 kiriman/revisi per 24 jam berjalan.</p></div><span className="workspace-panel-icon"><PenLine size={18} /></span></div>
+            <div className="workspace-panel-heading"><div><span className="small-label">FORM UJI LANGSUNG</span><h2 id="submit-title">{editingId ? "Perbaiki dan kirim ulang karya" : "Form teks lama · tanpa foto"}</h2><p>Kiriman tersimpan di database privat dan menunggu moderasi. Antispam: jeda 60 detik, maksimal 10 kiriman/revisi per 24 jam berjalan.</p></div><span className="workspace-panel-icon"><PenLine size={18} /></span></div>
             <div className="workspace-demo-warning"><ShieldCheck size={16} /><span>Hanya untuk tester dewasa. Jangan kirim karya nyata, nama, kontak, nama sekolah, foto, atau informasi tentang siswa.</span></div>
             {editingId && <div className="workspace-review-note"><strong>Catatan admin:</strong> {submissions.find((item) => item.id === editingId)?.reviewer_note ?? "Periksa isi karya sebelum mengirim ulang."}<p>Setelah dikirim ulang, status kembali menunggu moderasi dan karya tetap privat.</p><button type="button" className="button button-outline" disabled={saving} onClick={() => { setEditingId(null); setTitle(""); setContent(""); setFormError(""); }}>Batal revisi</button></div>}
             {userId && <DraftControls key={`${userId}:${editingId ?? "new"}`} userId={userId} workId={editingId} title={title} content={content} category={category} disabled={saving} onBlocked={setDraftBlocked} onRestore={(draft) => { setTitle(draft.title); setContent(draft.content); setCategory(draft.category); setSuccess(""); setFormError(""); }} />}
@@ -283,7 +284,8 @@ export default function UserDashboardPage() {
                     <p><Link href={`/dashboard/karya/${submission.id}`}>Buka detail & riwayat moderasi</Link></p><p className="workspace-submission-preview">{submission.content}</p>
                     {submission.reviewer_note && <div className="workspace-review-note"><strong>Catatan admin:</strong> {submission.reviewer_note}</div>}
                     {submission.is_public && submission.published_at && <p className="workspace-published-note"><ExternalLink size={14} /> Tayang publik di galeri karya terbit.</p>}
-                    {submission.status === "rejected" && <button className="button button-primary" type="button" disabled={saving} onClick={() => { setEditingId(submission.id); setTitle(submission.title); setContent(submission.content); setCategory(submission.category); setFormError(""); setSuccess(""); document.getElementById("kirim-karya")?.scrollIntoView({ behavior: "smooth" }); }}><PenLine size={15} /> Edit & kirim ulang revisi</button>}
+                    {submission.work_package && <p><Link href={`/dashboard/karya/${submission.id}`}>Lihat foto paket privat</Link> · {submission.status === "rejected" && <Link href={`/dashboard/unggah?revisi=${submission.id}`}>Revisi paket & foto</Link>}</p>}
+                    {submission.status === "rejected" && !submission.work_package && <button className="button button-primary" type="button" disabled={saving} onClick={() => { setEditingId(submission.id); setTitle(submission.title); setContent(submission.content); setCategory(submission.category); setFormError(""); setSuccess(""); document.getElementById("kirim-karya")?.scrollIntoView({ behavior: "smooth" }); }}><PenLine size={15} /> Edit & kirim ulang revisi</button>}
                     {submission.status === "pending" && <button className="workspace-delete-link" type="button" disabled={deleting === submission.id} onClick={() => void deletePending(submission.id)}><Trash2 size={14} />{deleting === submission.id ? "Menghapus…" : "Tarik kiriman"}</button>}
                   </article>
                 ))}

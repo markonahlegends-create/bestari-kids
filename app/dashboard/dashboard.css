@@ -274,3 +274,23 @@
 .list-scope-note { margin-bottom: 10px; }
 .list-pagination > div { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 560px) { .list-controls { padding: 14px; } .list-search > .button { flex: 1 1 100px; } .list-pagination > div { width: 100%; } .list-pagination .button { flex: 1; } }
+
+.package-page > .workspace-panel { max-width: 1040px; }
+.package-fieldset { min-width: 0; margin: 16px 0; padding: 24px; border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 18px; }
+.package-fieldset legend { padding: 0 8px; color: var(--terracotta); font-weight: 700; font-size: 15px; }
+.package-fieldset p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.package-fieldset small { display: block; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.package-fieldset input:not([type=checkbox]), .package-fieldset select, .package-fieldset textarea { min-height: 46px; width: 100%; padding: 12px; border: 1px solid #d7d1c7; border-radius: 8px; font: inherit; font-size: 16px; color: var(--ink); background: var(--white); }
+.package-fieldset textarea { resize: vertical; line-height: 1.8; }
+.package-photo-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.package-photo-pair figure { margin: 0; min-width: 0; }
+.package-photo-pair figcaption { margin: 0 0 10px; font-weight: 700; }
+.photo-picker { display: grid; gap: 14px; padding: 18px; border: 1px dashed #bab3a9; border-radius: 10px; background: var(--paper); min-width: 0; }
+.private-photo { min-height: 80px; }
+.private-photo img { width: 100%; max-height: 460px; object-fit: contain; border-radius: 8px; background: #ede9e1; }
+.package-metadata { display: grid; gap: 16px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.package-consent { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.8; }
+.package-consent input { width: 20px; height: 20px; flex-shrink: 0; margin: 4px 0 0; accent-color: var(--terracotta); }
+.photo-ready { color: var(--leaf) !important; font-weight: 700; }
+.private-package { margin-top: 24px; }
+@media (max-width: 700px) { .package-photo-pair, .package-metadata { grid-template-columns: 1fr; } .package-fieldset { padding: 18px 12px; } .photo-picker { padding: 14px 10px; } }

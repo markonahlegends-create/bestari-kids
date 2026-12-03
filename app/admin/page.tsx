@@ -69,7 +69,7 @@ export default function AdminDashboardPage() {
       setLoading(false);
       return;
     }
-    let listQuery = supabase.from("submissions").select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at", { count: "exact" });
+    let listQuery = supabase.from("submissions").select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at,work_package", { count: "exact" });
     if (query && searchField === "alias") {
       const { data: matches, error: aliasError } = await supabase.from("profiles").select("id").ilike("alias", searchPattern(query)).order("id").limit(101);
       if (request !== listRequest.current) return;
@@ -167,7 +167,7 @@ export default function AdminDashboardPage() {
       reviewer_note: notes[submission.id]?.trim() || null,
       reviewer_id: userId,
       reviewed_at: new Date().toISOString(),
-    }).eq("id", submission.id).select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at").single();
+    }).eq("id", submission.id).select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at,work_package").single();
     if (updateError) { void reportPilotError("moderation_write", "admin"); setError("Perubahan status gagal. Periksa izin admin dan coba lagi."); }
     else if (data) {
       setSubmissions((current) => current.map((row) => row.id === data.id ? data : row));
@@ -180,7 +180,7 @@ export default function AdminDashboardPage() {
 
   const togglePublication = async (submission: Submission) => {
     if (submission.status !== "approved") return;
-    if (!submission.is_public && !window.confirm("Publikasikan alias dan teks ini ke halaman karya demo yang dapat dilihat umum? Pastikan isinya hanya fiktif dan tanpa data pribadi.")) return;
+    if (!submission.is_public && !window.confirm("Publikasikan alias dan teks ini ke halaman karya demo yang dapat dilihat umum? Pastikan isinya hanya fiktif dan tanpa data pribadi. Foto paket tetap privat dan tidak ikut ditayangkan.")) return;
     setError("");
     setNotice("");
     setBusy(submission.id);
@@ -190,7 +190,7 @@ export default function AdminDashboardPage() {
       published_at: nextPublic ? new Date().toISOString() : null,
       reviewer_id: userId,
       reviewed_at: new Date().toISOString(),
-    }).eq("id", submission.id).select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at").single();
+    }).eq("id", submission.id).select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at,work_package").single();
     if (updateError) { void reportPilotError("moderation_write", "admin"); setError("Status publikasi gagal diperbarui."); }
     else if (data) {
       setSubmissions((current) => current.map((row) => row.id === data.id ? data : row));
@@ -264,7 +264,7 @@ export default function AdminDashboardPage() {
                     {visibleSubmissions.map((submission) => (
                       <article className="workspace-submission-card admin-submission-card" id={`work-${submission.id}`} key={submission.id}>
                         <div className="workspace-submission-top"><div><span className="workspace-category-tag">{submission.category}</span><h3>{submission.title}</h3><small>Alias {aliases[submission.user_id] ?? "peserta demo"} · {formatDate(submission.created_at)}</small></div><span className={`workspace-status workspace-status-${submission.status}`}>{submission.status === "pending" ? <Clock3 size={13} /> : submission.status === "approved" ? <Check size={13} /> : <X size={13} />}{submission.status === "pending" ? "Menunggu" : submission.status === "approved" ? (submission.is_public ? "Tayang publik" : "Disetujui—belum tayang") : "Perlu revisi"}</span></div>
-                        <p><Link href={`/dashboard/karya/${submission.id}`}>Buka detail & riwayat moderasi</Link></p><div className="workspace-admin-content">{submission.content}</div>
+                        <p><Link href={`/dashboard/karya/${submission.id}`}>Buka detail & riwayat moderasi</Link>{submission.work_package && <strong className="workspace-review-note"> · Paket foto privat: wajib tinjau foto di detail sebelum menyetujui.</strong>}</p><div className="workspace-admin-content">{submission.content}</div>
                         <label className="account-field admin-note-field" htmlFor={`review-note-${submission.id}`}><span>Catatan admin (opsional)</span><textarea id={`review-note-${submission.id}`} rows={2} maxLength={1000} placeholder="Umpan balik singkat yang membangun…" value={notes[submission.id] ?? ""} onChange={(event) => setNotes((current) => ({ ...current, [submission.id]: event.target.value }))} /></label>
                         <div className="workspace-review-actions">
                           {submission.status !== "approved" && <button className="button button-primary" type="button" disabled={busy === submission.id} onClick={() => void updateReview(submission, "approved")}>{busy === submission.id ? "Menyimpan…" : <><Check size={15} /> Setujui privat</>}</button>}

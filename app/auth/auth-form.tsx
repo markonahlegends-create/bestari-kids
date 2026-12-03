@@ -137,7 +137,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
             <div><ShieldCheck size={18} /><span><strong>Privat secara default</strong><small>Alias yang tampil; email tidak ditampilkan di profil publik.</small></span></div>
             <div><CheckCircle2 size={18} /><span><strong>Email dikonfirmasi</strong><small>Akun aktif setelah Anda membuka tautan konfirmasi.</small></span></div>
           </div>
-          <div className="auth-scope-note"><strong>Belum untuk siswa.</strong> Jangan gunakan nama, sekolah, kontak, atau karya pelajar. Unggah media belum dibuka.</div>
+          <div className="auth-scope-note"><strong>Belum untuk siswa.</strong> Jangan gunakan nama, sekolah, kontak, atau karya pelajar. Unggah foto privat hanya untuk karya/foto fiktif tester dewasa.</div>
         </div>
 
         <div className="auth-card">

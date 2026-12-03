@@ -214,11 +214,11 @@ function ArtworkVisual({ artwork, compact = false }: { artwork: Artwork; compact
 function Modal({ kind, onClose }: { kind: "upload" | "about"; onClose: () => void }) {
   const copy = kind === "upload" ? {
     eyebrow: "Kirim karya",
-    title: "Ruang unggah sedang disiapkan",
+    title: "Paket karya dan foto privat",
     description:
-      "Pada pilot live saat ini, kiriman hanya dapat berupa teks demo fiktif setelah akun dewasa terverifikasi email. Unggah gambar/video belum dibuka.",
+      "Tester dewasa terverifikasi dapat mengirim paket karya fiktif dengan foto JPG privat melalui dashboard. Foto ditinjau pemilik dan admin; belum dipublikasikan di galeri. Video belum dibuka.",
     icon: <Upload size={22} />,
-    steps: ["Gunakan akun tester dewasa", "Kirim teks fiktif saja", "Admin memoderasi sebelum publikasi"],
+    steps: ["Gunakan akun tester dewasa", "Kirim paket karya/foto fiktif", "Admin memoderasi sebelum publikasi"],
     note: "Jangan masukkan nama, kontak, sekolah, atau karya nyata pelajar.",
   } : {
     eyebrow: "Tentang Bestari Kids",
@@ -426,7 +426,7 @@ export default function Home() {
           <div>
             <span className="eyebrow"><span className="eyebrow-line" /> REDAKSI & RUBRIK KARYA</span>
             <h2 id="rubric-title">Banyak cara untuk <em>bercerita.</em></h2>
-            <p>Berita dikelola redaksi; karya peserta masuk kurasi. Rubrik ini adalah rancangan; pilot dewasa menerima teks fiktif Puisi, Cerpen, dan Jurnalistik melalui dashboard.</p>
+            <p>Berita dikelola redaksi; karya peserta masuk kurasi. Rubrik ini adalah rancangan; pilot dewasa menerima paket karya/foto fiktif Puisi, Cerpen, Jurnalistik, Visual Art, dan Gambar Mewarnai melalui dashboard.</p>
           </div>
         </div>
         <div className="rubric-grid">
@@ -575,7 +575,7 @@ export default function Home() {
           <div>
             <span className="eyebrow"><span className="eyebrow-line" /> KETENTUAN KIRIM KARYA · RANCANGAN</span>
             <h2 id="submission-title">Panduan yang <em>jelas dan aman.</em></h2>
-            <p>Ketentuan editorial Puisi, Cerpen, Jurnalistik, Visual Art, dan Gambar Mewarnai. Pilot saat ini khusus tester dewasa dengan teks fiktif; belum untuk siswa dan unggah media belum aktif.</p>
+            <p>Ketentuan editorial Puisi, Cerpen, Jurnalistik, Visual Art, dan Gambar Mewarnai. Pilot khusus tester dewasa dengan karya/foto fiktif. Form paket dan unggah JPG privat tersedia; belum untuk siswa.</p>
           </div>
         </div>
         <div className="submission-grid">
@@ -603,7 +603,7 @@ export default function Home() {
         </div>
         <div className="editorial-guidelines-note" role="note">
           <strong>Ketentuan editorial, bukan pembukaan akses siswa.</strong>
-          <p>Ketentuan C–E di bawah dicatat lengkap sebagai arahan redaksi. Form pilot belum menerapkan batas 1.000 karakter jurnalistik, jadwal 2 hari, paket beberapa judul, maupun pemeriksaan JPG/300 dpi. Batas antispam teknis pilot tetap terpisah. Jangan masukkan nama lengkap, sekolah, nomor HP, foto, atau karya siswa ke pilot.</p>
+          <p>Form paket menerapkan jumlah judul, batas teks jurnalistik 1.000 karakter, metadata karya visual, dan foto JPG privat termasuk Before–After. Kualitas sumber 300 dpi dinyatakan pengirim, bukan diverifikasi otomatis. Jadwal editorial 2 hari belum diberlakukan sebagai validasi; antispam teknis terpisah. Form teks lama tetap tersedia untuk uji regresi, tanpa foto. Jangan masukkan identitas, foto, atau karya siswa.</p>
         </div>
         <div className="additional-guidelines">
           {additionalSubmissionGuidelines.map((guideline) => (
@@ -631,7 +631,7 @@ export default function Home() {
 
       <section className="demo-note section-wrap" id="catatan-demo">
         <div className="demo-note-icon"><ShieldCheck size={20} /></div>
-        <div><strong>Catatan penting untuk uji coba</strong><p>Ini purwarupa visual dengan data fiktif. Pendaftaran, login, kiriman teks privat, moderasi, dan publikasi sudah tersimpan di Supabase untuk tester dewasa. Galeri contoh dan poin di beranda tetap statis; unggah media serta komentar belum aktif. Gunakan alias dan karya fiktif saja; jangan masukkan data atau karya siswa. Akses anak dan pengumpulan data nyata hanya dibuka setelah persyaratan hukum, persetujuan, moderasi, dan keamanan siap.</p></div>
+        <div><strong>Catatan penting untuk uji coba</strong><p>Ini purwarupa visual dengan data fiktif. Pendaftaran, login, kiriman teks privat, moderasi, dan publikasi sudah tersimpan di Supabase untuk tester dewasa. Galeri contoh dan poin di beranda tetap statis; unggah JPG privat tersedia pada form paket; publikasi foto, video dan komentar belum aktif. Gunakan alias dan karya fiktif saja; jangan masukkan data atau karya siswa. Akses anak dan pengumpulan data nyata hanya dibuka setelah persyaratan hukum, persetujuan, moderasi, dan keamanan siap.</p></div>
         <span className="demo-note-badge">MODE DEMO</span>
       </section>
       </main>

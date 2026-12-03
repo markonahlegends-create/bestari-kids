@@ -1,10 +1,13 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+export type WorkPhoto = { id: string; user_id: string; submission_id: string | null; path: string; verified: boolean; deleting: boolean; width: number | null; height: number | null; bytes: number | null; created_at: string };
 export type AccountRole = "member" | "admin";
-export type SubmissionCategory = "Puisi" | "Cerpen" | "Jurnalistik";
+export type SubmissionCategory = "Puisi" | "Cerpen" | "Jurnalistik" | "Visual Art" | "Gambar Mewarnai";
 export type SubmissionStatus = "pending" | "approved" | "rejected";
 
 export type Database = {
   public: {
     Tables: {
+      work_photos: { Row: WorkPhoto; Insert: never; Update: never; Relationships: [] };
       notifications: {
         Row: { id: string; user_id: string; submission_id: string | null; title: string; message: string; created_at: string; read_at: string | null };
         Insert: never;
@@ -33,6 +36,7 @@ export type Database = {
         Row: {
           id: string;
           user_id: string;
+          work_package: Json | null;
           category: SubmissionCategory;
           title: string;
           content: string;
@@ -98,6 +102,8 @@ export type Database = {
       };
     };
     Functions: {
+      reserve_work_photo: { Args: Record<PropertyKey, never>; Returns: WorkPhoto };
+      submit_work_package: { Args: { package: Json; revision_id?: string | null }; Returns: string };
       report_pilot_error: { Args: { error_code: string; page_path: string }; Returns: undefined };
       pilot_error_summary: { Args: Record<PropertyKey, never>; Returns: { code: string; path: string; occurrences: number; last_seen: string }[] };
       resubmit_revision: {

@@ -16,7 +16,7 @@ try {
     }
     assert.match(await page.locator('#ketentuan-jurnalistik').innerText(), /1\.000 karakter, termasuk spasi/);
     assert.match(await page.locator('#ketentuan-gambar-mewarnai').innerText(), /Before.*After/s);
-    assert.match(await page.locator('.editorial-guidelines-note').innerText(), /belum menerapkan batas 1\.000/);
+    assert.match(await page.locator('.editorial-guidelines-note').innerText(), /batas teks jurnalistik 1\.000/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.close();
     console.log(`PASS C–E editorial terms and layout at ${width}px`);
