@@ -37,3 +37,14 @@
 @media (max-width:700px) { .reading-article { margin-top: 36px; } .reading-prose { padding: 12px 0; font-size: 18px; } .reading-photo-gallery { grid-template-columns: 1fr; } .reading-card-body { padding: 20px; } .reading-title { text-align: left; } }
 @media (prefers-reduced-motion:reduce) { .published-work-card { transition:none; } .published-work-card:hover { transform:none; } }
 .reading-title h1 { font-family: var(--serif), Georgia, serif; }
+.work-interactions { margin-top: 48px; padding: 30px 24px; border: 1px solid var(--line); border-radius: 16px; background: #fffdf8; font-size: 14px; line-height: 1.9; }
+.work-interactions h2 { font-family: var(--serif); font-size: 29px; font-weight: 500; line-height: 1.4; }
+.reaction-bar { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+.reaction-bar span { padding: 6px 12px; border-radius: 20px; background: #eeeee4; font-size: 12px; }
+.work-interactions form { display: grid; gap: 12px; margin-top: 24px; }
+.work-interactions textarea { width: 100%; box-sizing: border-box; padding: 14px; border: 1px solid var(--line); border-radius: 8px; font: inherit; resize: vertical; }
+.approved-comments article { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 24px; overflow-wrap: anywhere; }
+.approved-comments p { white-space: pre-wrap; }
+.work-interactions details { margin-top: 24px; color: var(--muted); font-size: 12px; }
+.work-interactions summary { min-height: 44px; cursor: pointer; }
+@media(max-width:600px) { .work-interactions { padding: 22px 16px; } }

@@ -1,0 +1,47 @@
+begin;
+do $$
+declare owner_id uuid:=gen_random_uuid(); actor uuid:=gen_random_uuid(); admin_id uuid; w uuid; w2 uuid; cid uuid; r jsonb; n integer; person uuid; i integer;
+begin
+ insert into auth.users(id,email_confirmed_at,raw_user_meta_data) values(owner_id,now(),'{"adult_test_confirmed":true}'),(actor,now(),'{"adult_test_confirmed":true}');
+ select id into admin_id from public.profiles where role='admin';
+ if admin_id is null then raise exception 'Admin fixture prerequisite missing';end if;
+ insert into public.submissions(user_id,category,title,content,status,is_public,published_at) values(owner_id,'Cerpen','Fictional interaction QA','Fictional', 'approved',true,now()) returning id into w;
+ delete from public.pilot_write_events where user_id=owner_id;
+ insert into public.submissions(user_id,category,title,content,status,is_public,published_at) values(owner_id,'Cerpen','Fictional cap QA','Fictional','approved',true,now()) returning id into w2;
+ perform set_config('request.jwt.claim.sub',owner_id::text,true);execute 'set local role authenticated';
+ begin perform public.interact_work(w,'like');raise exception 'FAIL self';exception when raise_exception then if SQLERRM not like 'Interaksi karya sendiri%' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',actor::text,true);
+ perform public.interact_work(w,'view_start');perform public.interact_work(w,'view_finish');
+ r:=public.read_work_interactions(w);if (r->>'views')::int<>0 then raise exception 'FAIL early view';end if;
+ execute 'reset role';update public.work_interactions set created_at=now()-interval '21 seconds' where work_id=w and kind='view';
+ execute 'set local role authenticated';perform public.interact_work(w,'view_finish');perform public.interact_work(w,'view_start');perform public.interact_work(w,'view_finish');
+ r:=public.read_work_interactions(w);if (r->>'views')::int<>1 then raise exception 'FAIL view dedup';end if;
+ perform public.interact_work(w,'like');perform public.interact_work(w,'like');r:=public.read_work_interactions(w);if (r->>'likes')::int<>1 then raise exception 'FAIL like dedup';end if;
+ perform public.interact_work(w,'unlike');r:=public.read_work_interactions(w);if (r->>'likes')::int<>0 then raise exception 'FAIL unlike';end if;
+ begin perform public.interact_work(w,'comment','bagus sekali');raise exception 'FAIL short';exception when raise_exception then if SQLERRM not like 'Komentar minimal%' then raise;end if;end;
+ perform public.interact_work(w,'comment','Karya fiktif ini memiliki warna yang menarik dan alur cerita jelas.');
+ r:=public.read_work_interactions(w);if (r->>'comment_count')::int<>0 then raise exception 'FAIL pending public';end if;
+ begin perform public.comment_review_queue();raise exception 'FAIL nonadmin';exception when raise_exception then if SQLERRM<>'Khusus admin' then raise;end if;end;
+ begin perform 1 from public.work_interactions;raise exception 'FAIL raw read';exception when insufficient_privilege then null;end;
+ execute 'reset role';select id into cid from public.work_interactions where work_id=w and kind='comment';
+ perform set_config('request.jwt.claim.sub',admin_id::text,true);execute 'set local role authenticated';perform public.review_work_comment(cid,'approved','Fixture');
+ r:=public.read_work_interactions(w);if (r->>'comment_count')::int<>1 then raise exception 'FAIL review';end if;
+ perform public.review_work_comment(cid,'rejected','Fixture withdrawal');r:=public.read_work_interactions(w);if (r->>'comment_count')::int<>0 then raise exception 'FAIL revoke';end if;
+ execute 'reset role';
+ for i in 1..200 loop
+ person:=gen_random_uuid();insert into auth.users(id,raw_user_meta_data) values(person,'{"adult_test_confirmed":true}');
+ insert into public.work_interactions(work_id,actor_id,kind,active) values(w,person,'view',true),(w2,person,'view',true);
+ if i<=30 then insert into public.work_interactions(work_id,actor_id,kind,active) values(w,person,'like',true),(w2,person,'like',true);end if;
+ if i<=20 then insert into public.work_interactions(work_id,actor_id,kind,body,moderation,approved_at) values(w,person,'comment','Fictional approved fixture with enough words for review only','approved',now()),(w2,person,'comment','Fictional approved fixture with enough words for review only','approved',now());end if;
+ end loop;
+ perform set_config('request.jwt.claim.sub',owner_id::text,true);execute 'set local role authenticated';r:=public.my_interaction_points();
+ if (r->>'total')::int<>10 or (r->>'month_total')::int<>10 then raise exception 'FAIL cap %',r;end if;
+ if (r->'items'->0->>'gross_points')::int<>9 then raise exception 'FAIL perwork %',r;end if;
+ perform set_config('request.jwt.claim.sub',actor::text,true);r:=public.my_interaction_points();if (r->>'total')::int<>0 then raise exception 'FAIL foreign points';end if;
+ execute 'reset role';update public.submissions set is_public=false where id in(w,w2);
+ perform set_config('request.jwt.claim.sub',owner_id::text,true);execute 'set local role authenticated';r:=public.my_interaction_points();if (r->>'total')::int<>0 then raise exception 'FAIL private scoring';end if;
+ execute 'set local role anon';r:=public.read_work_interactions(w);if r is not null then raise exception 'FAIL private comments';end if;
+ begin perform public.interact_work(w,'like');raise exception 'FAIL anonymous';exception when insufficient_privilege then null;end;
+ execute 'reset role';
+end $$;
+rollback;

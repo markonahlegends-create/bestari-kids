@@ -48,6 +48,7 @@ async function visible(page, text) { await page.getByText(text, {exact:false}).f
 
 await test('Live points: own totals, paginated history, empty/error recovery, three responsive widths',async()=>{
  const f=await fixture();let mode='full';
+ await f.context.route('**/rpc/my_interaction_points',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({total:0,month_total:0,items:[]})}));
  await f.context.route('**/rpc/my_work_points',async route=>{
  if(mode==='error')return route.fulfill({status:503,contentType:'application/json',body:'{"message":"unavailable"}'});
  const offset=route.request().postDataJSON().history_offset;
