@@ -34,6 +34,13 @@
   **Backup offsite aktual/full restore belum diverifikasi**; drill saat ini hanya
   round-trip fixture temporary. Jangan menganggap data live sudah punya backup.
 
+## Draft lokal
+
+Dashboard menyimpan draft fiktif per akun/per kiriman di browser. Pemulihan
+memerlukan pilihan pengguna; tersedia tombol hapus. Plaintext, bukan backup atau
+sinkronisasi, tetap ada sesudah logout: hapus saat memakai perangkat bersama.
+Detail dan hasil uji: `docs/local-drafts.md`. Pencarian/pagination masih menyusul.
+
 ## Menjalankan lokal
 
 Buat `.env.local` berisi URL Supabase dan publishable key **publik** untuk project pilot; jangan pernah menaruh service-role key di browser atau repo.

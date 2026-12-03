@@ -1,12 +1,15 @@
 "use client";
 
 import "./dashboard.css";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Bell, RefreshCw, BookOpen, Check, Clock3, ExternalLink, LoaderCircle, LogOut, PenLine, ShieldCheck, Trash2, UsersRound } from "lucide-react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Database, SubmissionCategory } from "@/lib/supabase/database.types";
+
+import DraftControls from "./draft-controls";
+import { removeDraft } from "@/lib/local-drafts";
 
 import { reportPilotError, submissionFailure } from "@/lib/pilot-monitoring";
 
@@ -25,6 +28,9 @@ function statusLabel(status: Submission["status"]) {
 
 export default function UserDashboardPage() {
   const router = useRouter();
+  const draftOwner = useRef<string | null>(null);
+  const authGeneration = useRef(0);
+  const [draftBlocked, setDraftBlocked] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<Database["public"]["Tables"]["notifications"]["Row"][]>([]);
   const [notificationError, setNotificationError] = useState("");
@@ -42,6 +48,7 @@ export default function UserDashboardPage() {
   const [content, setContent] = useState("");
 
   const loadDashboard = useCallback(async () => {
+    const generation = authGeneration.current;
     if (!isSupabaseConfigured()) {
       setPageError("Backend belum dikonfigurasi pada deployment ini.");
       setLoading(false);
@@ -49,15 +56,21 @@ export default function UserDashboardPage() {
     }
     const supabase = getSupabaseBrowserClient();
     const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (generation !== authGeneration.current) return;
     if (authError || !authData.user) {
       router.replace("/auth?mode=login");
       return;
     }
+    if (draftOwner.current && draftOwner.current !== authData.user.id) {
+      setTitle(""); setContent(""); setCategory("Cerpen"); setEditingId(null); setDraftBlocked(true);
+    }
+    draftOwner.current = authData.user.id;
     setUserId(authData.user.id);
     const [{ data: profileData, error: profileError }, { data: submissionData, error: submissionError }] = await Promise.all([
       supabase.from("profiles").select("id,alias,role,created_at").eq("id", authData.user.id).maybeSingle(),
       supabase.from("submissions").select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at").eq("user_id", authData.user.id).order("created_at", { ascending: false }),
     ]);
+    if (generation !== authGeneration.current) return;
     if (profileError || submissionError) {
       void reportPilotError("data_load", "dashboard");
       setPageError(profileError?.message ?? submissionError?.message ?? "Data dashboard belum dapat dimuat.");
@@ -70,6 +83,7 @@ export default function UserDashboardPage() {
       return;
     }
     const { data: updates, error: updatesError } = await supabase.from("notifications").select("*").eq("user_id", authData.user.id).order("created_at", { ascending: false }).limit(50);
+    if (generation !== authGeneration.current) return;
     if (updatesError) setNotificationError("Notifikasi belum dapat dimuat. Coba muat ulang.");
     else { setNotifications(updates ?? []); setNotificationError(""); }
     setProfile(profileData);
@@ -83,7 +97,8 @@ export default function UserDashboardPage() {
     if (!isSupabaseConfigured()) return;
     const supabase = getSupabaseBrowserClient();
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") router.replace("/auth?mode=login");
+      if (event === "SIGNED_OUT") { authGeneration.current++; draftOwner.current = null; setLoading(true); setTitle(""); setContent(""); setEditingId(null); setProfile(null); setUserId(null); setSubmissions([]); router.replace("/auth?mode=login"); }
+      if (event === "SIGNED_IN") { authGeneration.current++; window.setTimeout(() => void loadDashboard(), 0); }
     });
     const refresh = () => { if (document.visibilityState === "visible") void loadDashboard(); };
     const timer = window.setInterval(refresh, 15000);
@@ -95,6 +110,7 @@ export default function UserDashboardPage() {
     event.preventDefault();
     setFormError("");
     setSuccess("");
+    if (draftBlocked || saving) return;
     if (!userId) {
       setFormError("Sesi belum siap. Muat ulang lalu masuk kembali.");
       return;
@@ -105,6 +121,10 @@ export default function UserDashboardPage() {
       setFormError("Isi judul dan teks karya fiktif sebelum mengirim.");
       return;
     }
+    const clearSentDraft = () => {
+      try { removeDraft(userId, editingId); return ""; }
+      catch { return " Namun draft perangkat belum dapat dihapus; hapus manual sebelum meninggalkan perangkat bersama."; }
+    };
     setSaving(true);
     const supabase = getSupabaseBrowserClient();
     if (editingId) {
@@ -112,7 +132,7 @@ export default function UserDashboardPage() {
       if (error) { if (!error.message.startsWith("PILOT_RATE_LIMIT:")) void reportPilotError("submission_write", "dashboard"); setFormError(submissionFailure(error.message, "Revisi gagal dikirim. Pastikan status masih perlu revisi, lalu muat ulang dan coba lagi.")); }
       else {
         setEditingId(null); setTitle(""); setContent("");
-        setSuccess("Revisi terkirim. Kiriman kembali privat dan menunggu moderasi ulang.");
+        setSuccess("Revisi terkirim. Kiriman kembali privat dan menunggu moderasi ulang." + clearSentDraft());
         await loadDashboard();
       }
       setSaving(false);
@@ -130,7 +150,7 @@ export default function UserDashboardPage() {
       setSubmissions((current) => [data, ...current]);
       setTitle("");
       setContent("");
-      setSuccess("Teks demo terkirim ke antrean moderasi. Kiriman tersimpan di backend dan belum ditayangkan.");
+      setSuccess("Teks demo terkirim ke antrean moderasi. Kiriman tersimpan di backend dan belum ditayangkan." + clearSentDraft());
     }
     setSaving(false);
   };
@@ -216,15 +236,16 @@ export default function UserDashboardPage() {
             <div className="workspace-panel-heading"><div><span className="small-label">FORM UJI LANGSUNG</span><h2 id="submit-title">{editingId ? "Perbaiki dan kirim ulang karya" : "Kirim karya teks fiktif"}</h2><p>Kiriman tersimpan di database privat dan menunggu moderasi. Antispam: jeda 60 detik, maksimal 10 kiriman/revisi per 24 jam berjalan.</p></div><span className="workspace-panel-icon"><PenLine size={18} /></span></div>
             <div className="workspace-demo-warning"><ShieldCheck size={16} /><span>Hanya untuk tester dewasa. Jangan kirim karya nyata, nama, kontak, nama sekolah, foto, atau informasi tentang siswa.</span></div>
             {editingId && <div className="workspace-review-note"><strong>Catatan admin:</strong> {submissions.find((item) => item.id === editingId)?.reviewer_note ?? "Periksa isi karya sebelum mengirim ulang."}<p>Setelah dikirim ulang, status kembali menunggu moderasi dan karya tetap privat.</p><button type="button" className="button button-outline" disabled={saving} onClick={() => { setEditingId(null); setTitle(""); setContent(""); setFormError(""); }}>Batal revisi</button></div>}
+            {userId && <DraftControls key={`${userId}:${editingId ?? "new"}`} userId={userId} workId={editingId} title={title} content={content} category={category} disabled={saving} onBlocked={setDraftBlocked} onRestore={(draft) => { setTitle(draft.title); setContent(draft.content); setCategory(draft.category); setSuccess(""); setFormError(""); }} />}
             <form className="workspace-work-form" onSubmit={submitWork}>
               <div className="workspace-form-row">
-                <label className="account-field" htmlFor="submission-category"><span>Rubrik teks</span><select id="submission-category" value={category} onChange={(event) => setCategory(event.target.value as SubmissionCategory)}><option value="Cerpen">Cerpen</option><option value="Puisi">Puisi</option><option value="Jurnalistik">Jurnalistik</option></select></label>
-                <label className="account-field" htmlFor="submission-title"><span>Judul</span><input id="submission-title" type="text" maxLength={160} placeholder="Judul karya fiktif" value={title} onChange={(event) => setTitle(event.target.value)} required /></label>
+                <label className="account-field" htmlFor="submission-category"><span>Rubrik teks</span><select id="submission-category" disabled={saving || draftBlocked} value={category} onChange={(event) => setCategory(event.target.value as SubmissionCategory)}><option value="Cerpen">Cerpen</option><option value="Puisi">Puisi</option><option value="Jurnalistik">Jurnalistik</option></select></label>
+                <label className="account-field" htmlFor="submission-title"><span>Judul</span><input id="submission-title" disabled={saving || draftBlocked} type="text" maxLength={160} placeholder="Judul karya fiktif" value={title} onChange={(event) => setTitle(event.target.value)} required /></label>
               </div>
-              <label className="account-field" htmlFor="submission-content"><span>Teks demo</span><textarea id="submission-content" rows={7} placeholder="Tulis teks rekaan untuk menguji dashboard dan antrean admin…" value={content} onChange={(event) => setContent(event.target.value)} required /></label>
+              <label className="account-field" htmlFor="submission-content"><span>Teks demo</span><textarea id="submission-content" disabled={saving || draftBlocked} rows={7} placeholder="Tulis teks rekaan untuk menguji dashboard dan antrean admin…" value={content} onChange={(event) => setContent(event.target.value)} required /></label>
               {formError && <p className="account-error" role="alert">{formError}</p>}
               {success && <p className="auth-success" role="status">{success}</p>}
-              <div className="workspace-form-footer"><span>{Array.from(content.trim()).length} karakter termasuk spasi dan baris baru. Spasi/baris kosong di awal dan akhir dirapikan saat disimpan. Belum ada batas panjang pilot.</span><button className="button button-primary" type="submit" disabled={saving}>{saving ? <><LoaderCircle size={16} className="auth-spinner" /> Mengirim…</> : <>{editingId ? "Kirim ulang revisi" : "Kirim ke moderasi"} <ArrowRight size={16} /></>}</button></div>
+              <div className="workspace-form-footer"><span>{Array.from(content.trim()).length} karakter termasuk spasi dan baris baru. Spasi/baris kosong di awal dan akhir dirapikan saat disimpan. Belum ada batas panjang pilot.</span><button className="button button-primary" type="submit" disabled={saving || draftBlocked}>{saving ? <><LoaderCircle size={16} className="auth-spinner" /> Mengirim…</> : <>{editingId ? "Kirim ulang revisi" : "Kirim ke moderasi"} <ArrowRight size={16} /></>}</button></div>
             </form>
           </section>
 
