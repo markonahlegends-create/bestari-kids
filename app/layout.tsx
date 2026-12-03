@@ -9,6 +9,14 @@ import "./globals.css";
 import MobileNav from "./components/mobile-nav";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://bestari-kids.vercel.app"),
+  openGraph: {
+    type: "website", locale: "id_ID", siteName: "Bestari Kids",
+    title: "Bestari Kids — Karya kecil, cerita besar.",
+    description: "Ruang apresiasi seni, sastra dan budaya pelajar. Berkarya dan bersenang-senang.",
+    images: [{url: "/share-image", width: 1200, height: 630, alt: "Bestari Kids — Ruang apresiasi seni dan budaya"}],
+  },
+  twitter: {card: "summary_large_image", title: "Bestari Kids — Karya kecil, cerita besar.", description: "Ruang apresiasi seni, sastra dan budaya pelajar.", images: ["/share-image"]},
   title: "Bestari Kids — Ruang apresiasi seni dan budaya",
   description:
     "BERKARYA DAN BERSENANG-SENANG. Galeri seni, sastra, dan budaya pelajar.",
