@@ -457,13 +457,13 @@ export default function Home() {
           <div className="points-intro">
             <span className="eyebrow eyebrow-light"><span className="eyebrow-line" /> DASHBOARD SENIMAN MUDA</span>
             <h2>Setiap langkah<br /><em>terlihat.</em></h2>
-            <p>Papan progres contoh dapat dilihat umum dengan alias dan angka fiktif. Poin atau urutan tidak menentukan hadiah; tiga karya terbaik bulanan tetap dipilih juri.</p>
+            <p>Poin live kini tersedia secara privat di dashboard tester: 10 poin per paket disetujui, maksimal 30 poin per bulan WIB. Contoh visual di bawah tetap memakai angka fiktif. Poin tidak menentukan hadiah atau pilihan juri.</p>
             <ul className="point-benefits">
               <li><span><Check size={14} /></span>Riwayat poin terbuka dan mudah dipahami</li>
               <li><span><Check size={14} /></span>Poin karya lebih penting daripada popularitas</li>
-              <li><span><Check size={14} /></span>Interaksi dibatasi dan dimoderasi</li>
+              <li><span><Check size={14} /></span>Like, komentar, dan share tidak mendapat poin</li>
             </ul>
-            <button className="button button-light" type="button" onClick={openDashboard}>Coba dashboard demo <ArrowRight size={16} /></button>
+            <Link className="button button-light" href="/dashboard">Lihat poin saya <ArrowRight size={16} /></Link>
           </div>
 
           <section className="dashboard-card" id="dashboard-demo" aria-labelledby="dashboard-title">
@@ -632,7 +632,7 @@ export default function Home() {
 
       <section className="demo-note section-wrap" id="catatan-demo">
         <div className="demo-note-icon"><ShieldCheck size={20} /></div>
-        <div><strong>Catatan penting untuk uji coba</strong><p>Ini purwarupa visual dengan data fiktif. Pendaftaran, login, kiriman teks privat, moderasi, dan publikasi sudah tersimpan di Supabase untuk tester dewasa. Galeri contoh dan poin di beranda tetap statis; unggah JPG privat tersedia pada form paket; foto paket ikut tampil setelah admin menayangkan karya; video dan komentar belum aktif. Gunakan alias dan karya fiktif saja; jangan masukkan data atau karya siswa. Akses anak dan pengumpulan data nyata hanya dibuka setelah persyaratan hukum, persetujuan, moderasi, dan keamanan siap.</p></div>
+        <div><strong>Catatan penting untuk uji coba</strong><p>Ini purwarupa visual dengan data fiktif. Pendaftaran, login, kiriman teks privat, moderasi, dan publikasi sudah tersimpan di Supabase untuk tester dewasa. Galeri contoh dan angka poin di beranda tetap statis; poin live dan riwayat tersedia di dashboard privat; unggah JPG privat tersedia pada form paket; foto paket ikut tampil setelah admin menayangkan karya; video dan komentar belum aktif. Gunakan alias dan karya fiktif saja; jangan masukkan data atau karya siswa. Akses anak dan pengumpulan data nyata hanya dibuka setelah persyaratan hukum, persetujuan, moderasi, dan keamanan siap.</p></div>
         <span className="demo-note-badge">MODE DEMO</span>
       </section>
       </main>

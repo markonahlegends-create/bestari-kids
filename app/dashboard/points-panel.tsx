@@ -1,0 +1,34 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Leaf, RefreshCw } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+type Points = {
+ total:number; month_total:number; month_key:string; count:number;
+ items:{id:string;title:string;status:string;first_approved_at:string;month_key:string;points:number;reason:string}[];
+};
+export default function PointsPanel() {
+ const [data,setData]=useState<Points|null>(null);
+ const [page,setPage]=useState(0);const [refresh,setRefresh]=useState(0);
+ const [busy,setBusy]=useState(true);const [error,setError]=useState("");
+ useEffect(()=>{let active=true;
+ const load=async()=>{setBusy(true);setError("");setData(null);try{
+ const result=await getSupabaseBrowserClient().rpc("my_work_points",{history_offset:page*10});
+ if(result.error||!result.data)throw Error();
+ const next=result.data as unknown as Points;
+ if(!Array.isArray(next.items)||typeof next.total!=="number")throw Error();
+ if(active){if(page>0&&page*10>=next.count){setPage(Math.max(0,Math.ceil(next.count/10)-1));return;}setData(next);}
+ }catch{if(active)setError("Poin belum dapat dimuat. Coba muat ulang; angka tidak diubah di perangkat ini.");}finally{if(active)setBusy(false);}};
+ void load();return()=>{active=false;};},[page,refresh]);
+ return <section className="workspace-panel points-live" aria-labelledby="points-live-title" aria-busy={busy}>
+ <div className="workspace-panel-heading"><div><span className="small-label">PROGRES BERKARYA · LIVE</span><h2 id="points-live-title">Langkah kecil, tumbuh bersama.</h2><p>Poin dari keputusan moderasi, bukan popularitas. Khusus pilot dewasa dengan karya fiktif.</p></div><span className="workspace-panel-icon"><Leaf size={20}/></span></div>
+ <button className="workspace-refresh" type="button" disabled={busy} onClick={()=>setRefresh(n=>n+1)}><RefreshCw size={14}/> Muat ulang poin</button>
+ {busy?<p role="status">Memuat progres poin…</p>:error?<p role="alert" className="account-error">{error}</p>:data&&<>
+ <div className="points-live-totals"><div><span>Total poin aktif</span><strong>{data.total}</strong><small>Seluruh bulan · bukan nilai uang</small></div><div><span>Poin bulan {data.month_key} · WIB</span><strong>{data.month_total}<small> / 30</small></strong><progress aria-label="Poin bulan ini" value={data.month_total} max={30}/></div></div>
+ <h3>Riwayat kelayakan poin</h3><p className="list-scope-note">Menampilkan {data.items.length} dari {data.count} paket yang pernah disetujui. Ini perhitungan aktif, bukan catatan saldo transaksi.</p>
+ {data.items.length===0?<div className="workspace-empty"><strong>Perjalananmu baru dimulai.</strong><p>Setelah paket pertama disetujui admin, progres akan muncul di sini.</p><Link href="/dashboard/unggah">Mulai kirim paket karya →</Link></div>:<ol className="points-live-history">{data.items.map(item=><li key={item.id}><div><Link href={`/dashboard/karya/${item.id}`}>{item.title}</Link><p>{item.reason}</p><small>Persetujuan pertama: {new Intl.DateTimeFormat("id-ID",{dateStyle:"medium",timeZone:"Asia/Jakarta"}).format(new Date(item.first_approved_at))} · bulan {item.month_key.slice(0,7)}</small></div><strong className={item.points?"points-earned":""}>{item.points} <small>poin</small></strong></li>)}</ol>}
+ {data.count>10&&<nav className="points-live-pagination" aria-label="Halaman riwayat poin"><button className="button button-outline" disabled={page===0||busy} onClick={()=>setPage(n=>n-1)}>Sebelumnya</button><span>Halaman {page+1} / {Math.ceil(data.count/10)}</span><button className="button button-outline" disabled={(page+1)*10>=data.count||busy} onClick={()=>setPage(n=>n+1)}>Berikutnya</button></nav>}
+ </>}
+ <details className="points-live-rules"><summary>Cara poin dihitung</summary><ul><li>Satu paket/kiriman yang disetujui = 10 poin; maksimal tiga paket (30 poin) per akun per bulan kalender WIB. Form teks lama dihitung satu kiriman juga.</li><li>Bulan mengikuti persetujuan pertama, bukan tanggal unggah atau publikasi. Karya disetujui yang belum tayang juga dihitung. Karya lama yang masih disetujui ikut dihitung dari tanggal peninjauan yang tersedia.</li><li>Revisi dan persetujuan ulang tidak membuat paket atau bulan poin baru. Banyaknya judul/foto tidak menambah poin.</li><li>Hanya status disetujui yang bernilai. Jika persetujuan dicabut, skor dihitung ulang; paket disetujui berikutnya pada bulan yang sama dapat mengisi slot kosong. Total bisa naik atau turun. Penarikan dari galeri saja tidak mengurangi poin.</li><li>Like, komentar, tayangan, dan share tidak mendapat poin. Poin bukan jaminan hadiah, uang, atau pilihan juri.</li></ul></details>
+ </section>;
+}

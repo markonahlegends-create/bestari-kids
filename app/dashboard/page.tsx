@@ -9,6 +9,7 @@ import { ArrowLeft, ArrowRight, Bell, RefreshCw, BookOpen, Check, Clock3, Extern
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Database, SubmissionCategory } from "@/lib/supabase/database.types";
 
+import PointsPanel from "./points-panel";
 import DraftControls from "./draft-controls";
 import { removeDraft } from "@/lib/local-drafts";
 
@@ -244,6 +245,7 @@ export default function UserDashboardPage() {
             </div>
           </section>
 
+          {profile && <PointsPanel key={profile.id} />}
           <p className="list-scope-note">Ringkasan hasil pada halaman ini, bukan total seluruh kiriman.</p>
           <div className="workspace-stat-grid">
             <article className="workspace-stat-card"><span className="workspace-stat-icon"><BookOpen size={18} /></span><span className="workspace-stat-number">{submissions.length}</span><span className="workspace-stat-label">Kiriman saya</span></article>

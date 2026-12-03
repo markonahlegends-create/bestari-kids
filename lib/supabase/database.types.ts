@@ -103,6 +103,7 @@ export type Database = {
       };
     };
     Functions: {
+      my_work_points: { Args: { history_offset?: number }; Returns: Json };
       reserve_work_photo: { Args: Record<PropertyKey, never>; Returns: WorkPhoto };
       submit_work_package: { Args: { package: Json; revision_id?: string | null }; Returns: string };
       report_pilot_error: { Args: { error_code: string; page_path: string }; Returns: undefined };

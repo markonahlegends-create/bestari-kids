@@ -294,3 +294,25 @@
 .photo-ready { color: var(--leaf) !important; font-weight: 700; }
 .private-package { margin-top: 24px; }
 @media (max-width: 700px) { .package-photo-pair, .package-metadata { grid-template-columns: 1fr; } .package-fieldset { padding: 18px 12px; } .photo-picker { padding: 14px 10px; } }
+
+.points-live { margin-bottom: 24px; }
+.points-live-totals { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 24px 0 30px; }
+.points-live-totals > div { padding: 24px; background: #f1f3eb; border: 1px solid #e0e5d7; border-radius: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.points-live-totals > div:nth-child(2) { background: #f9f0e6; border-color: #eee1d1; }
+.points-live-totals span { font-size: 13px; color: var(--muted); }
+.points-live-totals strong { font-family: var(--serif); font-weight: 500; font-size: 48px; color: var(--ink); line-height: 1.2; }
+.points-live-totals small { font-family: var(--sans); color: var(--muted); font-size: 12px; }
+.points-live-totals progress { width: 100%; height: 10px; accent-color: var(--leaf); }
+.points-live-history { list-style: none; padding: 0; margin: 18px 0; }
+.points-live-history li { display: flex; justify-content: space-between; gap: 18px; align-items: center; padding: 20px 0; border-top: 1px solid var(--line); }
+.points-live-history li > div { min-width: 0; }
+.points-live-history a { font-size: 15px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.points-live-history p { font-size: 13px; margin: 6px 0; color: var(--muted); }
+.points-live-history small { font-size: 11px; color: var(--muted); line-height: 1.8; }
+.points-live-history strong { font-size: 23px; white-space: nowrap; }
+.points-earned { color: #496747; }
+.points-live-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+.points-live-rules { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 18px; font-size: 13px; line-height: 1.9; color: var(--muted); }
+.points-live-rules summary { cursor: pointer; font-weight: 700; color: var(--ink); min-height: 44px; }
+.points-live-rules ul { padding-left: 20px; }
+@media(max-width:600px) { .points-live-totals { grid-template-columns: 1fr; } .points-live-totals > div { padding: 20px; } }
