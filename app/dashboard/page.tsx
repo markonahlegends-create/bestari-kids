@@ -30,6 +30,8 @@ function statusLabel(status: Submission["status"]) {
 
 export default function UserDashboardPage() {
   const router = useRouter();
+  const [view,setView]=useState("ringkasan");
+  useEffect(()=>{const sync=()=>{const h=window.location.hash;if(h.startsWith('#work-'))setView('kiriman');if(h==='#kirim-karya')setView('teks');};window.addEventListener('hashchange',sync);void Promise.resolve().then(sync);return()=>window.removeEventListener('hashchange',sync);},[]);
   const [query, setQuery] = useState("");
   const [listFilter, setListFilter] = useState("all");
   const [listPage, setListPage] = useState(0);
@@ -220,35 +222,36 @@ export default function UserDashboardPage() {
       <div className="workspace-layout">
         <aside className="workspace-sidebar" aria-label="Navigasi dashboard">
           <span className="workspace-sidebar-label">MENU AKUN</span><Link className="workspace-side-link" href="/dashboard/profil">Profil & peserta dampingan</Link><Link className="workspace-side-link" href="/dashboard/unggah">Kirim paket karya</Link>
-          <a className="workspace-side-link active" href="#ringkasan"><BookOpen size={17} />Ringkasan</a>
-          <a className="workspace-side-link" href="#kirim-karya"><PenLine size={17} />Form teks lama</a>
+          <button className="workspace-side-link" onClick={()=>setView("ringkasan")}><BookOpen size={17} />Ringkasan</button>
+          <button className="workspace-side-link" onClick={()=>setView("kiriman")}><BookOpen size={17}/>Kiriman saya</button><button className="workspace-side-link" onClick={()=>setView("pesan")}><Bell size={17}/>Notifikasi</button>
           {profile?.role === "admin" && <Link className="workspace-side-link" href="/admin"><UsersRound size={17} />Panel admin</Link>}
           <Link className="workspace-side-link" href="/"><ArrowLeft size={17} />Kembali ke galeri</Link>
           <div className="workspace-sidebar-note"><ShieldCheck size={17} /><p>Gunakan alias publik. Data peserta dampingan dan surat tetap privat.</p></div>
         </aside>
 
-        <main className="workspace-main" id="ringkasan">
+        <main className="workspace-main" id="ringkasan" data-view={view}>
           <div className="workspace-page-heading">
             <div><span className="eyebrow"><span className="eyebrow-line" /> DASHBOARD PENGGUNA</span><h1>Halo, {profile?.alias ?? "teman berkarya"}.</h1><p>Kelola karya dan progres Anda. Karya hanya terlihat oleh akun ini dan admin sampai dimoderasi.</p></div>
             <span className="workspace-live-badge"><span className="workspace-online-dot" /> Terhubung ke akun</span>
           </div>
 
+          <nav className="workspace-view-tabs" aria-label="Bagian dashboard">{[['ringkasan','Ringkasan'],['kiriman','Kiriman saya'],['pesan','Notifikasi']].map(([key,label])=><button key={key} type="button" aria-pressed={view===key} onClick={()=>setView(key)}>{label}</button>)}<Link href="/dashboard/unggah">＋ Kirim karya</Link></nav>
           {pageError && <div className="workspace-alert workspace-alert-error" role="alert">{pageError}<button type="button" onClick={() => void loadDashboard()}>Coba muat ulang</button></div>}
 
-          <section className="workspace-panel" aria-labelledby="notifications-title">
+          <section hidden={view!=="pesan"} className="workspace-panel" aria-labelledby="notifications-title">
             <div className="workspace-panel-heading"><div><h2 id="notifications-title"><Bell size={18} /> Notifikasi ({notifications.filter((item) => !item.read_at).length} belum dibaca di halaman ini)</h2><p>Pembaruan di dalam aplikasi, diperiksa setiap 15 detik saat dashboard terbuka. Bukan email atau push browser.</p></div><button type="button" className="workspace-refresh" onClick={() => void loadDashboard()}><RefreshCw size={15} /> Muat ulang</button></div>
             {notificationError && <p role="alert" className="account-error">{notificationError}</p>}
             <div className="compact-inbox" aria-live="polite" aria-relevant="additions text">
               {notifications.length === 0 ? <p>Belum ada pembaruan moderasi.</p> : notifications.map((item) => <article className="workspace-submission-card" key={item.id}>
                 <strong>{!item.read_at ? "Baru · " : ""}{item.title}</strong><p>{item.message}</p><small>{formatDate(item.created_at)}</small>
-                {item.submission_id && <p><a href={`#work-${item.submission_id}`}>Lihat kiriman</a></p>}
+                {item.submission_id && <p><Link href={`/dashboard/karya/${item.submission_id}`}>Lihat kiriman</Link></p>}
                 {!item.read_at && <button type="button" className="button button-outline" onClick={() => void markRead(item.id)}>Tandai dibaca</button>}
               </article>)}
             </div>
             <nav className="points-live-pagination" aria-label="Halaman notifikasi"><button className="button button-outline" disabled={!notificationPage} onClick={()=>setNotificationPage(n=>n-1)}>Pesan sebelumnya</button><span>{notificationTotal} pesan · Halaman {notificationPage+1}</span><button className="button button-outline" disabled={(notificationPage+1)*10>=notificationTotal} onClick={()=>setNotificationPage(n=>n+1)}>Pesan berikutnya</button></nav>
           </section>
 
-          {profile && <PointsPanel key={profile.id} />}
+          <div hidden={view!=="ringkasan"}>{profile && <PointsPanel key={profile.id} />}
           <p className="list-scope-note">Ringkasan hasil pada halaman ini, bukan total seluruh kiriman.</p>
           <div className="workspace-stat-grid">
             <article className="workspace-stat-card"><span className="workspace-stat-icon"><BookOpen size={18} /></span><span className="workspace-stat-number">{submissions.length}</span><span className="workspace-stat-label">Kiriman saya</span></article>
@@ -256,9 +259,9 @@ export default function UserDashboardPage() {
             <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-green"><Check size={18} /></span><span className="workspace-stat-number">{submissions.filter((submission) => submission.status === "approved").length}</span><span className="workspace-stat-label">Disetujui admin</span></article>
           </div>
 
-          <section className="workspace-panel"><h2>Kirim sesuai panduan karya</h2><p>Puisi beberapa judul, Cerpen, Jurnalistik, Visual Art, dan Gambar Mewarnai kini memiliki form paket dengan foto privat, pratinjau, dan pemeriksaan admin.</p><Link className="button button-primary" href="/dashboard/unggah">Kirim paket karya & foto</Link><p>Foto tampil publik hanya setelah karya disetujui dan ditayangkan admin. Peserta di bawah 18 tahun dikelola akun pendamping dengan persetujuan admin.</p></section>
-          <section className="workspace-panel" id="kirim-karya" aria-labelledby="submit-title">
-            <div className="workspace-panel-heading"><div><span className="small-label">FORM UJI LANGSUNG</span><h2 id="submit-title">{editingId ? "Perbaiki dan kirim ulang karya" : "Form teks lama · tanpa foto"}</h2><p>Kiriman tersimpan di database privat dan menunggu moderasi. Antispam: jeda 60 detik, maksimal 10 kiriman/revisi per 24 jam berjalan.</p></div><span className="workspace-panel-icon"><PenLine size={18} /></span></div>
+          </div><section hidden={view!=="ringkasan"} className="workspace-panel dashboard-next-step"><h2>Mulai dari sini</h2><p>Lengkapi profil peserta, kirim karya, lalu pantau statusnya di Kiriman saya.</p><div className="dashboard-next-links"><Link href="/dashboard/profil">1 · Profil peserta →</Link><Link href="/dashboard/unggah">2 · Kirim karya →</Link><button onClick={()=>setView('kiriman')}>3 · Pantau kiriman →</button></div></section>
+          <section hidden={view!=="teks"} className="workspace-panel" id="kirim-karya" aria-labelledby="submit-title">
+            <div className="workspace-panel-heading"><div><span className="small-label">KARYA TEKS AKUN DEWASA</span><h2 id="submit-title">{editingId ? "Perbaiki dan kirim ulang karya" : "Form teks lama · tanpa foto"}</h2><p>Kiriman tersimpan di database privat dan menunggu moderasi. Antispam: jeda 60 detik, maksimal 10 kiriman/revisi per 24 jam berjalan.</p></div><span className="workspace-panel-icon"><PenLine size={18} /></span></div>
             <div className="workspace-preview-warning"><ShieldCheck size={16} /><span>Form teks lama hanya untuk karya pribadi akun dewasa. Untuk peserta dampingan, gunakan form paket dan pilih profil yang disetujui. Jangan masukkan identitas pribadi ke teks publik.</span></div>
             {editingId && <div className="workspace-review-note"><strong>Catatan admin:</strong> {submissions.find((item) => item.id === editingId)?.reviewer_note ?? "Periksa isi karya sebelum mengirim ulang."}<p>Setelah dikirim ulang, status kembali menunggu moderasi dan karya tetap privat.</p><button type="button" className="button button-outline" disabled={saving} onClick={() => { setEditingId(null); setTitle(""); setContent(""); setFormError(""); }}>Batal revisi</button></div>}
             {userId && <DraftControls key={`${userId}:${editingId ?? "new"}`} userId={userId} workId={editingId} title={title} content={content} category={category} disabled={saving} onBlocked={setDraftBlocked} onRestore={(draft) => { setTitle(draft.title); setContent(draft.content); setCategory(draft.category); setSuccess(""); setFormError(""); }} />}
@@ -274,13 +277,13 @@ export default function UserDashboardPage() {
             </form>
           </section>
 
-          <section className="workspace-panel" aria-labelledby="works-title">
+          <section hidden={view!=="kiriman"} className="workspace-panel" aria-labelledby="works-title">
             <div className="workspace-panel-heading"><div><span className="small-label">HANYA TERLIHAT UNTUK ANDA & ADMIN</span><h2 id="works-title">Kiriman saya</h2><p>Status diperbarui setelah admin meninjau.</p></div><span className="workspace-panel-icon"><BookOpen size={18} /></span></div>
             <ListControls id="member" query={query} onSearch={(value) => { setQuery(value); setListPage(0); }} page={listPage} total={total} busy={listBusy} onPage={setListPage}>
               <label className="account-field" htmlFor="member-filter"><span>Status kiriman</span><select id="member-filter" value={listFilter} onChange={(event) => { setListFilter(event.target.value); setListPage(0); }}><option value="all">Semua status</option><option value="pending">Menunggu</option><option value="rejected">Perlu revisi</option><option value="approved">Disetujui</option></select></label>
             </ListControls>
             {listBusy ? <p role="status">Memuat kiriman…</p> : submissions.length === 0 ? (
-              <div className="workspace-empty"><span><BookOpen size={20} /></span><strong>Tidak ada kiriman yang cocok</strong><p>Ubah pencarian/filter, atau gunakan formulir di atas untuk mengirim karya pertama.</p></div>
+              <div className="workspace-empty"><span><BookOpen size={20} /></span><strong>Tidak ada kiriman yang cocok</strong><p>Ubah pencarian/filter, atau pilih Kirim karya untuk memulai.</p></div>
             ) : (
               <div className="workspace-submission-list">
                 {submissions.map((submission) => (
@@ -290,14 +293,14 @@ export default function UserDashboardPage() {
                     {submission.reviewer_note && <div className="workspace-review-note"><strong>Catatan admin:</strong> {submission.reviewer_note}</div>}
                     {submission.is_public && submission.published_at && <p className="workspace-published-note"><ExternalLink size={14} /> Tayang publik di galeri karya terbit.</p>}
                     {submission.work_package && <p><Link href={`/dashboard/karya/${submission.id}`}>Lihat foto paket privat</Link> · {submission.status === "rejected" && <Link href={`/dashboard/unggah?revisi=${submission.id}`}>Revisi paket & foto</Link>}</p>}
-                    {submission.status === "rejected" && !submission.work_package && <button className="button button-primary" type="button" disabled={saving} onClick={() => { setEditingId(submission.id); setTitle(submission.title); setContent(submission.content); setCategory(submission.category); setFormError(""); setSuccess(""); document.getElementById("kirim-karya")?.scrollIntoView({ behavior: "smooth" }); }}><PenLine size={15} /> Edit & kirim ulang revisi</button>}
+                    {submission.status === "rejected" && !submission.work_package && <button className="button button-primary" type="button" disabled={saving} onClick={() => { setView("teks"); setEditingId(submission.id); setTitle(submission.title); setContent(submission.content); setCategory(submission.category); setFormError(""); setSuccess(""); window.requestAnimationFrame(()=>document.getElementById("kirim-karya")?.scrollIntoView({ behavior: "smooth" })); }}><PenLine size={15} /> Edit & kirim ulang revisi</button>}
                     {submission.status === "pending" && <button className="workspace-delete-link" type="button" disabled={deleting === submission.id} onClick={() => void deletePending(submission.id)}><Trash2 size={14} />{deleting === submission.id ? "Menghapus…" : "Tarik kiriman"}</button>}
                   </article>
                 ))}
               </div>
             )}
           </section>
-          <p className="workspace-footer-note"><ShieldCheck size={15} /> Akun contoh menyimpan email dan kiriman di Supabase. Tidak ada data pelajar yang boleh dimasukkan. <Link href="/">Kembali ke Bestari Kids</Link></p>
+          <p className="workspace-footer-note"><ShieldCheck size={15} /> Identitas peserta dan dokumen persetujuan tetap privat. <Link href="/">Kembali ke Bestari Kids</Link></p>
         </main>
       </div>
     </div>

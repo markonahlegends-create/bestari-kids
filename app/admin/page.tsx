@@ -24,6 +24,7 @@ function formatDate(value: string) {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
+  const [adminView,setAdminView]=useState("queue");
   const [query, setQuery] = useState("");
   const [searchField, setSearchField] = useState("title");
   const [listPage, setListPage] = useState(0);
@@ -234,7 +235,7 @@ export default function AdminDashboardPage() {
         <main className="workspace-main" id="antrean">
           <div className="workspace-page-heading"><div><span className="eyebrow"><span className="eyebrow-line" /> KURASI · AKSES TERBATAS</span><h1>Panel admin.</h1><p>Antrean karya dan revisi untuk ditinjau redaksi. Hanya admin yang diizinkan dapat mengubah status.</p></div><button className="workspace-refresh" type="button" onClick={() => { setLoading(true); void loadAdminData(); }}><RefreshCw size={15} /> Muat ulang</button></div>
 
-          {profile?.role === "admin" && <><AdminAnalytics/><CommentModeration/></>}
+          {profile?.role === "admin" && <><nav className="workspace-view-tabs" aria-label="Bagian admin">{[['queue','Antrean karya'],['comments','Komentar'],['messages','Notifikasi'],['stats','Statistik']].map(([key,label])=><button key={key} aria-pressed={adminView===key} onClick={()=>setAdminView(key)}>{label}</button>)}<Link href="/admin/kelola?tab=editorial">Kelola konten →</Link></nav><div hidden={adminView!=='stats'}><AdminAnalytics/><OperationsPanel/></div><div hidden={adminView!=='comments'}><CommentModeration/></div></>}
           {error && <div className="workspace-alert workspace-alert-error" role="alert">{error}{profile?.role !== "admin" && <button type="button" onClick={activateAdmin} disabled={busy === "bootstrap"}>Coba aktivasi lagi</button>}</div>}
           {notice && <div className="workspace-alert workspace-alert-success" role="status">{notice}</div>}
 
@@ -249,9 +250,9 @@ export default function AdminDashboardPage() {
             </section>
           ) : (
             <>
-              <OperationsPanel />
-              <section className="workspace-panel"><h2>Notifikasi admin ({inbox.filter((item) => !item.read_at).length} belum dibaca di halaman ini)</h2><p>Kiriman baru dan revisi masuk diperiksa setiap 15 detik saat panel terbuka.</p>{inboxError && <p role="alert">{inboxError}</p>}<div className="compact-inbox" aria-live="polite">{!inbox.length && <p>Belum ada notifikasi.</p>}{inbox.map((item) => <article className="workspace-submission-card" key={item.id}><strong>{!item.read_at && "Baru · "}{item.title}</strong><p>{item.message}</p><small>{formatDate(item.created_at)}</small>{item.submission_id && <p><Link href={`/dashboard/karya/${item.submission_id}`}>Buka detail & riwayat</Link> · <a href={`#work-${item.submission_id}`} onClick={() => setFilter("all")}>Ke antrean</a></p>}{!item.read_at && <button className="button button-outline" onClick={() => void markRead(item.id)}>Tandai dibaca</button>}</article>)}</div><nav className="points-live-pagination" aria-label="Halaman inbox admin"><button className="button button-outline" disabled={!inboxPage} onClick={()=>setInboxPage(n=>n-1)}>Pesan sebelumnya</button><span>{inboxTotal} pesan · Halaman {inboxPage+1}</span><button className="button button-outline" disabled={(inboxPage+1)*10>=inboxTotal} onClick={()=>setInboxPage(n=>n+1)}>Pesan berikutnya</button></nav></section>
-              <p className="list-scope-note">Ringkasan hasil pada halaman ini, bukan total seluruh antrean.</p>
+
+              <section hidden={adminView!=="messages"} className="workspace-panel"><h2>Notifikasi admin ({inbox.filter((item) => !item.read_at).length} belum dibaca di halaman ini)</h2><p>Kiriman baru dan revisi masuk diperiksa setiap 15 detik saat panel terbuka.</p>{inboxError && <p role="alert">{inboxError}</p>}<div className="compact-inbox" aria-live="polite">{!inbox.length && <p>Belum ada notifikasi.</p>}{inbox.map((item) => <article className="workspace-submission-card" key={item.id}><strong>{!item.read_at && "Baru · "}{item.title}</strong><p>{item.message}</p><small>{formatDate(item.created_at)}</small>{item.submission_id && <p><Link href={`/dashboard/karya/${item.submission_id}`}>Buka detail & riwayat</Link> · <a href={`#work-${item.submission_id}`} onClick={() => {setFilter("all");setAdminView("queue");}}>Ke antrean</a></p>}{!item.read_at && <button className="button button-outline" onClick={() => void markRead(item.id)}>Tandai dibaca</button>}</article>)}</div><nav className="points-live-pagination" aria-label="Halaman inbox admin"><button className="button button-outline" disabled={!inboxPage} onClick={()=>setInboxPage(n=>n-1)}>Pesan sebelumnya</button><span>{inboxTotal} pesan · Halaman {inboxPage+1}</span><button className="button button-outline" disabled={(inboxPage+1)*10>=inboxTotal} onClick={()=>setInboxPage(n=>n+1)}>Pesan berikutnya</button></nav></section>
+              <div hidden={adminView!=="queue"}><p className="list-scope-note">Ringkasan hasil pada halaman ini, bukan total seluruh antrean.</p>
               <div className="workspace-stat-grid">
                 <article className="workspace-stat-card"><span className="workspace-stat-icon"><Clock3 size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.status === "pending").length}</span><span className="workspace-stat-label">Menunggu moderasi</span></article>
                 <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-green"><Check size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.status === "approved" && !row.is_public).length}</span><span className="workspace-stat-label">Disetujui privat</span></article>
@@ -259,7 +260,7 @@ export default function AdminDashboardPage() {
               </div>
 
               <section className="workspace-panel">
-                <div className="workspace-panel-heading"><div><span className="small-label">KIRIMAN AKUN TERKONFIRMASI</span><h2>Antrean moderasi</h2><p>Konten adalah teks uji; jangan izinkan data pribadi pada contoh publik.</p></div><span className="workspace-panel-icon"><UsersRound size={18} /></span></div>
+                <div className="workspace-panel-heading"><div><span className="small-label">KIRIMAN AKUN TERKONFIRMASI</span><h2>Antrean moderasi</h2><p>Periksa isi dan foto sebelum menyetujui. Publikasi dilakukan terpisah.</p></div><span className="workspace-panel-icon"><UsersRound size={18} /></span></div>
                 <ListControls id="admin" query={query} onSearch={(value) => { setQuery(value); setListPage(0); }} page={listPage} total={total} busy={listBusy} onPage={setListPage}>
                   <label className="account-field" htmlFor="search-field"><span>Cari berdasarkan</span><select id="search-field" value={searchField} onChange={(event) => { setSearchField(event.target.value); setListPage(0); }}><option value="title">Judul karya</option><option value="alias">Alias peserta</option></select></label>
                 </ListControls>
@@ -282,7 +283,7 @@ export default function AdminDashboardPage() {
                   </div>
                 )}
               </section>
-              <p className="workspace-footer-note"><ShieldCheck size={15} /> Admin awal dibatasi ke satu akun. Email peserta tidak ditampilkan di antrean. <Link href="/karya">Buka halaman karya publik <ArrowRight size={14} /></Link></p>
+              </div><p className="workspace-footer-note"><ShieldCheck size={15} /> Admin awal dibatasi ke satu akun. Email peserta tidak ditampilkan di antrean. <Link href="/karya">Buka halaman karya publik <ArrowRight size={14} /></Link></p>
             </>
           )}
         </main>

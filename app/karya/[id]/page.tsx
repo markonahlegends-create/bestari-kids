@@ -1,6 +1,7 @@
 "use client";
 import "../../dashboard/dashboard.css";
 import "../reading.css";
+import SponsorStrip from "../../components/sponsor-strip";
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { ArrowLeft, BookOpen } from "lucide-react";
@@ -20,6 +21,6 @@ export default function ReadWork({params}:{params:Promise<{id:string}>}) {
  <div className={`reading-prose ${work.category==="Puisi"?"reading-poetry":""}`}>{work.content}</div>
  {photoError&&<p role="status">Ilustrasi belum dapat dimuat. <button className="workspace-refresh" onClick={()=>setRetry(n=>n+1)}>Coba lagi</button></p>}
  {photos.length>1&&<section className={`reading-photo-gallery ${work.category==="Komik"?"reading-comic-pages":""}`} aria-label="Galeri foto karya">{photos.slice(1).map(photo=><PublishedPhoto key={photo.photo_id} photo={photo}/>)}</section>}
- <WorkInteractions key={work.id} workId={work.id}/><footer className="reading-end"><span aria-hidden="true">✦</span><h2>Masih banyak imajinasi untuk dijelajahi.</h2><Link className="button button-primary" href="/karya">Temukan karya lainnya <span aria-hidden="true">→</span></Link></footer></article>}
+ <SponsorStrip placement="Akhir karya · sebelum interaksi" variant="footer"/><WorkInteractions key={work.id} workId={work.id}/><footer className="reading-end"><span aria-hidden="true">✦</span><h2>Masih banyak imajinasi untuk dijelajahi.</h2><Link className="button button-primary" href="/karya">Temukan karya lainnya <span aria-hidden="true">→</span></Link></footer></article>}
  <footer className="published-footer"><span>Bestari Kids · ruang baca dan imajinasi</span><Link href="/">Tentang Bestari Kids</Link></footer></main>;
 }
