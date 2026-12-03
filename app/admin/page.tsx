@@ -1,12 +1,14 @@
 "use client";
 
 import "../dashboard/dashboard.css";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Clock3, ExternalLink, LoaderCircle, LogOut, RefreshCw, ShieldCheck, UsersRound, X } from "lucide-react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
+
+import ListControls, { PAGE_SIZE, searchPattern } from "../dashboard/list-controls";
 
 import OperationsPanel from "./operations-panel";
 import { reportPilotError } from "@/lib/pilot-monitoring";
@@ -20,6 +22,12 @@ function formatDate(value: string) {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
+  const [query, setQuery] = useState("");
+  const [searchField, setSearchField] = useState("title");
+  const [listPage, setListPage] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [listBusy, setListBusy] = useState(true);
+  const listRequest = useRef(0);
   const [filter, setFilter] = useState("all");
   const [inbox, setInbox] = useState<Database["public"]["Tables"]["notifications"]["Row"][]>([]);
   const [inboxError, setInboxError] = useState("");
@@ -34,6 +42,8 @@ export default function AdminDashboardPage() {
   const [notice, setNotice] = useState("");
 
   const loadAdminData = useCallback(async () => {
+    const request = ++listRequest.current;
+    setListBusy(true);
     if (!isSupabaseConfigured()) {
       setError("Backend belum dikonfigurasi pada deployment ini.");
       setLoading(false);
@@ -45,6 +55,7 @@ export default function AdminDashboardPage() {
       router.replace("/auth?mode=login");
       return;
     }
+    if (request !== listRequest.current) return;
     setUserId(authData.user.id);
     const { data: profileData, error: profileError } = await supabase.from("profiles").select("id,alias,role,created_at").eq("id", authData.user.id).maybeSingle();
     if (profileError || !profileData) {
@@ -52,44 +63,64 @@ export default function AdminDashboardPage() {
       setLoading(false);
       return;
     }
+    if (request !== listRequest.current) return;
     setProfile(profileData);
     if (profileData.role !== "admin") {
       setLoading(false);
       return;
     }
-    const { data: submissionData, error: submissionError } = await supabase
-      .from("submissions")
-      .select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at")
-      .order("created_at", { ascending: false });
+    let listQuery = supabase.from("submissions").select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at", { count: "exact" });
+    if (query && searchField === "alias") {
+      const { data: matches, error: aliasError } = await supabase.from("profiles").select("id").ilike("alias", searchPattern(query)).order("id").limit(101);
+      if (request !== listRequest.current) return;
+      if (aliasError || (matches?.length ?? 0) > 100) {
+        setError(aliasError ? "Pencarian alias gagal. Coba lagi." : "Alias terlalu umum. Persempit pencarian (maksimal 100 akun cocok).");
+        setSubmissions([]); setTotal(0); setListBusy(false); setLoading(false); return;
+      }
+      listQuery = listQuery.in("user_id", (matches ?? []).map((row) => row.id));
+    } else if (query) listQuery = listQuery.ilike("title", searchPattern(query));
+    if (filter === "public") listQuery = listQuery.eq("is_public", true);
+    else if (filter === "private") listQuery = listQuery.eq("status", "approved").eq("is_public", false);
+    else if (filter !== "all") listQuery = listQuery.eq("status", filter as Submission["status"]);
+    const { data: submissionData, error: submissionError, count } = await listQuery
+      .order("created_at", { ascending: false }).order("id", { ascending: false })
+      .range(listPage * PAGE_SIZE, (listPage + 1) * PAGE_SIZE - 1);
+    if (request !== listRequest.current) return;
+    setListBusy(false);
     if (submissionError) {
+      setSubmissions([]); setTotal(0);
       void reportPilotError("data_load", "admin");
       setError("Antrean moderasi belum dapat dimuat. Pastikan skema database sudah siap.");
       setLoading(false);
       return;
     }
     const { data: notifications, error: noticeError } = await supabase.from("notifications").select("*").eq("user_id", authData.user.id).order("created_at", { ascending: false }).limit(50);
+    if (request !== listRequest.current) return;
     setInboxError(noticeError ? "Notifikasi admin belum dapat dimuat." : "");
     if (!noticeError) setInbox(notifications ?? []);
+    setTotal(count ?? 0);
+    if (listPage > 0 && listPage * PAGE_SIZE >= (count ?? 0)) { setListPage(Math.max(0, Math.ceil((count ?? 0) / PAGE_SIZE) - 1)); return; }
     const rows = submissionData ?? [];
     setSubmissions(rows);
-    setNotes((current) => Object.fromEntries(rows.map((row) => [row.id, current[row.id] ?? row.reviewer_note ?? ""])));
+    setNotes((current) => ({ ...current, ...Object.fromEntries(rows.map((row) => [row.id, current[row.id] ?? row.reviewer_note ?? ""])) }));
     const userIds = [...new Set(rows.map((row) => row.user_id))];
     if (userIds.length) {
       const { data: profileRows } = await supabase.from("profiles").select("id,alias").in("id", userIds);
+      if (request !== listRequest.current) return;
       setAliases(Object.fromEntries((profileRows ?? []).map((row) => [row.id, row.alias])));
     } else {
       setAliases({});
     }
     setError("");
     setLoading(false);
-  }, [router]);
+  }, [router, query, searchField, filter, listPage]);
 
   useEffect(() => {
     void Promise.resolve().then(() => loadAdminData());
     if (!isSupabaseConfigured()) return;
     const supabase = getSupabaseBrowserClient();
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") router.replace("/auth?mode=login");
+      if (event === "SIGNED_OUT") { listRequest.current++; setSubmissions([]); setNotes({}); setAliases({}); setProfile(null); router.replace("/auth?mode=login"); }
     });
     const refresh = () => { if (document.visibilityState === "visible") void loadAdminData(); };
     const timer = window.setInterval(refresh, 15000);
@@ -142,6 +173,7 @@ export default function AdminDashboardPage() {
       setNotes((current) => ({ ...current, [data.id]: data.reviewer_note ?? "" }));
       setNotice(status === "approved" ? "Disetujui tetapi tetap privat. Gunakan tombol publikasi jika aman untuk demo." : "Kiriman ditandai perlu revisi; tetap privat.");
     }
+    if (!updateError) await loadAdminData();
     setBusy(null);
   };
 
@@ -163,6 +195,7 @@ export default function AdminDashboardPage() {
       setSubmissions((current) => current.map((row) => row.id === data.id ? data : row));
       setNotice(nextPublic ? "Kiriman demo ditayangkan; alias dan teks dapat dilihat publik." : "Kiriman ditarik dari halaman publik.");
     }
+    if (!updateError) await loadAdminData();
     setBusy(null);
   };
 
@@ -212,6 +245,7 @@ export default function AdminDashboardPage() {
             <>
               <OperationsPanel />
               <section className="workspace-panel"><h2>Notifikasi admin ({inbox.filter((item) => !item.read_at).length} belum dibaca)</h2><p>Kiriman baru dan revisi masuk diperiksa setiap 15 detik saat panel terbuka.</p>{inboxError && <p role="alert">{inboxError}</p>}<div aria-live="polite">{!inbox.length && <p>Belum ada notifikasi.</p>}{inbox.map((item) => <article className="workspace-submission-card" key={item.id}><strong>{!item.read_at && "Baru · "}{item.title}</strong><p>{item.message}</p><small>{formatDate(item.created_at)}</small>{item.submission_id && <p><Link href={`/dashboard/karya/${item.submission_id}`}>Buka detail & riwayat</Link> · <a href={`#work-${item.submission_id}`} onClick={() => setFilter("all")}>Ke antrean</a></p>}{!item.read_at && <button className="button button-outline" onClick={() => void markRead(item.id)}>Tandai dibaca</button>}</article>)}</div></section>
+              <p className="list-scope-note">Ringkasan hasil pada halaman ini, bukan total seluruh antrean.</p>
               <div className="workspace-stat-grid">
                 <article className="workspace-stat-card"><span className="workspace-stat-icon"><Clock3 size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.status === "pending").length}</span><span className="workspace-stat-label">Menunggu moderasi</span></article>
                 <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-green"><Check size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.status === "approved" && !row.is_public).length}</span><span className="workspace-stat-label">Disetujui privat</span></article>
@@ -220,8 +254,11 @@ export default function AdminDashboardPage() {
 
               <section className="workspace-panel">
                 <div className="workspace-panel-heading"><div><span className="small-label">KIRIMAN AKUN TERKONFIRMASI</span><h2>Antrean moderasi</h2><p>Konten adalah teks uji; jangan izinkan data pribadi pada contoh publik.</p></div><span className="workspace-panel-icon"><UsersRound size={18} /></span></div>
-                <label className="account-field" htmlFor="queue-filter"><span>Filter antrean</span><select id="queue-filter" value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">Semua status</option><option value="pending">Menunggu</option><option value="rejected">Perlu revisi</option><option value="private">Disetujui privat</option><option value="public">Tayang publik</option></select></label>
-                {visibleSubmissions.length === 0 ? <div className="workspace-empty"><span><Clock3 size={20} /></span><strong>Tidak ada kiriman pada filter ini</strong><p>Kiriman tester akan muncul setelah akun mengirim teks fiktif.</p></div> : (
+                <ListControls id="admin" query={query} onSearch={(value) => { setQuery(value); setListPage(0); }} page={listPage} total={total} busy={listBusy} onPage={setListPage}>
+                  <label className="account-field" htmlFor="search-field"><span>Cari berdasarkan</span><select id="search-field" value={searchField} onChange={(event) => { setSearchField(event.target.value); setListPage(0); }}><option value="title">Judul karya</option><option value="alias">Alias peserta</option></select></label>
+                </ListControls>
+                <label className="account-field" htmlFor="queue-filter"><span>Filter antrean</span><select id="queue-filter" value={filter} onChange={(event) => { setFilter(event.target.value); setListPage(0); }}><option value="all">Semua status</option><option value="pending">Menunggu</option><option value="rejected">Perlu revisi</option><option value="private">Disetujui privat</option><option value="public">Tayang publik</option></select></label>
+                {listBusy ? <p role="status">Memuat antrean…</p> : visibleSubmissions.length === 0 ? <div className="workspace-empty"><span><Clock3 size={20} /></span><strong>Tidak ada kiriman pada filter ini</strong><p>Kiriman tester akan muncul setelah akun mengirim teks fiktif.</p></div> : (
                   <div className="workspace-submission-list">
                     {visibleSubmissions.map((submission) => (
                       <article className="workspace-submission-card admin-submission-card" id={`work-${submission.id}`} key={submission.id}>

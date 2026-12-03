@@ -1,6 +1,7 @@
 "use client";
 
 import "./dashboard.css";
+import ListControls, { PAGE_SIZE, searchPattern } from "./list-controls";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -28,6 +29,12 @@ function statusLabel(status: Submission["status"]) {
 
 export default function UserDashboardPage() {
   const router = useRouter();
+  const [query, setQuery] = useState("");
+  const [listFilter, setListFilter] = useState("all");
+  const [listPage, setListPage] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [listBusy, setListBusy] = useState(true);
+  const listRequest = useRef(0);
   const draftOwner = useRef<string | null>(null);
   const authGeneration = useRef(0);
   const [draftBlocked, setDraftBlocked] = useState(true);
@@ -49,6 +56,8 @@ export default function UserDashboardPage() {
 
   const loadDashboard = useCallback(async () => {
     const generation = authGeneration.current;
+    const request = ++listRequest.current;
+    setListBusy(true);
     if (!isSupabaseConfigured()) {
       setPageError("Backend belum dikonfigurasi pada deployment ini.");
       setLoading(false);
@@ -56,7 +65,7 @@ export default function UserDashboardPage() {
     }
     const supabase = getSupabaseBrowserClient();
     const { data: authData, error: authError } = await supabase.auth.getUser();
-    if (generation !== authGeneration.current) return;
+    if (generation !== authGeneration.current || request !== listRequest.current) return;
     if (authError || !authData.user) {
       router.replace("/auth?mode=login");
       return;
@@ -66,12 +75,17 @@ export default function UserDashboardPage() {
     }
     draftOwner.current = authData.user.id;
     setUserId(authData.user.id);
-    const [{ data: profileData, error: profileError }, { data: submissionData, error: submissionError }] = await Promise.all([
+    let listQuery = supabase.from("submissions").select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at", { count: "exact" }).eq("user_id", authData.user.id);
+    if (query) listQuery = listQuery.ilike("title", searchPattern(query));
+    if (listFilter !== "all") listQuery = listQuery.eq("status", listFilter as Submission["status"]);
+    const [{ data: profileData, error: profileError }, { data: submissionData, error: submissionError, count }] = await Promise.all([
       supabase.from("profiles").select("id,alias,role,created_at").eq("id", authData.user.id).maybeSingle(),
-      supabase.from("submissions").select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at").eq("user_id", authData.user.id).order("created_at", { ascending: false }),
+      listQuery.order("created_at", { ascending: false }).order("id", { ascending: false }).range(listPage * PAGE_SIZE, (listPage + 1) * PAGE_SIZE - 1),
     ]);
-    if (generation !== authGeneration.current) return;
+    if (generation !== authGeneration.current || request !== listRequest.current) return;
+    setListBusy(false);
     if (profileError || submissionError) {
+      setSubmissions([]); setTotal(0);
       void reportPilotError("data_load", "dashboard");
       setPageError(profileError?.message ?? submissionError?.message ?? "Data dashboard belum dapat dimuat.");
       setLoading(false);
@@ -83,14 +97,16 @@ export default function UserDashboardPage() {
       return;
     }
     const { data: updates, error: updatesError } = await supabase.from("notifications").select("*").eq("user_id", authData.user.id).order("created_at", { ascending: false }).limit(50);
-    if (generation !== authGeneration.current) return;
+    if (generation !== authGeneration.current || request !== listRequest.current) return;
     if (updatesError) setNotificationError("Notifikasi belum dapat dimuat. Coba muat ulang.");
     else { setNotifications(updates ?? []); setNotificationError(""); }
     setProfile(profileData);
+    setTotal(count ?? 0);
+    if (listPage > 0 && listPage * PAGE_SIZE >= (count ?? 0)) { setListPage(Math.max(0, Math.ceil((count ?? 0) / PAGE_SIZE) - 1)); return; }
     setSubmissions(submissionData ?? []);
     setPageError("");
     setLoading(false);
-  }, [router]);
+  }, [router, query, listFilter, listPage]);
 
   useEffect(() => {
     void Promise.resolve().then(() => loadDashboard());
@@ -147,7 +163,7 @@ export default function UserDashboardPage() {
       if (!error.message.startsWith("PILOT_RATE_LIMIT:")) void reportPilotError("submission_write", "dashboard");
       setFormError(submissionFailure(error.message, "Kiriman belum tersimpan. Periksa koneksi dan coba lagi."));
     } else if (data) {
-      setSubmissions((current) => [data, ...current]);
+      await loadDashboard();
       setTitle("");
       setContent("");
       setSuccess("Teks demo terkirim ke antrean moderasi. Kiriman tersimpan di backend dan belum ditayangkan." + clearSentDraft());
@@ -163,7 +179,7 @@ export default function UserDashboardPage() {
     if (error) {
       setPageError("Kiriman belum dapat dihapus. Muat ulang dan coba lagi.");
     } else {
-      setSubmissions((current) => current.filter((submission) => submission.id !== submissionId));
+      await loadDashboard();
     }
     setDeleting(null);
   };
@@ -227,6 +243,7 @@ export default function UserDashboardPage() {
             </div>
           </section>
 
+          <p className="list-scope-note">Ringkasan hasil pada halaman ini, bukan total seluruh kiriman.</p>
           <div className="workspace-stat-grid">
             <article className="workspace-stat-card"><span className="workspace-stat-icon"><BookOpen size={18} /></span><span className="workspace-stat-number">{submissions.length}</span><span className="workspace-stat-label">Kiriman saya</span></article>
             <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-gold"><Clock3 size={18} /></span><span className="workspace-stat-number">{submissions.filter((submission) => submission.status === "pending").length}</span><span className="workspace-stat-label">Menunggu moderasi</span></article>
@@ -252,8 +269,11 @@ export default function UserDashboardPage() {
 
           <section className="workspace-panel" aria-labelledby="works-title">
             <div className="workspace-panel-heading"><div><span className="small-label">HANYA TERLIHAT UNTUK ANDA & ADMIN</span><h2 id="works-title">Kiriman saya</h2><p>Status diperbarui setelah admin meninjau.</p></div><span className="workspace-panel-icon"><BookOpen size={18} /></span></div>
-            {submissions.length === 0 ? (
-              <div className="workspace-empty"><span><BookOpen size={20} /></span><strong>Belum ada kiriman</strong><p>Gunakan formulir di atas untuk mengirim teks fiktif pertama.</p></div>
+            <ListControls id="member" query={query} onSearch={(value) => { setQuery(value); setListPage(0); }} page={listPage} total={total} busy={listBusy} onPage={setListPage}>
+              <label className="account-field" htmlFor="member-filter"><span>Status kiriman</span><select id="member-filter" value={listFilter} onChange={(event) => { setListFilter(event.target.value); setListPage(0); }}><option value="all">Semua status</option><option value="pending">Menunggu</option><option value="rejected">Perlu revisi</option><option value="approved">Disetujui</option></select></label>
+            </ListControls>
+            {listBusy ? <p role="status">Memuat kiriman…</p> : submissions.length === 0 ? (
+              <div className="workspace-empty"><span><BookOpen size={20} /></span><strong>Tidak ada kiriman yang cocok</strong><p>Ubah pencarian/filter, atau gunakan formulir di atas untuk mengirim teks fiktif pertama.</p></div>
             ) : (
               <div className="workspace-submission-list">
                 {submissions.map((submission) => (

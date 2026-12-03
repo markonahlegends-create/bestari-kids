@@ -262,3 +262,15 @@
 .work-detail-page > .workspace-panel, .work-detail-page > .workspace-alert, .work-detail-page > p { max-width: 960px; margin: 24px auto; }
 .work-detail-page .workspace-panel h1 { margin: 12px 0; font: 500 clamp(28px, 4vw, 42px)/1.25 var(--serif); overflow-wrap: anywhere; }
 .work-detail-page .workspace-submission-card + .workspace-submission-card { margin-top: 12px; }
+
+.list-controls { display: grid; gap: 16px; margin: 20px 0; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.list-search { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
+.list-search .account-field { flex: 1 1 200px; }
+.list-search input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #d7d1c7; border-radius: 8px; font: inherit; font-size: 16px; color: var(--ink); background: var(--white); }
+.list-controls select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #d7d1c7; border-radius: 8px; font: inherit; font-size: 16px; background: var(--white); color: var(--ink); }
+.list-controls > .account-field { max-width: 320px; }
+.list-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
+.list-pagination p, .list-scope-note { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 0; }
+.list-scope-note { margin-bottom: 10px; }
+.list-pagination > div { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 560px) { .list-controls { padding: 14px; } .list-search > .button { flex: 1 1 100px; } .list-pagination > div { width: 100%; } .list-pagination .button { flex: 1; } }

@@ -20,9 +20,9 @@ async function fixture(role = 'member', status = 'rejected', loggedIn = true) {
   let deleted = false; let deleteMiss = false; let publicCalls = 0; let rateLimited = false;
   await context.route('**/*.supabase.co/**', async (route) => {
     const req = route.request(); const url = new URL(req.url()); const method = req.method();
-    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    const headers = { 'access-control-expose-headers': 'content-range', 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers });
-    const send = (data, status = 200) => route.fulfill({ status, contentType: 'application/json', headers, body: JSON.stringify(data) });
+    const send = (data, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: {...headers, 'content-range': `0-${Array.isArray(data) ? Math.max(0,data.length-1) : 0}/${Array.isArray(data) ? data.length : 1}`}, body: JSON.stringify(data) });
     const single = req.headers().accept?.includes('vnd.pgrst.object');
     if (url.pathname.startsWith('/auth/')) return send(url.pathname.endsWith('/user') ? user : {});
     if (url.pathname.endsWith('/profiles')) return send(single ? { id: uid, alias: 'TesterQA', role, created_at: now } : [{ id: uid, alias: 'TesterQA', role, created_at: now }]);
@@ -52,7 +52,7 @@ await test('Notifications: unread acknowledgement',async()=>{const f=await fixtu
 await test('Admin: status filter and explicit approval/publication/withdrawal',async()=>{const f=await fixture('admin','pending');try{await f.page.goto(base+'/admin');await f.page.locator('#queue-filter').selectOption('public');await visible(f.page,'Tidak ada kiriman pada filter ini');await f.page.locator('#queue-filter').selectOption('pending');await f.page.getByRole('button',{name:'Setujui privat'}).click();assert.equal(f.getWork().is_public,false);await f.page.locator('#queue-filter').selectOption('private');f.page.on('dialog',d=>d.accept());await f.page.getByRole('button',{name:'Tayangkan alias + teks'}).click();assert.equal(f.getWork().is_public,true);await f.page.locator('#queue-filter').selectOption('public');await f.page.getByRole('button',{name:'Tarik dari publik'}).click();assert.equal(f.getWork().is_public,false);}finally{await f.context.close();}});
 await test('Member is gated from admin queue',async()=>{const f=await fixture();try{await f.page.goto(base+'/admin');await visible(f.page,'Aktivasi admin awal');assert.equal(await f.page.locator('#queue-filter').count(),0);}finally{await f.context.close();}});
 await test('Detail and moderation history render',async()=>{const f=await fixture();try{await f.page.goto(base+'/dashboard/karya/'+wid);await visible(f.page,'Karya fiktif QA');await visible(f.page,'Riwayat moderasi');await visible(f.page,'Catatan fiktif QA');}finally{await f.context.close();}});
-await test('Gallery refresh fetches newly published work',async()=>{const f=await fixture();try{await f.page.goto(base+'/karya');await visible(f.page,'Belum ada karya terbit');await f.page.getByRole('button',{name:'Muat ulang'}).click();await visible(f.page,'Karya publik baru');}finally{await f.context.close();}});
+await test('Gallery refresh fetches newly published work',async()=>{const f=await fixture();try{await f.page.goto(base+'/karya');await visible(f.page,'Tidak ada karya yang cocok');await f.page.getByRole('button',{name:'Muat ulang'}).click();await visible(f.page,'Karya publik baru');}finally{await f.context.close();}});
 await test('Expired recovery link displays error, no password form',async()=>{const f=await fixture('member','pending',false);try{await f.page.goto(base+'/auth/reset?error=access_denied');await visible(f.page,'Tautan tidak valid');assert.equal(await f.page.locator('input[type=password]').count(),0);}finally{await f.context.close();}});
 await test('Withdrawal denied/changed concurrently keeps card and reports error',async()=>{const f=await fixture('member','pending');try{f.setDeleteMiss();await f.page.goto(base+'/dashboard');await visible(f.page,'Karya fiktif QA');f.page.on('dialog',d=>d.accept());await f.page.getByRole('button',{name:'Tarik kiriman',exact:true}).click();await visible(f.page,'Kiriman belum dapat dihapus');await visible(f.page,'Karya fiktif QA');}finally{await f.context.close();}});
 await test('Character count matches saved normalization of edge whitespace',async()=>{const f=await fixture();try{await f.page.goto(base+'/dashboard');await f.page.getByRole('button',{name:'Edit & kirim ulang revisi'}).click();await f.page.locator('#submission-content').fill('  A B  ');await visible(f.page,'3 karakter termasuk spasi');await f.page.getByRole('button',{name:'Kirim ulang revisi',exact:true}).click();await visible(f.page,'Revisi terkirim.');assert.equal(f.getWork().content,'A B');}finally{await f.context.close();}});
@@ -88,6 +88,53 @@ await test('Responsive UI audit: public, auth, member and admin at four widths',
    } finally { await f.context.close(); }
   }
  }
+});
+await test('Database pagination: member ranges, literal search, status reset, error and recovery',async()=>{
+ const f=await fixture();const requests=[];let fail=false;
+ try{
+  await f.context.route('**/rest/v1/submissions?**',async route=>{
+   const u=new URL(route.request().url());requests.push(u);
+   if(fail)return route.fulfill({status:500,contentType:'application/json',body:JSON.stringify({message:'Fictional failure'})});
+   let rows=Array.from({length:23},(_,i)=>({...f.getWork(),id:`00000000-0000-4000-8000-${String(i).padStart(12,'0')}`,title:`Fiktif ${i}`,status:i<15?'pending':'rejected'}));
+   if(u.searchParams.get('status'))rows=rows.filter(r=>'eq.'+r.status===u.searchParams.get('status'));
+   if(u.searchParams.get('title'))rows=[];
+   const total=rows.length;const start=Number(u.searchParams.get('offset')||0);const limit=Number(u.searchParams.get('limit')||10);
+   return route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-expose-headers':'content-range','content-range':`${start}-${start+limit-1}/${total}`},body:JSON.stringify(rows.slice(start,start+limit))});
+  });
+  await f.page.goto(base+'/dashboard');await visible(f.page,'23 hasil');assert.equal(await f.page.locator('.workspace-submission-list > article').count(),10);
+  await f.page.locator('#submission-content').fill('Draft tidak hilang saat mencari');
+  await f.page.getByRole('button',{name:'Berikutnya',exact:true}).click();await visible(f.page,'Halaman 2 dari 3');await f.page.locator('#member-filter').selectOption('pending');await visible(f.page,'15 hasil · Halaman 1');
+  assert.equal(await f.page.locator('#submission-content').inputValue(),'Draft tidak hilang saat mencari');
+  await f.page.locator('#member-search').fill('100%_fiktif');await f.page.getByRole('button',{name:'Cari',exact:true}).click();await visible(f.page,'0 hasil');assert.equal(requests.at(-1).searchParams.get('title'),'ilike.%100\\%\\_fiktif%');
+  fail=true;await f.page.getByRole('button',{name:'Hapus pencarian',exact:true}).click();await visible(f.page,'Fictional failure');
+  fail=false;await f.page.getByRole('button',{name:'Muat ulang',exact:true}).first().click();await visible(f.page,'15 hasil');
+  assert.ok(requests.every(u=>u.searchParams.get('limit')==='10'&&u.searchParams.get('order')==='created_at.desc,id.desc'));
+ }finally{await f.context.close();}
+});
+await test('Admin alias lookup is bounded and applied server-side with status filter',async()=>{
+ const f=await fixture('admin');const urls=[];
+ try{
+  f.page.on('request',r=>{if(r.url().includes('/rest/v1/'))urls.push(new URL(r.url()));});
+  await f.page.goto(base+'/admin');await visible(f.page,'Karya fiktif QA');
+  await f.page.locator('#search-field').selectOption('alias');await f.page.locator('#admin-search').fill('TesterQA');await f.page.getByRole('button',{name:'Cari',exact:true}).click();
+  await f.page.waitForResponse(r=>r.url().includes('/submissions?')&&new URL(r.url()).searchParams.has('user_id'));
+  assert.ok(urls.some(u=>u.pathname.endsWith('/profiles')&&u.searchParams.get('alias')==='ilike.%TesterQA%'&&u.searchParams.get('limit')==='101'));
+  assert.ok(urls.some(u=>u.pathname.endsWith('/submissions')&&u.searchParams.get('user_id')===`in.(${uid})`&&u.searchParams.get('limit')==='10'));
+ }finally{await f.context.close();}
+});
+await test('Gallery searches title and category in database and paginates ten works',async()=>{
+ const f=await fixture('member','pending',false);const urls=[];
+ try{
+  await f.context.route('**/rest/v1/published_works?**',async route=>{
+   const u=new URL(route.request().url());urls.push(u);const start=Number(u.searchParams.get('offset')||0);const total=u.searchParams.has('title')?0:12;
+   const rows=Array.from({length:Math.max(0,Math.min(10,total-start))},(_,i)=>({id:String(start+i),title:`Publik ${start+i}`,content:'Fiktif',category:'Puisi',author_alias:'AliasQA',published_at:now}));
+   return route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-expose-headers':'content-range','content-range':`${start}-${start+9}/${total}`},body:JSON.stringify(rows)});
+  });
+  await f.page.goto(base+'/karya');await visible(f.page,'12 hasil');await f.page.getByRole('button',{name:'Berikutnya',exact:true}).click();await visible(f.page,'Halaman 2 dari 2');assert.equal(await f.page.locator('.published-work-card').count(),2);
+  await f.page.locator('#gallery-category').selectOption('Puisi');await visible(f.page,'Halaman 1 dari 2');
+  await f.page.locator('#gallery-search').fill('Tidak ada');await f.page.getByRole('button',{name:'Cari',exact:true}).click();await visible(f.page,'Tidak ada karya yang cocok');
+  assert.equal(urls.at(-1).searchParams.get('category'),'eq.Puisi');assert.equal(urls.at(-1).searchParams.get('title'),'ilike.%Tidak ada%');assert.equal(urls.at(-1).searchParams.get('order'),'published_at.desc,id.desc');
+ }finally{await f.context.close();}
 });
 await browser.close();
 console.log(JSON.stringify({scope:'LOCAL BROWSER + FICTIONAL API FIXTURES, not live E2E',results},null,2));
