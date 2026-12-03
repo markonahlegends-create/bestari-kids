@@ -17,7 +17,7 @@ async function fixture(role = 'member', status = 'rejected', loggedIn = true) {
   if (loggedIn) await context.addInitScript(({ user, token }) => { localStorage.setItem('sb-brgxbnpndnlsenfesliy-auth-token', JSON.stringify({ access_token: token, refresh_token: 'fictional-local-only', expires_at: Math.floor(Date.now()/1000)+3600, expires_in: 3600, token_type: 'bearer', user })); }, { user, token: `eyJhbGciOiJIUzI1NiJ9.${payload}.fictional` });
   let work = { id: wid, user_id: uid, category: 'Cerpen', title: 'Karya fiktif QA', content: 'A B', status, is_public: false, reviewer_note: 'Perbaiki penutup fiktif', reviewer_id: null, reviewed_at: now, created_at: now, published_at: null };
   let notices = [{ id: 'notice-test', user_id: uid, submission_id: wid, title: 'Perlu revisi', message: 'Catatan fiktif QA', created_at: now, read_at: null }];
-  let deleted = false; let deleteMiss = false; let publicCalls = 0;
+  let deleted = false; let deleteMiss = false; let publicCalls = 0; let rateLimited = false;
   await context.route('**/*.supabase.co/**', async (route) => {
     const req = route.request(); const url = new URL(req.url()); const method = req.method();
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
@@ -26,7 +26,9 @@ async function fixture(role = 'member', status = 'rejected', loggedIn = true) {
     const single = req.headers().accept?.includes('vnd.pgrst.object');
     if (url.pathname.startsWith('/auth/')) return send(url.pathname.endsWith('/user') ? user : {});
     if (url.pathname.endsWith('/profiles')) return send(single ? { id: uid, alias: 'TesterQA', role, created_at: now } : [{ id: uid, alias: 'TesterQA', role, created_at: now }]);
-    if (url.pathname.endsWith('/rpc/resubmit_revision')) { const body = req.postDataJSON(); work = { ...work, title: body.new_title, content: body.new_content, category: body.new_category, status: 'pending', reviewer_note: null }; return send(wid); }
+    if (url.pathname.endsWith('/rpc/pilot_error_summary')) return send([{code:'data_load',path:'dashboard',occurrences:2,last_seen:now}]);
+    if (url.pathname.endsWith('/rpc/report_pilot_error')) return send(null);
+    if (url.pathname.endsWith('/rpc/resubmit_revision')) { if (rateLimited) return send({code:'P0001', message:'PILOT_RATE_LIMIT: Tunggu 60 detik sebelum mengirim karya atau revisi berikutnya.'},400); const body = req.postDataJSON(); work = { ...work, title: body.new_title, content: body.new_content, category: body.new_category, status: 'pending', reviewer_note: null }; return send(wid); }
     if (url.pathname.endsWith('/notifications')) { if (method === 'PATCH') { notices = notices.map(n => ({...n, read_at: now})); return send(single ? { id: 'notice-test' } : notices); } return send(notices); }
     if (url.pathname.endsWith('/published_works')) { publicCalls++; return send(publicCalls === 1 ? [] : [{id:wid,category:'Cerpen',title:'Karya publik baru',content:'Teks fiktif',author_alias:'TesterQA',published_at:now}]); }
     if (url.pathname.endsWith('/submissions')) {
@@ -36,7 +38,7 @@ async function fixture(role = 'member', status = 'rejected', loggedIn = true) {
     }
     return send({message:'Unexpected fixture endpoint'},400);
   });
-  return { context, page: await context.newPage(), getWork:()=>work, setDeleteMiss:()=>{deleteMiss=true;} };
+  return { context, page: await context.newPage(), getWork:()=>work, setRateLimited:()=>{rateLimited=true;}, setDeleteMiss:()=>{deleteMiss=true;} };
 }
 async function test(name, run) {
   try { await run(); results.push({name,status:'PASS'}); console.log('PASS', name); }
@@ -56,6 +58,8 @@ await test('Withdrawal denied/changed concurrently keeps card and reports error'
 await test('Character count matches saved normalization of edge whitespace',async()=>{const f=await fixture();try{await f.page.goto(base+'/dashboard');await f.page.getByRole('button',{name:'Edit & kirim ulang revisi'}).click();await f.page.locator('#submission-content').fill('  A B  ');await visible(f.page,'3 karakter termasuk spasi');await f.page.getByRole('button',{name:'Kirim ulang revisi',exact:true}).click();await visible(f.page,'Revisi terkirim.');assert.equal(f.getWork().content,'A B');}finally{await f.context.close();}});
 await test('Password recovery request returns neutral acknowledgement',async()=>{const f=await fixture('member','pending',false);try{await f.page.goto(base+'/auth/forgot');await f.page.getByRole('textbox').fill('fictional@example.test');await f.page.getByRole('button',{name:'Kirim tautan pemulihan'}).click();await visible(f.page,'Jika email terdaftar');}finally{await f.context.close();}});
 await test('Password reset validation and successful update with fictional session',async()=>{const f=await fixture();try{await f.page.goto(base+'/auth/reset');await f.page.locator('input[type=password]').first().fill('FictionalQA123!');await f.page.locator('input[type=password]').nth(1).fill('DifferentQA123!');await f.page.getByRole('button',{name:'Simpan kata sandi'}).click();await visible(f.page,'konfirmasi harus sama');await f.page.locator('input[type=password]').nth(1).fill('FictionalQA123!');await f.page.getByRole('button',{name:'Simpan kata sandi'}).click();await visible(f.page,'Kata sandi berhasil diperbarui');}finally{await f.context.close();}});
+await test('Rate-limited revision keeps draft and shows server cooldown',async()=>{const f=await fixture();try{f.setRateLimited();await f.page.goto(base+'/dashboard');await f.page.getByRole('button',{name:'Edit & kirim ulang revisi'}).click();await f.page.locator('#submission-content').fill('Draft fiktif masih utuh');await f.page.getByRole('button',{name:'Kirim ulang revisi',exact:true}).click();await visible(f.page,'Tunggu 60 detik');assert.equal(await f.page.locator('#submission-content').inputValue(),'Draft fiktif masih utuh');assert.equal(f.getWork().status,'rejected');}finally{await f.context.close();}});
+await test('Admin operational summary displays aggregated error labels',async()=>{const f=await fixture('admin');try{await f.page.goto(base+'/admin');await visible(f.page,'Kesehatan pilot');await visible(f.page,'2 laporan');assert.equal(await f.page.getByText('fictional@example.test').count(),0);}finally{await f.context.close();}});
 await browser.close();
 console.log(JSON.stringify({scope:'LOCAL BROWSER + FICTIONAL API FIXTURES, not live E2E',results},null,2));
 if(results.some(r=>r.status==='FAIL')) process.exitCode=1;

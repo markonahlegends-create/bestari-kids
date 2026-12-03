@@ -7,6 +7,8 @@ import { ArrowLeft, BookOpen, LoaderCircle, RefreshCw, ShieldCheck, Sparkles } f
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 
+import { reportPilotError } from "@/lib/pilot-monitoring";
+
 type PublishedWork = Database["public"]["Views"]["published_works"]["Row"];
 
 function formatDate(value: string) {
@@ -36,6 +38,7 @@ export default function PublishedWorksPage() {
         .select("id,category,title,content,published_at,author_alias")
         .order("published_at", { ascending: false });
       if (worksError) {
+        void reportPilotError("data_load", "gallery");
         if (active) {
           setError("Karya publik belum dapat dimuat. Coba lagi sebentar.");
           setLoading(false);

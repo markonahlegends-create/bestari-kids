@@ -6,7 +6,8 @@ insert into auth.users(id,raw_user_meta_data) values(a,'{"adult_test_confirmed":
 insert into public.submissions(id,user_id,category,title,content) values(w,a,'Cerpen','Inbox test','A B');
 if not exists(select 1 from public.notifications where submission_id=w and user_id=adm and title='Kiriman baru') then raise exception 'FAIL admin new'; end if;
 update public.submissions set status='rejected',reviewer_note='Revise test' where id=w;
-perform set_config('request.jwt.claim.sub',a::text,true); execute 'set local role authenticated';
+update public.pilot_write_events set created_at=clock_timestamp()-interval '61 seconds' where user_id=a;
+ perform set_config('request.jwt.claim.sub',a::text,true); execute 'set local role authenticated';
 select count(*) into n from public.notifications where submission_id=w; if n<>2 then raise exception 'FAIL owner history isolation %',n; end if;
 perform public.resubmit_revision(w,'Inbox revised','A B C','Cerpen'); execute 'reset role';
 if not exists(select 1 from public.notifications where submission_id=w and user_id=adm and title='Revisi masuk') then raise exception 'FAIL admin revision'; end if;

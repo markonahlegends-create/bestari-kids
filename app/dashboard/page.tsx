@@ -8,6 +8,8 @@ import { ArrowLeft, ArrowRight, Bell, RefreshCw, BookOpen, Check, Clock3, Extern
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Database, SubmissionCategory } from "@/lib/supabase/database.types";
 
+import { reportPilotError, submissionFailure } from "@/lib/pilot-monitoring";
+
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 type Submission = Database["public"]["Tables"]["submissions"]["Row"];
 
@@ -57,6 +59,7 @@ export default function UserDashboardPage() {
       supabase.from("submissions").select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at").eq("user_id", authData.user.id).order("created_at", { ascending: false }),
     ]);
     if (profileError || submissionError) {
+      void reportPilotError("data_load", "dashboard");
       setPageError(profileError?.message ?? submissionError?.message ?? "Data dashboard belum dapat dimuat.");
       setLoading(false);
       return;
@@ -106,7 +109,7 @@ export default function UserDashboardPage() {
     const supabase = getSupabaseBrowserClient();
     if (editingId) {
       const { error } = await supabase.rpc("resubmit_revision", { work_id: editingId, new_title: cleanTitle, new_content: cleanContent, new_category: category });
-      if (error) setFormError("Revisi gagal dikirim. Pastikan status masih perlu revisi, lalu muat ulang dan coba lagi.");
+      if (error) { if (!error.message.startsWith("PILOT_RATE_LIMIT:")) void reportPilotError("submission_write", "dashboard"); setFormError(submissionFailure(error.message, "Revisi gagal dikirim. Pastikan status masih perlu revisi, lalu muat ulang dan coba lagi.")); }
       else {
         setEditingId(null); setTitle(""); setContent("");
         setSuccess("Revisi terkirim. Kiriman kembali privat dan menunggu moderasi ulang.");
@@ -121,7 +124,8 @@ export default function UserDashboardPage() {
       .select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at")
       .single();
     if (error) {
-      setFormError("Kiriman belum tersimpan. Periksa koneksi dan coba lagi.");
+      if (!error.message.startsWith("PILOT_RATE_LIMIT:")) void reportPilotError("submission_write", "dashboard");
+      setFormError(submissionFailure(error.message, "Kiriman belum tersimpan. Periksa koneksi dan coba lagi."));
     } else if (data) {
       setSubmissions((current) => [data, ...current]);
       setTitle("");
@@ -209,7 +213,7 @@ export default function UserDashboardPage() {
           </div>
 
           <section className="workspace-panel" id="kirim-karya" aria-labelledby="submit-title">
-            <div className="workspace-panel-heading"><div><span className="small-label">FORM UJI LANGSUNG</span><h2 id="submit-title">{editingId ? "Perbaiki dan kirim ulang karya" : "Kirim karya teks fiktif"}</h2><p>Kiriman tersimpan di database privat dan menunggu moderasi.</p></div><span className="workspace-panel-icon"><PenLine size={18} /></span></div>
+            <div className="workspace-panel-heading"><div><span className="small-label">FORM UJI LANGSUNG</span><h2 id="submit-title">{editingId ? "Perbaiki dan kirim ulang karya" : "Kirim karya teks fiktif"}</h2><p>Kiriman tersimpan di database privat dan menunggu moderasi. Antispam: jeda 60 detik, maksimal 10 kiriman/revisi per 24 jam berjalan.</p></div><span className="workspace-panel-icon"><PenLine size={18} /></span></div>
             <div className="workspace-demo-warning"><ShieldCheck size={16} /><span>Hanya untuk tester dewasa. Jangan kirim karya nyata, nama, kontak, nama sekolah, foto, atau informasi tentang siswa.</span></div>
             {editingId && <div className="workspace-review-note"><strong>Catatan admin:</strong> {submissions.find((item) => item.id === editingId)?.reviewer_note ?? "Periksa isi karya sebelum mengirim ulang."}<p>Setelah dikirim ulang, status kembali menunggu moderasi dan karya tetap privat.</p><button type="button" className="button button-outline" disabled={saving} onClick={() => { setEditingId(null); setTitle(""); setContent(""); setFormError(""); }}>Batal revisi</button></div>}
             <form className="workspace-work-form" onSubmit={submitWork}>

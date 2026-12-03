@@ -8,6 +8,9 @@ import { ArrowLeft, ArrowRight, Check, Clock3, ExternalLink, LoaderCircle, LogOu
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 
+import OperationsPanel from "./operations-panel";
+import { reportPilotError } from "@/lib/pilot-monitoring";
+
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 type Submission = Database["public"]["Tables"]["submissions"]["Row"];
 
@@ -59,6 +62,7 @@ export default function AdminDashboardPage() {
       .select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at")
       .order("created_at", { ascending: false });
     if (submissionError) {
+      void reportPilotError("data_load", "admin");
       setError("Antrean moderasi belum dapat dimuat. Pastikan skema database sudah siap.");
       setLoading(false);
       return;
@@ -132,7 +136,7 @@ export default function AdminDashboardPage() {
       reviewer_id: userId,
       reviewed_at: new Date().toISOString(),
     }).eq("id", submission.id).select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at").single();
-    if (updateError) setError("Perubahan status gagal. Periksa izin admin dan coba lagi.");
+    if (updateError) { void reportPilotError("moderation_write", "admin"); setError("Perubahan status gagal. Periksa izin admin dan coba lagi."); }
     else if (data) {
       setSubmissions((current) => current.map((row) => row.id === data.id ? data : row));
       setNotes((current) => ({ ...current, [data.id]: data.reviewer_note ?? "" }));
@@ -154,7 +158,7 @@ export default function AdminDashboardPage() {
       reviewer_id: userId,
       reviewed_at: new Date().toISOString(),
     }).eq("id", submission.id).select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at").single();
-    if (updateError) setError("Status publikasi gagal diperbarui.");
+    if (updateError) { void reportPilotError("moderation_write", "admin"); setError("Status publikasi gagal diperbarui."); }
     else if (data) {
       setSubmissions((current) => current.map((row) => row.id === data.id ? data : row));
       setNotice(nextPublic ? "Kiriman demo ditayangkan; alias dan teks dapat dilihat publik." : "Kiriman ditarik dari halaman publik.");
@@ -205,6 +209,7 @@ export default function AdminDashboardPage() {
             </section>
           ) : (
             <>
+              <OperationsPanel />
               <section className="workspace-panel"><h2>Notifikasi admin ({inbox.filter((item) => !item.read_at).length} belum dibaca)</h2><p>Kiriman baru dan revisi masuk diperiksa setiap 15 detik saat panel terbuka.</p>{inboxError && <p role="alert">{inboxError}</p>}<div aria-live="polite">{!inbox.length && <p>Belum ada notifikasi.</p>}{inbox.map((item) => <article className="workspace-submission-card" key={item.id}><strong>{!item.read_at && "Baru · "}{item.title}</strong><p>{item.message}</p><small>{formatDate(item.created_at)}</small>{item.submission_id && <p><Link href={`/dashboard/karya/${item.submission_id}`}>Buka detail & riwayat</Link> · <a href={`#work-${item.submission_id}`} onClick={() => setFilter("all")}>Ke antrean</a></p>}{!item.read_at && <button className="button button-outline" onClick={() => void markRead(item.id)}>Tandai dibaca</button>}</article>)}</div></section>
               <div className="workspace-stat-grid">
                 <article className="workspace-stat-card"><span className="workspace-stat-icon"><Clock3 size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.status === "pending").length}</span><span className="workspace-stat-label">Menunggu moderasi</span></article>

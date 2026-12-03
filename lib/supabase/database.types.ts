@@ -98,6 +98,8 @@ export type Database = {
       };
     };
     Functions: {
+      report_pilot_error: { Args: { error_code: string; page_path: string }; Returns: undefined };
+      pilot_error_summary: { Args: Record<PropertyKey, never>; Returns: { code: string; path: string; occurrences: number; last_seen: string }[] };
       resubmit_revision: {
         Args: { work_id: string; new_title: string; new_content: string; new_category: string };
         Returns: string;

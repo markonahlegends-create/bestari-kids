@@ -16,6 +16,7 @@ begin
   if SQLERRM='FAIL cross-owner revision' then raise; end if;
  end;
  execute 'reset role';
+ update public.pilot_write_events set created_at=clock_timestamp()-interval '61 seconds' where user_id=a;
  perform set_config('request.jwt.claim.sub',a::text,true); execute 'set local role authenticated';
  if not exists(select 1 from public.notifications where submission_id=w) then raise exception 'FAIL owner notification'; end if;
  update public.notifications set read_at=now() where submission_id=w;

@@ -9,7 +9,7 @@
 - Dashboard pengguna menyimpan kiriman teks privat; dashboard admin dapat memberi catatan, menyetujui secara privat, meminta revisi, dan menayangkan karya satu per satu.
 - Halaman `/karya` hanya membaca view publik terkurasi yang mengembalikan judul, teks, rubrik, tanggal terbit, dan alias. Akses anonim ke tabel profil dan kiriman mentah telah dicabut.
 - Unggah gambar/video, komentar, poin aktif, hadiah, dan penggunaan oleh siswa belum dibuka. Penghitung karakter teks menyertakan spasi dan baris baru; belum ada batas panjang.
-- Project Supabase khusus pilot aktif. Custom SMTP belum dikonfigurasi; uji pengiriman email konfirmasi sebelum mengandalkan pendaftaran live.
+- Project Supabase khusus pilot aktif. Pemilik sudah mengonfirmasi SMTP dan alur pemulihan akun lengkap berhasil diuji; pantau kuota pengiriman Gmail selama pilot.
 - Admin awal telah diaktifkan dan alur revisi/publikasi sudah diuji pemilik. Bootstrap tidak boleh dipakai untuk menambah admin kedua. Jangan membagikan kata sandi.
 - Deploy Vercel masih menggunakan perlindungan SSO. Preview untuk branch ini: [bestari-kids-git-arena-2f-ea846b-markonahlegends-2875s-projects.vercel.app](https://bestari-kids-git-arena-2f-ea846b-markonahlegends-2875s-projects.vercel.app). Tester harus memiliki akses Vercel; jangan membuka akses umum tanpa keputusan terpisah dan kesiapan mitigasi penyalahgunaan.
 - Pendaftaran siswa, publikasi karya/identitas anak, atau peluncuran terbuka menunggu tinjauan hukum/privasi, dasar pemrosesan dan persetujuan yang sesuai, minimisasi data, moderasi, serta kesiapan operator.
@@ -22,6 +22,17 @@
   delivery dan end-to-end. Gunakan browser/origin yang sama karena PKCE.
 - Riwayat hanya mencatat kejadian sejak notifikasi aktif, bukan seluruh masa lalu.
 - Panduan SMTP aman dan acceptance production: `docs/production-pilot-checklist.md`.
+
+## Pengamanan operasional pilot
+
+- Batas DB: jeda 60 detik + 10 kiriman/revisi per akun per rolling 24 jam. Bukan
+  aturan editorial. Menghapus kiriman tidak mereset kuota.
+- Admin mendapat panel ringkasan error 24 jam (label/halaman/agregat saja), bukan
+  uptime monitor atau alarm email. Tidak ada telemetry anonim/vendor eksternal.
+- Prosedur, batasan, dan hasil uji: `docs/pilot-operations.md`.
+- Export terenkripsi: `scripts/backup-pilot.sh`, dijalankan operator di mesin aman.
+  **Backup offsite aktual/full restore belum diverifikasi**; drill saat ini hanya
+  round-trip fixture temporary. Jangan menganggap data live sudah punya backup.
 
 ## Menjalankan lokal
 
