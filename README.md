@@ -8,11 +8,20 @@
 - Pendaftaran memakai email/kata sandi dan meminta konfirmasi email. Pernyataan usia di formulir adalah **self-attestation**, bukan verifikasi usia atau izin memakai layanan untuk siswa.
 - Dashboard pengguna menyimpan kiriman teks privat; dashboard admin dapat memberi catatan, menyetujui secara privat, meminta revisi, dan menayangkan karya satu per satu.
 - Halaman `/karya` hanya membaca view publik terkurasi yang mengembalikan judul, teks, rubrik, tanggal terbit, dan alias. Akses anonim ke tabel profil dan kiriman mentah telah dicabut.
-- Unggah gambar/video, komentar, poin aktif, hadiah, dan penggunaan oleh siswa belum dibuka. Aturan karakter untuk demo tidak diberlakukan.
+- Unggah gambar/video, komentar, poin aktif, hadiah, dan penggunaan oleh siswa belum dibuka. Penghitung karakter teks menyertakan spasi dan baris baru; belum ada batas panjang.
 - Project Supabase khusus pilot aktif. Custom SMTP belum dikonfigurasi; uji pengiriman email konfirmasi sebelum mengandalkan pendaftaran live.
-- Fungsi bootstrap admin awal sudah aktif, tetapi **belum diizinkan untuk email tertentu**. Sebelum aktivasi, pemilik proyek perlu menetapkan secret Supabase `BESTARI_ADMIN_EMAIL`; akun dengan email itu harus mendaftar dan mengonfirmasi email lebih dahulu. Jangan membagikan kata sandi.
+- Admin awal telah diaktifkan dan alur revisi/publikasi sudah diuji pemilik. Bootstrap tidak boleh dipakai untuk menambah admin kedua. Jangan membagikan kata sandi.
 - Deploy Vercel masih menggunakan perlindungan SSO. Preview untuk branch ini: [bestari-kids-git-arena-2f-ea846b-markonahlegends-2875s-projects.vercel.app](https://bestari-kids-git-arena-2f-ea846b-markonahlegends-2875s-projects.vercel.app). Tester harus memiliki akses Vercel; jangan membuka akses umum tanpa keputusan terpisah dan kesiapan mitigasi penyalahgunaan.
 - Pendaftaran siswa, publikasi karya/identitas anak, atau peluncuran terbuka menunggu tinjauan hukum/privasi, dasar pemrosesan dan persetujuan yang sesuai, minimisasi data, moderasi, serta kesiapan operator.
+
+## Kelengkapan pilot terbaru
+
+- Admin: filter status, inbox kiriman/revisi masuk, tautan detail dan riwayat.
+- Pengguna: revisi kiriman yang dikembalikan, notifikasi privat, detail/riwayat.
+- Pemulihan akun: `/auth/forgot` dan `/auth/reset`; email recovery masih perlu uji
+  delivery dan end-to-end. Gunakan browser/origin yang sama karena PKCE.
+- Riwayat hanya mencatat kejadian sejak notifikasi aktif, bukan seluruh masa lalu.
+- Panduan SMTP aman dan acceptance production: `docs/production-pilot-checklist.md`.
 
 ## Menjalankan lokal
 
