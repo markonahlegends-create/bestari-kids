@@ -1,0 +1,33 @@
+begin;
+do $$
+declare v_owner uuid:=gen_random_uuid(); stranger uuid:=gen_random_uuid(); admin_id uuid; app uuid; p public.work_photos; w uuid; packet jsonb; n integer; details jsonb:='{"full_name":"Peserta fiktif","guardian_name":"Wali fiktif","relationship":"Orang tua","school":"Sekolah fiktif","school_level":"SMP","grade":"8"}';
+begin
+ insert into auth.users(id,email_confirmed_at,raw_user_meta_data) values(v_owner,now(),'{"adult_test_confirmed":true}'),(stranger,now(),'{"adult_test_confirmed":true}');
+ select id into admin_id from public.profiles where role='admin';
+ perform set_config('request.jwt.claim.sub',v_owner::text,true);execute 'set local role authenticated';
+ app:=public.save_participant(details);
+ begin perform public.submit_participant(app,true);raise exception 'FAIL missing PDF';exception when raise_exception then if SQLERRM not like 'Unggah PDF%' then raise;end if;end;
+ select * into p from public.reserve_work_photo();
+ execute 'reset role';update public.work_photos set verified=true where id=p.id;
+ insert into storage.objects(bucket_id,name,metadata) values('bestari-private-consents',v_owner::text||'/'||app::text||'.pdf','{"mimetype":"application/pdf"}');
+ execute 'set local role authenticated';perform public.submit_participant(app,true);
+ packet:=jsonb_build_object('category','Komik','comic_type','Carousel','participant_id',app,'original',true,'source_quality',true,'items',jsonb_build_array(jsonb_build_object('title','Komik fiktif','year','2026','photos',jsonb_build_array(p.id))));
+ begin perform public.submit_work_package(packet);raise exception 'FAIL pending upload';exception when raise_exception then if SQLERRM not like 'Profil peserta belum%' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',stranger::text,true);
+ select count(*) into n from public.participant_applications where id=app;if n<>0 then raise exception 'FAIL foreign read';end if;
+ begin perform public.review_participant(app,'approved','bad');raise exception 'FAIL member approval';exception when raise_exception then if SQLERRM<>'Khusus admin' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',admin_id::text,true);perform public.review_participant(app,'approved','Fixture');
+ execute 'reset role';
+ begin update storage.objects set metadata='{"mimetype":"application/pdf","changed":true}' where bucket_id='bestari-private-consents' and name=v_owner::text||'/'||app::text||'.pdf';raise exception 'FAIL locked PDF';exception when raise_exception then if SQLERRM not like 'Surat terkunci%' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',v_owner::text,true);execute 'set local role authenticated';
+ w:=public.submit_work_package(packet);
+ perform public.withdraw_participant(app);
+ execute 'reset role';
+ if exists(select 1 from public.submissions where id=w and (status<>'rejected' or is_public)) then raise exception 'FAIL withdrawal';end if;
+ if not exists(select 1 from public.participant_review_events where participant_id=app and decision='approved') then raise exception 'FAIL audit';end if;
+ execute 'set local role anon';
+ begin perform 1 from public.participant_applications;raise exception 'FAIL anonymous';exception when insufficient_privilege then null;end;
+ select count(*) into n from storage.objects where bucket_id='bestari-private-consents' and name=v_owner::text||'/'||app::text||'.pdf';if n<>0 then raise exception 'FAIL PDF public';end if;
+ execute 'reset role';
+end $$;
+rollback;

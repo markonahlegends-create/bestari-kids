@@ -62,3 +62,7 @@
   .auth-story h1 { font-size: 34px; }
   .auth-story > p { margin-bottom: 16px; }
 }
+
+.auth-card .account-field { min-width: 0; }
+.auth-card select { display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); font: inherit; font-size: 16px; }
+.auth-card .account-field small { display: block; line-height: 1.7; overflow-wrap: anywhere; }

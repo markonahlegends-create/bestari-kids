@@ -56,7 +56,7 @@ export default function AuthCallbackPage() {
         <h1 className="auth-callback-title">{failed ? "Perlu langkah berikutnya" : "Sebentar, ya…"}</h1>
         <p className={failed ? "auth-callback-message auth-callback-message-error" : "auth-callback-message"}>{!failed && <LoaderCircle size={16} className="auth-spinner" />}{message}</p>
         {failed && <Link className="button button-primary auth-submit" href="/auth?mode=login">Ke halaman masuk</Link>}
-        <p className="auth-terms">Pilot terbatas untuk tester dewasa dengan data fiktif saja.</p>
+        <p className="auth-terms">Setelah email dikonfirmasi, lengkapi profil Anda atau profil peserta dampingan.</p>
       </section>
     </main>
   );

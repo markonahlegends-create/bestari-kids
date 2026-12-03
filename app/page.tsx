@@ -1,4 +1,5 @@
 "use client";
+import SponsorStrip from "./components/sponsor-strip";
 import Link from "next/link";
 
 import { additionalSubmissionGuidelines } from "@/lib/submission-guidelines";
@@ -108,9 +109,9 @@ const demoLeaderboard = [
 ];
 
 const ledger = [
-  { date: "Season demo", label: "5 karya disetujui (maks. 3 per bulan)", source: "Karya", points: "+50", tone: "green" },
-  { date: "Season demo", label: "50 apresiasi valid diterima", source: "Interaksi", points: "+5", tone: "gold" },
-  { date: "Season demo", label: "50 komentar bermakna lolos moderasi", source: "Interaksi", points: "+10", tone: "blue" },
+  { date: "Season contoh", label: "5 karya disetujui (maks. 3 per bulan)", source: "Karya", points: "+50", tone: "green" },
+  { date: "Season contoh", label: "50 apresiasi valid diterima", source: "Interaksi", points: "+5", tone: "gold" },
+  { date: "Season contoh", label: "50 komentar bermakna lolos moderasi", source: "Interaksi", points: "+10", tone: "blue" },
 ];
 
 function Wordmark({ light = false }: { light?: boolean }) {
@@ -227,7 +228,7 @@ function Modal({ kind, onClose }: { kind: "upload" | "about"; onClose: () => voi
     description:
       "Bestari Kids dirancang sebagai ruang apresiasi seni dan budaya bagi pelajar. Pilot live saat ini hanya untuk tester dewasa dengan data fiktif; penggunaan oleh siswa belum dibuka.",
     icon: <Sparkles size={22} />,
-    steps: ["Apresiasi proses, bukan popularitas", "Poin dan karya hanya demo", "Privasi anak tetap menjadi prioritas"],
+    steps: ["Apresiasi proses, bukan popularitas", "Poin dan karya hanya contoh", "Privasi anak tetap menjadi prioritas"],
     note: "Akun dan kiriman uji disimpan di Supabase. Jangan gunakan data atau karya pelajar.",
   };
 
@@ -317,7 +318,7 @@ export default function Home() {
 
   const addLike = (id: string) => {
     setLikes((current) => ({ ...current, [id]: !current[id] }));
-    setToast("Apresiasi demo hanya berubah sementara di tampilan ini; tidak dikirim atau disimpan.");
+    setToast("Apresiasi contoh hanya berubah sementara di tampilan ini; tidak dikirim atau disimpan.");
     window.setTimeout(() => setToast(""), 3000);
   };
 
@@ -328,7 +329,7 @@ export default function Home() {
       <a className="skip-link" href="#main-content">Lewati ke konten utama</a>
       <div className="demo-strip">
         <span className="demo-dot" />
-        PURWARUPA UJI COBA <span className="demo-strip-separator">·</span> SEMUA PROFIL & KARYA DI SINI FIKTIF
+        RUANG BERKARYA <span className="demo-strip-separator">·</span> SENI, CERITA & BUDAYA
         <a href="#catatan-demo">Lihat catatan keamanan <ArrowUpRight size={13} /></a>
       </div>
 
@@ -341,7 +342,7 @@ export default function Home() {
           <nav id="main-navigation" className={`main-nav${mobileMenu ? " is-open" : ""}`} aria-label="Navigasi utama">
             <a href="#galeri" onClick={closeMenu}>Jelajahi</a>
             <a href="#rubrik" onClick={closeMenu}>Rubrik</a>
-            <a href="#papan-peserta" onClick={closeMenu}>Papan demo</a>
+            <a href="#papan-peserta" onClick={closeMenu}>Papan contoh</a>
             <Link href="/karya" onClick={closeMenu}>Karya terbit</Link>
             <a href="#panduan" onClick={closeMenu}>Panduan karya</a>
             <a href="#poin" onClick={closeMenu}>Poin & apresiasi</a>
@@ -386,7 +387,7 @@ export default function Home() {
       </section>
 
       <section className="promise-bar section-wrap" aria-label="Prinsip Bestari Kids">
-        <div><span className="promise-number">01</span><span>Papan demo, progres bukan hadiah</span></div>
+        <div><span className="promise-number">01</span><span>Papan contoh, progres bukan hadiah</span></div>
         <div><span className="promise-number">02</span><span>Umpan balik yang membangun</span></div>
         <div><span className="promise-number">03</span><span>Privasi anak sejak awal</span></div>
       </section>
@@ -412,7 +413,7 @@ export default function Home() {
                 </button>
               </div>
               <div className="art-card-meta">
-                <div><span className="art-category">{artwork.category}</span><h3>{artwork.title}</h3><p>{artwork.creator} <span>·</span> Data demo</p></div>
+                <div><span className="art-category">{artwork.category}</span><h3>{artwork.title}</h3><p>{artwork.creator} <span>·</span> Data contoh</p></div>
                 <button className="circle-arrow" type="button" onClick={() => setModal("about")} aria-label={`Tentang karya ${artwork.title}`}><ArrowUpRight size={17} /></button>
               </div>
             </article>
@@ -427,7 +428,7 @@ export default function Home() {
           <div>
             <span className="eyebrow"><span className="eyebrow-line" /> REDAKSI & RUBRIK KARYA</span>
             <h2 id="rubric-title">Banyak cara untuk <em>bercerita.</em></h2>
-            <p>Berita dikelola redaksi; karya peserta masuk kurasi. Rubrik ini adalah rancangan; pilot dewasa menerima paket karya/foto fiktif Puisi, Cerpen, Jurnalistik, Visual Art, dan Gambar Mewarnai melalui dashboard.</p>
+            <p>Berita dan panduan dikelola redaksi; karya peserta masuk kurasi. Tujuh rubrik tersedia melalui form paket: Puisi, Cerpen, Jurnalistik, Visual Art, Gambar Mewarnai, Komik, dan Poster.</p>
           </div>
         </div>
         <div className="rubric-grid">
@@ -457,7 +458,7 @@ export default function Home() {
           <div className="points-intro">
             <span className="eyebrow eyebrow-light"><span className="eyebrow-line" /> DASHBOARD SENIMAN MUDA</span>
             <h2>Setiap langkah<br /><em>terlihat.</em></h2>
-            <p>Poin live kini tersedia secara privat di dashboard tester: 10 poin per paket disetujui, maksimal 30 poin karya ditambah 10 poin interaksi per bulan WIB. Contoh visual di bawah tetap memakai angka fiktif. Poin tidak menentukan hadiah atau pilihan juri.</p>
+            <p>Poin live kini tersedia secara privat di dashboard akun: 10 poin per paket disetujui, maksimal 30 poin karya ditambah 10 poin interaksi per bulan WIB. Contoh visual di bawah tetap memakai angka fiktif. Poin tidak menentukan hadiah atau pilihan juri.</p>
             <ul className="point-benefits">
               <li><span><Check size={14} /></span>Riwayat poin terbuka dan mudah dipahami</li>
               <li><span><Check size={14} /></span>Poin karya lebih penting daripada popularitas</li>
@@ -475,8 +476,8 @@ export default function Home() {
               <span className="demo-account-pill"><span /> akun fiktif</span>
             </div>
             <div className="dashboard-progress">
-              <div className="progress-head"><div><span className="small-label">PROGRES POIN SEASON DEMO</span><p><strong>65</strong><span> / 100</span></p></div><div className="level-badge"><Sparkles size={14} /> Tunas</div></div>
-              <div className="progress-track" role="progressbar" aria-label="Progres poin season demo" aria-valuenow={65} aria-valuemin={0} aria-valuemax={100} aria-valuetext="65 poin dari milestone 100 yang masih diusulkan; bukan syarat hadiah bulanan"><span style={{ width: "65%" }} /></div>
+              <div className="progress-head"><div><span className="small-label">PROGRES POIN SEASON CONTOH</span><p><strong>65</strong><span> / 100</span></p></div><div className="level-badge"><Sparkles size={14} /> Tunas</div></div>
+              <div className="progress-track" role="progressbar" aria-label="Progres poin season contoh" aria-valuenow={65} aria-valuemin={0} aria-valuemax={100} aria-valuetext="65 poin dari milestone 100 yang masih diusulkan; bukan syarat hadiah bulanan"><span style={{ width: "65%" }} /></div>
               <div className="progress-foot"><span>100 poin adalah milestone usulan</span><span>Bukan syarat hadiah</span></div>
             </div>
             <div className="dashboard-tabs" role="group" aria-label="Tampilan poin dashboard">
@@ -501,30 +502,30 @@ export default function Home() {
                 ))}
               </div>
             )}
-            <div className="dashboard-foot"><LockKeyhole size={13} /><span>Season fiktif · data contoh tidak tersimpan</span><button type="button" onClick={() => setModal("about")} aria-label="Tentang privasi demo"><CircleHelp size={15} /></button></div>
+            <div className="dashboard-foot"><LockKeyhole size={13} /><span>Season fiktif · data contoh tidak tersimpan</span><button type="button" onClick={() => setModal("about")} aria-label="Tentang privasi contoh"><CircleHelp size={15} /></button></div>
           </section>
         </div>
       </section>
 
       <section className="leaderboard-section section-wrap" id="papan-peserta" aria-labelledby="leaderboard-title">
         <div className="leaderboard-copy">
-          <span className="eyebrow"><span className="eyebrow-line" /> PAPAN PESERTA · DEMO</span>
+          <span className="eyebrow"><span className="eyebrow-line" /> PAPAN PESERTA · CONTOH</span>
           <h2 id="leaderboard-title">Progres yang <em>terlihat.</em></h2>
           <p>Contoh papan yang dapat dilihat umum. Semua alias, jumlah karya, dan poin di sini fiktif—tidak ada data pelajar nyata.</p>
           <p className="leaderboard-copy-note">Untuk peserta nyata, jangan tampilkan nama lengkap, sekolah, atau kontak. Publikasi identitas dan leaderboard anak menunggu izin wali, tinjauan hukum, dan keputusan privasi.</p>
         </div>
         <div className="leaderboard-card">
           <div className="leaderboard-header">
-            <div><span className="small-label">URUTAN CONTOH · POIN DEMO</span><h3>Musim berkarya</h3></div>
+            <div><span className="small-label">URUTAN CONTOH · POIN CONTOH</span><h3>Musim berkarya</h3></div>
             <span className="season-chip"><Sparkles size={13} /> FIKTIF</span>
           </div>
-          <ol className="leaderboard-list" aria-label="Urutan peserta fiktif berdasarkan poin demo">
+          <ol className="leaderboard-list" aria-label="Urutan peserta fiktif berdasarkan poin contoh">
             {demoLeaderboard.map((participant, index) => (
               <li className="leaderboard-row" key={participant.alias}>
                 <span className={`leaderboard-rank leaderboard-rank-${index + 1}`}>{String(index + 1).padStart(2, "0")}</span>
                 <div className="leaderboard-person">
                   <span className={`leaderboard-avatar leaderboard-avatar-${index + 1}`} aria-hidden="true">{participant.marker}</span>
-                  <div><strong>{participant.alias}</strong><small>{participant.approvedWorks} karya disetujui · akun demo</small></div>
+                  <div><strong>{participant.alias}</strong><small>{participant.approvedWorks} karya disetujui · akun contoh</small></div>
                 </div>
                 <span className="leaderboard-points"><strong>{participant.points}</strong><small>poin</small></span>
               </li>
@@ -543,7 +544,7 @@ export default function Home() {
           <button className="text-link" type="button" onClick={() => setModal("about")}>Lihat cara penilaian <ArrowUpRight size={16} /></button>
         </div>
         <div className="podium-card">
-          <div className="podium-header"><div><span className="small-label">TIGA KARYA CONTOH</span><h3>Bulan contoh</h3></div><span className="season-chip"><Sparkles size={13} /> DEMO</span></div>
+          <div className="podium-header"><div><span className="small-label">TIGA KARYA CONTOH</span><h3>Bulan contoh</h3></div><span className="season-chip"><Sparkles size={13} /> CONTOH</span></div>
           <div className="winner-list">
             {artworks.slice(0, 3).map((artwork, index) => (
               <div className="winner-row" key={artwork.id}>
@@ -576,7 +577,7 @@ export default function Home() {
           <div>
             <span className="eyebrow"><span className="eyebrow-line" /> KETENTUAN KIRIM KARYA · RANCANGAN</span>
             <h2 id="submission-title">Panduan yang <em>jelas dan aman.</em></h2>
-            <p>Ketentuan editorial Puisi, Cerpen, Jurnalistik, Visual Art, Gambar Mewarnai, Komik, dan Poster. Pilot khusus tester dewasa dengan karya/foto fiktif. Form paket dan unggah JPG privat tersedia; belum untuk siswa.</p>
+            <p>Ketentuan editorial Puisi, Cerpen, Jurnalistik, Visual Art, Gambar Mewarnai, Komik, dan Poster. Akun dikelola peserta dewasa atau orang tua/wali/guru pendamping. Untuk peserta di bawah 18 tahun, lengkapi profil privat dan surat persetujuan melalui dashboard.</p>
           </div>
         </div>
         <div className="submission-grid">
@@ -603,11 +604,11 @@ export default function Home() {
           </article>
         </div>
         <div className="editorial-guidelines-note" role="note">
-          <strong>Ketentuan editorial, bukan pembukaan akses siswa.</strong>
-          <p>Form paket menerapkan jumlah judul, batas teks jurnalistik 1.000 karakter, metadata karya visual, dan foto JPG privat termasuk Before–After. Kualitas sumber 300 dpi dinyatakan pengirim, bukan diverifikasi otomatis. Jadwal editorial 2 hari belum diberlakukan sebagai validasi; antispam teknis terpisah. Form teks lama tetap tersedia untuk uji regresi, tanpa foto. Jangan masukkan identitas, foto, atau karya siswa.</p>
+          <strong>Identitas peserta dan surat tetap privat.</strong>
+          <p>Form paket menerapkan jumlah judul, batas teks jurnalistik 1.000 karakter, metadata karya visual, dan foto JPG privat termasuk Before–After. Kualitas sumber 300 dpi dinyatakan pengirim, bukan diverifikasi otomatis. Jadwal editorial 2 hari belum diberlakukan sebagai validasi otomatis; antispam teknis terpisah. Form teks lama tetap tersedia untuk uji regresi, tanpa foto. Nama, sekolah dan kelas diisi pada profil privat, bukan pada teks/foto galeri.</p>
         </div>
         <nav className="guidelines-index" aria-label="Pilih ketentuan rubrik">{additionalSubmissionGuidelines.map(guideline => <a key={guideline.id} href={`#ketentuan-${guideline.id}`}>{guideline.title.split(" (")[0]}</a>)}</nav>
-        <p className="guidelines-status">Ketentuan Komik dan Poster sudah tersedia. Form unggah khusus dua rubrik ini belum diaktifkan; jangan gunakan rubrik lain sebagai pengganti.</p>
+        <p className="guidelines-status">Form paket tersedia untuk tujuh rubrik, termasuk Komik (1–15 halaman) dan Poster (1–3 judul). Profil peserta dampingan perlu disetujui admin sebelum mengirim karya.</p>
         <div className="additional-guidelines">
           {additionalSubmissionGuidelines.map((guideline) => (
             <article className="submission-card" key={guideline.id} id={`ketentuan-${guideline.id}`} aria-labelledby={`title-${guideline.id}`}>
@@ -619,33 +620,34 @@ export default function Home() {
         <div className="privacy-caution">
           <span className="demo-note-icon"><ShieldCheck size={20} /></span>
           <div>
-            <strong>Identitas dan hak cipta: perlu gate sebelum pilot</strong>
-            <p>Arahan menyebut nama lengkap, sekolah, dan akun kontak yang sama (nomor HP/email) pada setiap kiriman. Demo tidak meminta atau menyimpan data itu, dan nama/sekolah tidak boleh tampil di galeri publik. Untuk pilot, tinjau pengumpulan minimum sekali secara privat melalui pendamping/wali, kontak wali yang sesuai, alias publik, persetujuan terpisah, serta retensi/penghapusan data. Pernyataan orisinalitas dan prosedur laporan/takedown perlu ditinjau penasihat hukum; disclaimer tidak menghapus kewajiban hukum.</p>
+            <strong>Identitas privat dan hak cipta</strong>
+            <p>Nama lengkap, sekolah dan kelas peserta dampingan disimpan privat pada profil yang terhubung ke akun pendamping yang sama. Data tersebut dan dokumen persetujuan tidak ditampilkan dalam galeri publik atau disediakan kepada pengiklan. Penarikan persetujuan tersedia di menu Profil & peserta dampingan. Pernyataan orisinalitas dan prosedur laporan/takedown perlu ditinjau penasihat hukum; disclaimer tidak menghapus kewajiban hukum.</p>
           </div>
         </div>
       </section>
 
       <section className="closing-cta section-wrap">
         <div className="closing-sun" aria-hidden="true"><Sparkles size={30} /></div>
-        <div><span className="eyebrow">SETIAP IDE PANTAS DIRAYAKAN</span><h2>Temukan ruang untuk<br /><em>menjadi berani.</em></h2><p>Jelajahi purwarupa dan bantu kami menyempurnakan pengalaman Bestari Kids.</p></div>
-        <div className="closing-actions"><a className="button button-primary" href="/auth?mode=register">Daftar akun uji <ArrowUpRight size={16} /></a><button className="button button-outline" type="button" onClick={() => setModal("upload")}>Tentang kirim karya <Upload size={16} /></button></div>
+        <div><span className="eyebrow">SETIAP IDE PANTAS DIRAYAKAN</span><h2>Temukan ruang untuk<br /><em>menjadi berani.</em></h2><p>Jelajahi karya, temukan inspirasi, dan bagikan proses kreatif Anda bersama Bestari Kids.</p></div>
+        <div className="closing-actions"><a className="button button-primary" href="/auth?mode=register">Daftar akun <ArrowUpRight size={16} /></a><button className="button button-outline" type="button" onClick={() => setModal("upload")}>Tentang kirim karya <Upload size={16} /></button></div>
       </section>
 
       <section className="demo-note section-wrap" id="catatan-demo">
         <div className="demo-note-icon"><ShieldCheck size={20} /></div>
-        <div><strong>Catatan penting untuk uji coba</strong><p>Ini purwarupa visual dengan data fiktif. Pendaftaran, login, kiriman teks privat, moderasi, dan publikasi sudah tersimpan di Supabase untuk tester dewasa. Galeri contoh dan angka poin di beranda tetap statis; poin live dan riwayat tersedia di dashboard privat; unggah JPG privat tersedia pada form paket; foto paket ikut tampil setelah admin menayangkan karya; komentar wajib moderasi admin; video belum aktif. Gunakan alias dan karya fiktif saja; jangan masukkan data atau karya siswa. Akses anak dan pengumpulan data nyata hanya dibuka setelah persyaratan hukum, persetujuan, moderasi, dan keamanan siap.</p></div>
-        <span className="demo-note-badge">MODE DEMO</span>
+        <div><strong>Catatan penting untuk uji coba</strong><p>Galeri ilustrasi, papan peserta, dan angka poin di beranda merupakan contoh visual, bukan statistik peserta nyata. Karya yang benar-benar diterbitkan tersedia di Karya; poin aktual tersedia di dashboard. Peserta di bawah 18 tahun didaftarkan lewat akun pendamping dewasa, surat persetujuan privat, dan review admin. Identitas/kontak resmi pengelola serta kebijakan retensi masih dilengkapi; persetujuan admin bukan jaminan kepatuhan hukum.</p></div>
+        <span className="demo-note-badge">INFORMASI LAYANAN</span>
       </section>
       </main>
 
+      <SponsorStrip />
       <footer className="site-footer">
         <div className="footer-main section-wrap">
           <div className="footer-brand"><Wordmark light /><p>Ruang apresiasi seni dan budaya<br />untuk pelajar Indonesia.</p></div>
-          <div className="footer-links"><span className="footer-label">JELAJAHI</span><a href="#galeri">Galeri contoh</a><a href="#rubrik">Rubrik</a><a href="#panduan">Panduan karya</a><a href="#poin">Dashboard poin</a><Link href="/karya">Karya terbit</Link><a href="#cara-kerja">Cara kerja</a></div>
+          <div className="footer-links"><span className="footer-label">JELAJAHI</span><Link href="/redaksi">Artikel redaksi</Link><Link href="/kerja-sama">Iklan & kerja sama</Link><a href="#galeri">Galeri contoh</a><a href="#rubrik">Rubrik</a><a href="#panduan">Panduan karya</a><a href="#poin">Dashboard poin</a><Link href="/karya">Karya terbit</Link><a href="#cara-kerja">Cara kerja</a></div>
           <div className="footer-links"><span className="footer-label">PRINSIP KAMI</span><span>Aman dan suportif</span><span>Apresiasi proses</span><span>Privasi secara baku</span></div>
           <button className="back-top" type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>Kembali ke atas <ArrowUpRight size={15} /></button>
         </div>
-        <div className="footer-bottom section-wrap"><span>© 2026 Bestari Kids · Purwarupa uji coba</span><span>Data demo sepenuhnya fiktif <span className="footer-dot">✳</span> Dibuat untuk berkarya dengan aman</span></div>
+        <div className="footer-bottom section-wrap"><span>© 2026 Bestari Kids · Seni, cerita & budaya</span><span>Data contoh sepenuhnya fiktif <span className="footer-dot">✳</span> Dibuat untuk berkarya dengan aman</span></div>
       </footer>
 
       {modal && <Modal kind={modal} onClose={closeModal} />}

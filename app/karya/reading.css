@@ -48,3 +48,5 @@
 .work-interactions details { margin-top: 24px; color: var(--muted); font-size: 12px; }
 .work-interactions summary { min-height: 44px; cursor: pointer; }
 @media(max-width:600px) { .work-interactions { padding: 22px 16px; } }
+.reading-comic-pages { grid-template-columns: 1fr; }
+.reading-comic-pages .reading-photo img { max-height: none; }

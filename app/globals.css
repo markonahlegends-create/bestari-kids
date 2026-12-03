@@ -638,3 +638,8 @@ button:disabled, .button:disabled { opacity: .55; cursor: not-allowed; transform
 .guidelines-disclosure[open] .guidelines-open-hint { padding-bottom: 18px; }
 .guidelines-disclosure[open] .guidelines-open-hint > span { transform: rotate(45deg); }
 .additional-guidelines .submission-card { scroll-margin-top: 110px; align-self: start; }
+.sponsor-strip { width: min(1180px,100%); margin: 42px auto; padding: 28px; border: 1px solid var(--line); border-radius: 14px; background: #eeeadd; display: grid; gap: 24px; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); box-sizing: border-box; }
+.sponsor-strip h2 { font-family: var(--serif); font-size: 26px; line-height: 1.4; font-weight: 500; }
+.sponsor-strip h3 { font-size: 18px; line-height: 1.5; }
+.sponsor-strip p,.sponsor-strip a { font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.sponsor-strip small { font-size: 10px; letter-spacing: .1em; }

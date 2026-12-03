@@ -27,6 +27,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
   const [alias, setAlias] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [accountType,setAccountType]=useState("adult");
   const [adultTester, setAdultTester] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -83,7 +84,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
         return;
       }
       if (!adultTester) {
-        setError("Untuk pilot live ini, centang konfirmasi tester dewasa dan penggunaan data fiktif.");
+        setError("Centang konfirmasi bahwa pemilik akun berusia 18 tahun atau lebih.");
         return;
       }
     }
@@ -103,7 +104,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
         email: email.trim(),
         password,
         options: {
-          data: { alias: alias.trim(), adult_test_confirmed: true },
+          data: { alias: alias.trim(), adult_test_confirmed: true, account_type: accountType },
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
       });
@@ -130,21 +131,21 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
       <section className="auth-layout" aria-labelledby="auth-title">
         <div className="auth-story">
           <span className="auth-brand-mark"><Sparkles size={20} /></span>
-          <span className="eyebrow"><span className="eyebrow-line" /> BESTARI KIDS · PILOT TERBATAS</span>
+          <span className="eyebrow"><span className="eyebrow-line" /> BESTARI KIDS · RUANG BERKARYA</span>
           <h1 id="auth-title">Masuk untuk<br /><em>melanjutkan karya.</em></h1>
-          <p>Akun sungguhan untuk mencoba dashboard uji. Hanya tester dewasa, pakai email milik sendiri dan konten fiktif.</p>
+          <p>Daftar sebagai peserta dewasa atau sebagai orang tua/wali/guru pendamping. Peserta di bawah 18 tahun dikelola melalui akun pendamping dewasa dan wajib mendapat persetujuan admin.</p>
           <div className="auth-privacy-points">
             <div><ShieldCheck size={18} /><span><strong>Privat secara default</strong><small>Alias yang tampil; email tidak ditampilkan di profil publik.</small></span></div>
             <div><CheckCircle2 size={18} /><span><strong>Email dikonfirmasi</strong><small>Akun aktif setelah Anda membuka tautan konfirmasi.</small></span></div>
           </div>
-          <div className="auth-scope-note"><strong>Belum untuk siswa.</strong> Jangan gunakan nama, sekolah, kontak, atau karya pelajar. Unggah foto privat hanya untuk karya/foto fiktif tester dewasa.</div>
+          <div className="auth-scope-note"><strong>Privasi peserta.</strong> Identitas peserta dampingan dan surat persetujuan disimpan privat. Akun login selalu milik pendamping berusia 18 tahun ke atas.</div>
         </div>
 
         <div className="auth-card">
           <div className="auth-card-heading">
             <span className="small-label">AKUN BESTARI KIDS</span>
-            <h2>{mode === "login" ? "Selamat datang kembali" : "Buat akun tester"}</h2>
-            <p>{mode === "login" ? "Masuk ke dashboard akun uji Anda." : "Daftar sebagai tester dewasa untuk mencoba alur."}</p>
+            <h2>{mode === "login" ? "Selamat datang kembali" : "Buat akun"}</h2>
+            <p>{mode === "login" ? "Masuk ke ruang berkarya Anda." : "Pilih akun peserta dewasa atau pendamping peserta di bawah 18 tahun."}</p>
           </div>
 
           <div className="account-tabs" role="group" aria-label="Pilih masuk atau daftar">
@@ -174,29 +175,30 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
             </label>
             {mode === "register" && (
               <>
+                <label className="account-field" htmlFor="account-type"><span>Jalur pendaftaran</span><select id="account-type" value={accountType} onChange={e=>setAccountType(e.target.value)}><option value="adult">Peserta usia 18 tahun ke atas</option><option value="guardian">Peserta di bawah 18 tahun · akun pendamping dewasa</option></select><small>Setelah email dikonfirmasi, buka Profil & peserta dampingan untuk mengisi sekolah, kelas, dan mengunggah surat.</small></label>
                 <label className="account-field" htmlFor="auth-confirm-password">
                   <span>Ulangi kata sandi</span>
                   <input id="auth-confirm-password" name="confirm-password" type="password" autoComplete="new-password" minLength={8} maxLength={128} placeholder="Ketik ulang kata sandi" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
                 </label>
                 <label className="auth-consent" htmlFor="auth-adult-tester">
                   <input id="auth-adult-tester" type="checkbox" checked={adultTester} onChange={(event) => setAdultTester(event.target.checked)} />
-                  <span>Saya berusia 18 tahun atau lebih, mencoba sebagai tester dewasa, dan hanya akan memakai data/karya fiktif—bukan informasi siswa.</span>
+                  <span>Saya pemilik akun berusia 18 tahun atau lebih. Jika mendampingi anak, saya bertanggung jawab atas akun ini dan akan melengkapi persetujuan orang tua/wali sah sebelum mengirim karya peserta.</span>
                 </label>
               </>
             )}
             {error && <p className="account-error" role="alert">{error}</p>}
             {message && <p className="auth-success" role="status">{message}</p>}
             <button className="button button-primary auth-submit" type="submit" disabled={busy || !configured}>
-              {busy ? <><LoaderCircle size={17} className="auth-spinner" /> Memproses…</> : mode === "login" ? <>Masuk ke dashboard <ArrowRight size={17} /></> : <>Buat akun uji <ArrowRight size={17} /></>}
+              {busy ? <><LoaderCircle size={17} className="auth-spinner" /> Memproses…</> : mode === "login" ? <>Masuk ke dashboard <ArrowRight size={17} /></> : <>Buat akun <ArrowRight size={17} /></>}
             </button>
           </form>
 
           {!configured ? (
             <p className="auth-config-warning" role="status">Deployment belum menerima variabel koneksi backend. Form akan aktif setelah konfigurasi live selesai.</p>
           ) : (
-            <p className="auth-storage-note"><ShieldCheck size={15} /> Email tersimpan oleh Supabase Auth untuk autentikasi; tabel profil hanya menyimpan alias dan peran. Kiriman disimpan untuk moderasi pilot.</p>
+            <p className="auth-storage-note"><ShieldCheck size={15} /> Email disimpan untuk autentikasi dan komunikasi akun. Alias/peran terpisah dari identitas peserta dampingan dan dokumen persetujuan yang disimpan privat.</p>
           )}
-          <p className="auth-terms">Pendaftaran terbuka terbatas untuk tester dewasa. Akun ini bukan akses layanan pelajar atau izin mempublikasikan karya anak.</p>
+          <p className="auth-terms">Pemilik akun wajib berusia 18 tahun ke atas. Profil peserta di bawah 18 tahun dan surat persetujuannya harus ditinjau admin sebelum pengiriman karya.</p>
         </div>
       </section>
     </main>

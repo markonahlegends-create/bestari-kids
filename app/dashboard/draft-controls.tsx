@@ -64,7 +64,7 @@ export default function DraftControls({ userId, workId, title, content, category
   };
   return <aside className="workspace-draft-box" aria-labelledby="draft-label">
     <strong id="draft-label">Draft lokal {workId ? "revisi" : "kiriman baru"}</strong>
-    <p>Disimpan otomatis di browser/perangkat ini, dipisahkan per akun dan kiriman. Bukan backup server dan tidak dienkripsi. Orang yang mengakses browser ini dapat membacanya. Gunakan data fiktif; hapus draft pada perangkat bersama. Draft tetap ada setelah keluar akun; draft lewat 7 hari dihapus saat dibuka.</p>
+    <p>Disimpan otomatis di browser/perangkat ini, dipisahkan per akun dan kiriman. Bukan backup server dan tidak dienkripsi. Orang yang mengakses browser ini dapat membacanya. Jangan simpan identitas peserta dalam draft; hapus draft pada perangkat bersama. Draft tetap ada setelah keluar akun; draft lewat 7 hari dihapus saat dibuka.</p>
     {error ? <p role="alert" className="account-error">{error}</p> : <p role="status">{message}</p>}
     {mode === "choose" && stored && <p>Disimpan: {new Date(stored.savedAt).toLocaleString("id-ID")}. Isi belum dimasukkan ke formulir.</p>}
     <div className="workspace-review-actions">

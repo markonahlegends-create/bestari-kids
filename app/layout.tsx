@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     "BERKARYA DAN BERSENANG-SENANG. Galeri seni, sastra, dan budaya pelajar; purwarupa uji coba dengan data contoh fiktif.",
   robots: { index: false, follow: false, nocache: true },
-  applicationName: "Bestari Kids Demo",
+  applicationName: "Bestari Kids contoh",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

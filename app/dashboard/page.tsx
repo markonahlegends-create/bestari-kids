@@ -41,6 +41,8 @@ export default function UserDashboardPage() {
   const [draftBlocked, setDraftBlocked] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<Database["public"]["Tables"]["notifications"]["Row"][]>([]);
+  const [notificationPage,setNotificationPage]=useState(0);
+  const [notificationTotal,setNotificationTotal]=useState(0);
   const [notificationError, setNotificationError] = useState("");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
@@ -98,17 +100,17 @@ export default function UserDashboardPage() {
       setLoading(false);
       return;
     }
-    const { data: updates, error: updatesError } = await supabase.from("notifications").select("*").eq("user_id", authData.user.id).order("created_at", { ascending: false }).limit(50);
+    const { data: updates, error: updatesError, count: noticeCount } = await supabase.from("notifications").select("*",{count:"exact"}).eq("user_id", authData.user.id).order("created_at", { ascending: false }).order("id").range(notificationPage*10,notificationPage*10+9);
     if (generation !== authGeneration.current || request !== listRequest.current) return;
     if (updatesError) setNotificationError("Notifikasi belum dapat dimuat. Coba muat ulang.");
-    else { setNotifications(updates ?? []); setNotificationError(""); }
+    else { setNotifications(updates ?? []); setNotificationTotal(noticeCount??0); setNotificationError(""); }
     setProfile(profileData);
     setTotal(count ?? 0);
     if (listPage > 0 && listPage * PAGE_SIZE >= (count ?? 0)) { setListPage(Math.max(0, Math.ceil((count ?? 0) / PAGE_SIZE) - 1)); return; }
     setSubmissions(submissionData ?? []);
     setPageError("");
     setLoading(false);
-  }, [router, query, listFilter, listPage]);
+  }, [router, query, listFilter, listPage, notificationPage]);
 
   useEffect(() => {
     void Promise.resolve().then(() => loadDashboard());
@@ -136,7 +138,7 @@ export default function UserDashboardPage() {
     const cleanTitle = title.trim();
     const cleanContent = content.trim();
     if (!cleanTitle || !cleanContent) {
-      setFormError("Isi judul dan teks karya fiktif sebelum mengirim.");
+      setFormError("Isi judul dan teks karya sebelum mengirim.");
       return;
     }
     const clearSentDraft = () => {
@@ -168,13 +170,13 @@ export default function UserDashboardPage() {
       await loadDashboard();
       setTitle("");
       setContent("");
-      setSuccess("Teks demo terkirim ke antrean moderasi. Kiriman tersimpan di backend dan belum ditayangkan." + clearSentDraft());
+      setSuccess("Teks contoh terkirim ke antrean moderasi. Kiriman tersimpan di backend dan belum ditayangkan." + clearSentDraft());
     }
     setSaving(false);
   };
 
   const deletePending = async (submissionId: string) => {
-    if (!window.confirm("Hapus kiriman demo yang masih menunggu moderasi?")) return;
+    if (!window.confirm("Hapus kiriman contoh yang masih menunggu moderasi?")) return;
     setDeleting(submissionId);
     const supabase = getSupabaseBrowserClient();
     const { error } = await supabase.from("submissions").delete().eq("id", submissionId).eq("status", "pending").eq("is_public", false).select("id").single();
@@ -217,32 +219,33 @@ export default function UserDashboardPage() {
 
       <div className="workspace-layout">
         <aside className="workspace-sidebar" aria-label="Navigasi dashboard">
-          <span className="workspace-sidebar-label">MENU AKUN</span>
+          <span className="workspace-sidebar-label">MENU AKUN</span><Link className="workspace-side-link" href="/dashboard/profil">Profil & peserta dampingan</Link><Link className="workspace-side-link" href="/dashboard/unggah">Kirim paket karya</Link>
           <a className="workspace-side-link active" href="#ringkasan"><BookOpen size={17} />Ringkasan</a>
-          <a className="workspace-side-link" href="#kirim-karya"><PenLine size={17} />Kirim teks demo</a>
+          <a className="workspace-side-link" href="#kirim-karya"><PenLine size={17} />Form teks lama</a>
           {profile?.role === "admin" && <Link className="workspace-side-link" href="/admin"><UsersRound size={17} />Panel admin</Link>}
           <Link className="workspace-side-link" href="/"><ArrowLeft size={17} />Kembali ke galeri</Link>
-          <div className="workspace-sidebar-note"><ShieldCheck size={17} /><p>Akun tester dewasa. Gunakan alias dan karya fiktif saja.</p></div>
+          <div className="workspace-sidebar-note"><ShieldCheck size={17} /><p>Gunakan alias publik. Data peserta dampingan dan surat tetap privat.</p></div>
         </aside>
 
         <main className="workspace-main" id="ringkasan">
           <div className="workspace-page-heading">
-            <div><span className="eyebrow"><span className="eyebrow-line" /> DASHBOARD PENGGUNA · PILOT</span><h1>Halo, {profile?.alias ?? "teman berkarya"}.</h1><p>Kelola kiriman uji Anda. Karya hanya terlihat oleh akun ini dan admin sampai dimoderasi.</p></div>
+            <div><span className="eyebrow"><span className="eyebrow-line" /> DASHBOARD PENGGUNA</span><h1>Halo, {profile?.alias ?? "teman berkarya"}.</h1><p>Kelola karya dan progres Anda. Karya hanya terlihat oleh akun ini dan admin sampai dimoderasi.</p></div>
             <span className="workspace-live-badge"><span className="workspace-online-dot" /> Terhubung ke akun</span>
           </div>
 
           {pageError && <div className="workspace-alert workspace-alert-error" role="alert">{pageError}<button type="button" onClick={() => void loadDashboard()}>Coba muat ulang</button></div>}
 
           <section className="workspace-panel" aria-labelledby="notifications-title">
-            <div className="workspace-panel-heading"><div><h2 id="notifications-title"><Bell size={18} /> Notifikasi ({notifications.filter((item) => !item.read_at).length} belum dibaca)</h2><p>Pembaruan di dalam aplikasi, diperiksa setiap 15 detik saat dashboard terbuka. Bukan email atau push browser.</p></div><button type="button" className="workspace-refresh" onClick={() => void loadDashboard()}><RefreshCw size={15} /> Muat ulang</button></div>
+            <div className="workspace-panel-heading"><div><h2 id="notifications-title"><Bell size={18} /> Notifikasi ({notifications.filter((item) => !item.read_at).length} belum dibaca di halaman ini)</h2><p>Pembaruan di dalam aplikasi, diperiksa setiap 15 detik saat dashboard terbuka. Bukan email atau push browser.</p></div><button type="button" className="workspace-refresh" onClick={() => void loadDashboard()}><RefreshCw size={15} /> Muat ulang</button></div>
             {notificationError && <p role="alert" className="account-error">{notificationError}</p>}
-            <div aria-live="polite" aria-relevant="additions text">
+            <div className="compact-inbox" aria-live="polite" aria-relevant="additions text">
               {notifications.length === 0 ? <p>Belum ada pembaruan moderasi.</p> : notifications.map((item) => <article className="workspace-submission-card" key={item.id}>
                 <strong>{!item.read_at ? "Baru · " : ""}{item.title}</strong><p>{item.message}</p><small>{formatDate(item.created_at)}</small>
                 {item.submission_id && <p><a href={`#work-${item.submission_id}`}>Lihat kiriman</a></p>}
                 {!item.read_at && <button type="button" className="button button-outline" onClick={() => void markRead(item.id)}>Tandai dibaca</button>}
               </article>)}
             </div>
+            <nav className="points-live-pagination" aria-label="Halaman notifikasi"><button className="button button-outline" disabled={!notificationPage} onClick={()=>setNotificationPage(n=>n-1)}>Pesan sebelumnya</button><span>{notificationTotal} pesan · Halaman {notificationPage+1}</span><button className="button button-outline" disabled={(notificationPage+1)*10>=notificationTotal} onClick={()=>setNotificationPage(n=>n+1)}>Pesan berikutnya</button></nav>
           </section>
 
           {profile && <PointsPanel key={profile.id} />}
@@ -253,18 +256,18 @@ export default function UserDashboardPage() {
             <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-green"><Check size={18} /></span><span className="workspace-stat-number">{submissions.filter((submission) => submission.status === "approved").length}</span><span className="workspace-stat-label">Disetujui admin</span></article>
           </div>
 
-          <section className="workspace-panel"><h2>Kirim sesuai panduan karya</h2><p>Puisi beberapa judul, Cerpen, Jurnalistik, Visual Art, dan Gambar Mewarnai kini memiliki form paket dengan foto privat, pratinjau, dan pemeriksaan admin.</p><Link className="button button-primary" href="/dashboard/unggah">Kirim paket karya & foto</Link><p>Foto tampil publik hanya setelah karya disetujui dan ditayangkan admin. Khusus tester dewasa dengan karya/foto fiktif.</p></section>
+          <section className="workspace-panel"><h2>Kirim sesuai panduan karya</h2><p>Puisi beberapa judul, Cerpen, Jurnalistik, Visual Art, dan Gambar Mewarnai kini memiliki form paket dengan foto privat, pratinjau, dan pemeriksaan admin.</p><Link className="button button-primary" href="/dashboard/unggah">Kirim paket karya & foto</Link><p>Foto tampil publik hanya setelah karya disetujui dan ditayangkan admin. Peserta di bawah 18 tahun dikelola akun pendamping dengan persetujuan admin.</p></section>
           <section className="workspace-panel" id="kirim-karya" aria-labelledby="submit-title">
             <div className="workspace-panel-heading"><div><span className="small-label">FORM UJI LANGSUNG</span><h2 id="submit-title">{editingId ? "Perbaiki dan kirim ulang karya" : "Form teks lama · tanpa foto"}</h2><p>Kiriman tersimpan di database privat dan menunggu moderasi. Antispam: jeda 60 detik, maksimal 10 kiriman/revisi per 24 jam berjalan.</p></div><span className="workspace-panel-icon"><PenLine size={18} /></span></div>
-            <div className="workspace-demo-warning"><ShieldCheck size={16} /><span>Hanya untuk tester dewasa. Jangan kirim karya nyata, nama, kontak, nama sekolah, foto, atau informasi tentang siswa.</span></div>
+            <div className="workspace-demo-warning"><ShieldCheck size={16} /><span>Form teks lama hanya untuk karya pribadi akun dewasa. Untuk peserta dampingan, gunakan form paket dan pilih profil yang disetujui. Jangan masukkan identitas pribadi ke teks publik.</span></div>
             {editingId && <div className="workspace-review-note"><strong>Catatan admin:</strong> {submissions.find((item) => item.id === editingId)?.reviewer_note ?? "Periksa isi karya sebelum mengirim ulang."}<p>Setelah dikirim ulang, status kembali menunggu moderasi dan karya tetap privat.</p><button type="button" className="button button-outline" disabled={saving} onClick={() => { setEditingId(null); setTitle(""); setContent(""); setFormError(""); }}>Batal revisi</button></div>}
             {userId && <DraftControls key={`${userId}:${editingId ?? "new"}`} userId={userId} workId={editingId} title={title} content={content} category={category} disabled={saving} onBlocked={setDraftBlocked} onRestore={(draft) => { setTitle(draft.title); setContent(draft.content); setCategory(draft.category); setSuccess(""); setFormError(""); }} />}
             <form className="workspace-work-form" onSubmit={submitWork}>
               <div className="workspace-form-row">
                 <label className="account-field" htmlFor="submission-category"><span>Rubrik teks</span><select id="submission-category" disabled={saving || draftBlocked} value={category} onChange={(event) => setCategory(event.target.value as SubmissionCategory)}><option value="Cerpen">Cerpen</option><option value="Puisi">Puisi</option><option value="Jurnalistik">Jurnalistik</option></select></label>
-                <label className="account-field" htmlFor="submission-title"><span>Judul</span><input id="submission-title" disabled={saving || draftBlocked} type="text" maxLength={160} placeholder="Judul karya fiktif" value={title} onChange={(event) => setTitle(event.target.value)} required /></label>
+                <label className="account-field" htmlFor="submission-title"><span>Judul</span><input id="submission-title" disabled={saving || draftBlocked} type="text" maxLength={160} placeholder="Judul karya" value={title} onChange={(event) => setTitle(event.target.value)} required /></label>
               </div>
-              <label className="account-field" htmlFor="submission-content"><span>Teks demo</span><textarea id="submission-content" disabled={saving || draftBlocked} rows={7} placeholder="Tulis teks rekaan untuk menguji dashboard dan antrean admin…" value={content} onChange={(event) => setContent(event.target.value)} required /></label>
+              <label className="account-field" htmlFor="submission-content"><span>Teks contoh</span><textarea id="submission-content" disabled={saving || draftBlocked} rows={7} placeholder="Tuliskan karya Anda tanpa data pribadi…" value={content} onChange={(event) => setContent(event.target.value)} required /></label>
               {formError && <p className="account-error" role="alert">{formError}</p>}
               {success && <p className="auth-success" role="status">{success}</p>}
               <div className="workspace-form-footer"><span>{Array.from(content.trim()).length} karakter termasuk spasi dan baris baru. Spasi/baris kosong di awal dan akhir dirapikan saat disimpan. Belum ada batas panjang pilot.</span><button className="button button-primary" type="submit" disabled={saving || draftBlocked}>{saving ? <><LoaderCircle size={16} className="auth-spinner" /> Mengirim…</> : <>{editingId ? "Kirim ulang revisi" : "Kirim ke moderasi"} <ArrowRight size={16} /></>}</button></div>
@@ -277,7 +280,7 @@ export default function UserDashboardPage() {
               <label className="account-field" htmlFor="member-filter"><span>Status kiriman</span><select id="member-filter" value={listFilter} onChange={(event) => { setListFilter(event.target.value); setListPage(0); }}><option value="all">Semua status</option><option value="pending">Menunggu</option><option value="rejected">Perlu revisi</option><option value="approved">Disetujui</option></select></label>
             </ListControls>
             {listBusy ? <p role="status">Memuat kiriman…</p> : submissions.length === 0 ? (
-              <div className="workspace-empty"><span><BookOpen size={20} /></span><strong>Tidak ada kiriman yang cocok</strong><p>Ubah pencarian/filter, atau gunakan formulir di atas untuk mengirim teks fiktif pertama.</p></div>
+              <div className="workspace-empty"><span><BookOpen size={20} /></span><strong>Tidak ada kiriman yang cocok</strong><p>Ubah pencarian/filter, atau gunakan formulir di atas untuk mengirim karya pertama.</p></div>
             ) : (
               <div className="workspace-submission-list">
                 {submissions.map((submission) => (
@@ -294,7 +297,7 @@ export default function UserDashboardPage() {
               </div>
             )}
           </section>
-          <p className="workspace-footer-note"><ShieldCheck size={15} /> Akun demo menyimpan email dan kiriman di Supabase. Tidak ada data pelajar yang boleh dimasukkan. <Link href="/">Kembali ke Bestari Kids</Link></p>
+          <p className="workspace-footer-note"><ShieldCheck size={15} /> Akun contoh menyimpan email dan kiriman di Supabase. Tidak ada data pelajar yang boleh dimasukkan. <Link href="/">Kembali ke Bestari Kids</Link></p>
         </main>
       </div>
     </div>

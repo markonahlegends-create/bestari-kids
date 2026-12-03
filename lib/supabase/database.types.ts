@@ -1,12 +1,14 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 export type WorkPhoto = { id: string; user_id: string; submission_id: string | null; path: string; verified: boolean; deleting: boolean; width: number | null; height: number | null; bytes: number | null; created_at: string };
+export type ParticipantApplication = { id: string; owner_id: string; full_name: string; guardian_name: string; relationship: string; school: string; school_level: string; grade: string; status: string; created_at: string; submitted_at: string | null; reviewed_at: string | null; note: string };
 export type AccountRole = "member" | "admin";
-export type SubmissionCategory = "Puisi" | "Cerpen" | "Jurnalistik" | "Visual Art" | "Gambar Mewarnai";
+export type SubmissionCategory = "Puisi" | "Cerpen" | "Jurnalistik" | "Visual Art" | "Gambar Mewarnai" | "Komik" | "Poster";
 export type SubmissionStatus = "pending" | "approved" | "rejected";
 
 export type Database = {
   public: {
     Tables: {
+      participant_applications: { Row: ParticipantApplication; Insert: never; Update: never; Relationships: [] };
       work_photos: { Row: WorkPhoto; Insert: never; Update: never; Relationships: [] };
       notifications: {
         Row: { id: string; user_id: string; submission_id: string | null; title: string; message: string; created_at: string; read_at: string | null };
@@ -18,6 +20,7 @@ export type Database = {
         Row: {
           id: string;
           alias: string;
+          account_type?: string;
           role: AccountRole;
           created_at: string;
         };
@@ -37,6 +40,7 @@ export type Database = {
           id: string;
           user_id: string;
           work_package: Json | null;
+          participant_id?: string | null;
           category: SubmissionCategory;
           title: string;
           content: string;
@@ -89,6 +93,8 @@ export type Database = {
       };
     };
     Views: {
+      published_editorial: { Row: { id:string; title:string; rubric:string; body:string; updated_at:string }; Relationships: [] };
+      active_sponsors: { Row: { id:string; sponsor:string; title:string; body:string; link:string }; Relationships: [] };
       published_work_photos: { Row: { work_id: string; photo_id: string; path: string; title: string; label: string; item_order: number; photo_order: number }; Relationships: [] };
       published_works: {
         Row: {
@@ -103,6 +109,13 @@ export type Database = {
       };
     };
     Functions: {
+      send_partnership: { Args: { organization:string; message:string }; Returns:string };
+      admin_workspace: { Args: { section:string; search_text?:string; page_offset?:number }; Returns:Json };
+      save_admin_content: { Args: { section:string; details:Json; record_id?:string|null }; Returns:string };
+      save_participant: { Args: { details: Json; application_id?: string | null }; Returns: string };
+      submit_participant: { Args: { application_id: string; consent_confirmed: boolean }; Returns: undefined };
+      review_participant: { Args: { application_id: string; decision: string; review_note?: string }; Returns: undefined };
+      withdraw_participant: { Args: { application_id: string }; Returns: undefined };
       interact_work: { Args: { target: string; action: string; message?: string }; Returns: Json };
       read_work_interactions: { Args: { target: string; page_offset?: number }; Returns: Json };
       review_work_comment: { Args: { comment_id: string; decision: string; review_note?: string }; Returns: undefined };
