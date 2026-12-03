@@ -1,4 +1,4 @@
-// Editorial requirements supplied by the owner. Informational, not pilot form validation.
+// Owner-supplied editorial requirements. Form support is stated separately in the UI.
 export const additionalSubmissionGuidelines = [
   {
     id: "jurnalistik",
@@ -48,6 +48,41 @@ export const additionalSubmissionGuidelines = [
       "Karya hasil gambar mewarnai (After) yang dikirim orisinal, bukan hasil AI, plagiasi, atau hasil karya orang lain.",
       "Redaksi Bestari Kids tidak bertanggung jawab jika di kemudian hari terjadi klaim gugatan akibat dugaan plagiasi karya, dan lain-lain.",
       "Tema karya gambar mewarnai bebas.",
+      "Di setiap unggah karya, peserta didik wajib menyertakan nama lengkap dan nama sekolah.",
+      "Di setiap unggah karya, peserta didik wajib menggunakan akun yang sama (nomor HP atau alamat email).",
+    ],
+  },
+  {
+    id: "komik",
+    title: "F. Komik",
+    audience: "SMP DAN SMA SEDERAJAT",
+    rules: [
+      "Karya komik terbuka untuk peserta didik SMP dan SMA sederajat.",
+      "Jumlah karya komik yang dikirim setiap unggah karya maksimal 1 judul karya.",
+      "Karya komik yang diunggah masing-masing disertai judul dan tahun pembuatan.",
+      "Peserta didik berhak mengunggah karya komik minimal 2 hari sekali.",
+      "Jenis komik: Komik Konvensional (ukuran A4, maksimal 15 halaman A4, jumlah panel di setiap halaman bebas) atau Komik Carousel (maksimal 15 halaman, jumlah panel di setiap halaman bebas).",
+      "Format komik: resolusi tinggi, JPG, 300 dpi. Untuk karya manual disarankan difoto dengan resolusi tinggi.",
+      "Karya komik orisinal, bukan hasil AI, plagiasi, atau hasil karya orang lain.",
+      "Redaksi Bestari Kids tidak bertanggung jawab jika di kemudian hari terjadi klaim gugatan akibat dugaan plagiasi karya, dan lain-lain.",
+      "Tema karya komik bebas, tidak mengandung unsur SARA.",
+      "Di setiap unggah karya, peserta didik wajib menyertakan nama lengkap dan nama sekolah.",
+      "Di setiap unggah karya, peserta didik wajib menggunakan akun yang sama (nomor HP atau alamat email).",
+    ],
+  },
+  {
+    id: "poster",
+    title: "G. Poster",
+    audience: "SD, SMP DAN SMA SEDERAJAT",
+    rules: [
+      "Karya poster terbuka untuk peserta didik SD, SMP dan SMA sederajat.",
+      "Jumlah karya poster yang dikirim setiap unggah karya maksimal 3 judul karya.",
+      "Karya poster yang diunggah masing-masing disertai judul, media, ukuran, dan tahun pembuatan.",
+      "Peserta didik berhak mengunggah karya poster minimal 2 hari sekali.",
+      "Format poster: resolusi tinggi, JPG, 300 dpi. Untuk karya manual disarankan difoto dengan resolusi tinggi.",
+      "Karya poster orisinal, bukan hasil AI, plagiasi, atau hasil karya orang lain.",
+      "Redaksi Bestari Kids tidak bertanggung jawab jika di kemudian hari terjadi klaim gugatan akibat dugaan plagiasi karya, dan lain-lain.",
+      "Tema karya poster bebas, tidak mengandung unsur SARA.",
       "Di setiap unggah karya, peserta didik wajib menyertakan nama lengkap dan nama sekolah.",
       "Di setiap unggah karya, peserta didik wajib menggunakan akun yang sama (nomor HP atau alamat email).",
     ],

@@ -576,7 +576,7 @@ export default function Home() {
           <div>
             <span className="eyebrow"><span className="eyebrow-line" /> KETENTUAN KIRIM KARYA · RANCANGAN</span>
             <h2 id="submission-title">Panduan yang <em>jelas dan aman.</em></h2>
-            <p>Ketentuan editorial Puisi, Cerpen, Jurnalistik, Visual Art, dan Gambar Mewarnai. Pilot khusus tester dewasa dengan karya/foto fiktif. Form paket dan unggah JPG privat tersedia; belum untuk siswa.</p>
+            <p>Ketentuan editorial Puisi, Cerpen, Jurnalistik, Visual Art, Gambar Mewarnai, Komik, dan Poster. Pilot khusus tester dewasa dengan karya/foto fiktif. Form paket dan unggah JPG privat tersedia; belum untuk siswa.</p>
           </div>
         </div>
         <div className="submission-grid">
@@ -595,7 +595,7 @@ export default function Home() {
             <h3>Cerpen</h3>
             <ul>
               <li>Satu judul cerpen dalam setiap kiriman.</li>
-              <li>Tema dan panjang cerpen bebas; spasi ikut dihitung bila jumlah karakter dicatat. Demo tidak memberlakukan batas karakter.</li>
+              <li>Tema dan panjang cerpen bebas; spasi ikut dihitung bila jumlah karakter dicatat. Cerpen tidak memiliki batas karakter editorial.</li>
               <li>Tema bebas; karya harus orisinal, bukan hasil AI, plagiasi, atau karya orang lain.</li>
               <li>Sertakan thumbnail/ilustrasi buatan sendiri—bukan gambar yang diambil dari internet.</li>
               <li>Target frekuensi: kirim setidaknya 1 karya baru setiap 2 hari. Pilot belum memantau atau membatasi jadwal kiriman.</li>
@@ -606,12 +606,13 @@ export default function Home() {
           <strong>Ketentuan editorial, bukan pembukaan akses siswa.</strong>
           <p>Form paket menerapkan jumlah judul, batas teks jurnalistik 1.000 karakter, metadata karya visual, dan foto JPG privat termasuk Before–After. Kualitas sumber 300 dpi dinyatakan pengirim, bukan diverifikasi otomatis. Jadwal editorial 2 hari belum diberlakukan sebagai validasi; antispam teknis terpisah. Form teks lama tetap tersedia untuk uji regresi, tanpa foto. Jangan masukkan identitas, foto, atau karya siswa.</p>
         </div>
+        <nav className="guidelines-index" aria-label="Pilih ketentuan rubrik">{additionalSubmissionGuidelines.map(guideline => <a key={guideline.id} href={`#ketentuan-${guideline.id}`}>{guideline.title.split(" (")[0]}</a>)}</nav>
+        <p className="guidelines-status">Ketentuan Komik dan Poster sudah tersedia. Form unggah khusus dua rubrik ini belum diaktifkan; jangan gunakan rubrik lain sebagai pengganti.</p>
         <div className="additional-guidelines">
           {additionalSubmissionGuidelines.map((guideline) => (
             <article className="submission-card" key={guideline.id} id={`ketentuan-${guideline.id}`} aria-labelledby={`title-${guideline.id}`}>
-              <span className="submission-kicker">{guideline.audience}</span>
-              <h3 id={`title-${guideline.id}`}>{guideline.title}</h3>
-              <ol>{guideline.rules.map((rule, index) => <li key={index}>{rule}</li>)}</ol>
+              <details className="guidelines-disclosure"><summary><span className="submission-kicker">{guideline.audience}</span><h3 id={`title-${guideline.id}`}>{guideline.title}</h3><span className="guidelines-open-hint">Lihat {guideline.rules.length} ketentuan <span aria-hidden="true">＋</span></span></summary>
+              <ol>{guideline.rules.map((rule, index) => <li key={index}>{rule}</li>)}</ol></details>
             </article>
           ))}
         </div>
