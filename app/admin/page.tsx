@@ -2,6 +2,7 @@
 
 import "../dashboard/dashboard.css";
 import { useCallback, useEffect, useRef, useState } from "react";
+import AdminAnalytics from "../components/admin-analytics";
 import CommentModeration from "./comment-moderation";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -233,7 +234,7 @@ export default function AdminDashboardPage() {
         <main className="workspace-main" id="antrean">
           <div className="workspace-page-heading"><div><span className="eyebrow"><span className="eyebrow-line" /> KURASI · AKSES TERBATAS</span><h1>Panel admin.</h1><p>Antrean karya dan revisi untuk ditinjau redaksi. Hanya admin yang diizinkan dapat mengubah status.</p></div><button className="workspace-refresh" type="button" onClick={() => { setLoading(true); void loadAdminData(); }}><RefreshCw size={15} /> Muat ulang</button></div>
 
-          {profile?.role === "admin" && <CommentModeration/>}
+          {profile?.role === "admin" && <><AdminAnalytics/><CommentModeration/></>}
           {error && <div className="workspace-alert workspace-alert-error" role="alert">{error}{profile?.role !== "admin" && <button type="button" onClick={activateAdmin} disabled={busy === "bootstrap"}>Coba aktivasi lagi</button>}</div>}
           {notice && <div className="workspace-alert workspace-alert-success" role="status">{notice}</div>}
 

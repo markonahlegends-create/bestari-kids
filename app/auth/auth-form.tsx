@@ -180,8 +180,8 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
                   <span>Ulangi kata sandi</span>
                   <input id="auth-confirm-password" name="confirm-password" type="password" autoComplete="new-password" minLength={8} maxLength={128} placeholder="Ketik ulang kata sandi" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
                 </label>
-                <label className="auth-consent" htmlFor="auth-adult-tester">
-                  <input id="auth-adult-tester" type="checkbox" checked={adultTester} onChange={(event) => setAdultTester(event.target.checked)} />
+                <label className="auth-consent" htmlFor="auth-adult-confirmation">
+                  <input id="auth-adult-confirmation" type="checkbox" checked={adultTester} onChange={(event) => setAdultTester(event.target.checked)} />
                   <span>Saya pemilik akun berusia 18 tahun atau lebih. Jika mendampingi anak, saya bertanggung jawab atas akun ini dan akan melengkapi persetujuan orang tua/wali sah sebelum mengirim karya peserta.</span>
                 </label>
               </>

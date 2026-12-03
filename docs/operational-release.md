@@ -30,3 +30,10 @@ Supersedes the earlier adult-fictional-only activation intent, per explicit owne
 
 ## Before broad promotion
 Supply actual operator identity/contact and finalized policies/consent template; arrange legal/consent-process review and document verification procedure. Establish private-data retention/deletion handling, malware scanning, operational backup/restore verification (previously deferred), abuse monitoring, and more comprehensive ad measurement before offering impression-priced campaigns. Do not describe these as completed.
+
+## Compact application UI follow-up
+- Mobile bottom dock with labeled icons, safe-area padding, active route indicators and prominent create-work action; admin-specific navigation. Home six-item quick launch and compact mobile hero; desktop illustration retained. No stock reference artwork reused.
+- Actual aggregate statistics now on `/admin` as colored KPIs, horizontal interaction comparison and publication percentage ring. Same visual report on `/admin/kelola`. No fabricated growth percentages, historical curves or advertising income. Empty data renders real zeroes; loading/failure separate.
+- Direct content/advertising shortcuts, editorial `.txt` import (200 KB, 50k chars), existing create/edit/publish and new confirmed permanent deletion for editorial and ad records. Protected `delete_admin_content` RPC migration applied. No DOCX/PDF article parser or article image uploader claimed.
+- Removed remaining stale adult-only tester language and renamed UI preview identifiers; illustrative sample works still identified accurately.
+- QA: lint/build, seven operational browser tests, 25 regression tests including four-width layout audit passed before final UI identifier cleanup. Live SQL rollback verified member deletion denied, admin article/ad deletion succeeded, public projections no longer expose deleted fixtures.

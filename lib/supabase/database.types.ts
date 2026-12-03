@@ -111,6 +111,7 @@ export type Database = {
     Functions: {
       send_partnership: { Args: { organization:string; message:string }; Returns:string };
       admin_workspace: { Args: { section:string; search_text?:string; page_offset?:number }; Returns:Json };
+      delete_admin_content: { Args: {section:string;record_id:string}; Returns: undefined };
       save_admin_content: { Args: { section:string; details:Json; record_id?:string|null }; Returns:string };
       save_participant: { Args: { details: Json; application_id?: string | null }; Returns: string };
       submit_participant: { Args: { application_id: string; consent_confirmed: boolean }; Returns: undefined };

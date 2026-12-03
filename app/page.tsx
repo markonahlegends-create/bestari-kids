@@ -101,7 +101,7 @@ const rubrics: Rubric[] = [
 
 const videoRubrics = ["Pembacaan Puisi", "Pidato", "Solo Vokal", "Gitar Akustik", "Monolog"];
 
-const demoLeaderboard = [
+const previewLeaderboard = [
   { alias: "Seniman #017", approvedWorks: 6, points: 92, marker: "B" },
   { alias: "Seniman #024", approvedWorks: 5, points: 65, marker: "A" },
   { alias: "Seniman #031", approvedWorks: 4, points: 54, marker: "C" },
@@ -218,15 +218,15 @@ function Modal({ kind, onClose }: { kind: "upload" | "about"; onClose: () => voi
     eyebrow: "Kirim karya",
     title: "Paket karya dan foto privat",
     description:
-      "Tester dewasa terverifikasi dapat mengirim paket karya fiktif dengan foto JPG privat melalui dashboard. Foto ditinjau pemilik dan admin, lalu ikut tampil saat admin menayangkan karya. Video belum dibuka.",
+      "Akun dewasa terverifikasi dapat mengirim paket karya dengan foto JPG privat melalui dashboard. Foto ditinjau pemilik dan admin, lalu ikut tampil saat admin menayangkan karya. Video belum dibuka.",
     icon: <Upload size={22} />,
-    steps: ["Gunakan akun tester dewasa", "Kirim paket karya/foto fiktif", "Admin memoderasi sebelum publikasi"],
+    steps: ["Gunakan akun dewasa atau pendamping", "Kirim paket karya dan foto", "Admin memoderasi sebelum publikasi"],
     note: "Jangan masukkan nama, kontak, sekolah, atau karya nyata pelajar.",
   } : {
     eyebrow: "Tentang Bestari Kids",
     title: "Tempat karya dirayakan, proses dihargai",
     description:
-      "Bestari Kids dirancang sebagai ruang apresiasi seni dan budaya bagi pelajar. Pilot live saat ini hanya untuk tester dewasa dengan data fiktif; penggunaan oleh siswa belum dibuka.",
+      "Bestari Kids dirancang sebagai ruang apresiasi seni dan budaya bagi pelajar. Peserta di bawah 18 tahun berkarya melalui akun pendamping dewasa dan persetujuan admin.",
     icon: <Sparkles size={22} />,
     steps: ["Apresiasi proses, bukan popularitas", "Poin dan karya hanya contoh", "Privasi anak tetap menjadi prioritas"],
     note: "Akun dan kiriman uji disimpan di Supabase. Jangan gunakan data atau karya pelajar.",
@@ -313,7 +313,7 @@ export default function Home() {
   const openDashboard = () => {
     setPointsTab("summary");
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-    document.getElementById("dashboard-demo")?.scrollIntoView({ behavior, block: "center" });
+    document.getElementById("dashboard-preview")?.scrollIntoView({ behavior, block: "center" });
   };
 
   const addLike = (id: string) => {
@@ -327,10 +327,10 @@ export default function Home() {
   return (
     <div id="beranda">
       <a className="skip-link" href="#main-content">Lewati ke konten utama</a>
-      <div className="demo-strip">
-        <span className="demo-dot" />
-        RUANG BERKARYA <span className="demo-strip-separator">·</span> SENI, CERITA & BUDAYA
-        <a href="#catatan-demo">Lihat catatan keamanan <ArrowUpRight size={13} /></a>
+      <div className="preview-strip">
+        <span className="preview-dot" />
+        RUANG BERKARYA <span className="preview-strip-separator">·</span> SENI, CERITA & BUDAYA
+        <a href="#catatan-preview">Lihat catatan keamanan <ArrowUpRight size={13} /></a>
       </div>
 
       <header className="site-header">
@@ -357,7 +357,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1}><nav className="home-quick-menu section-wrap" aria-label="Akses cepat"><Link href="/karya"><BookOpen/>Jelajah karya</Link><Link href="/dashboard/unggah"><Leaf/>Kirim karya</Link><Link href="/redaksi"><BookOpen/>Redaksi</Link><Link href="/dashboard"><BarChart3/>Poin saya</Link><Link href="/dashboard/profil"><ShieldCheck/>Profil peserta</Link><Link href="/kerja-sama"><Heart/>Kemitraan</Link></nav>
       <section className="hero section-wrap" id="hero-content">
         <div className="hero-copy">
           <div className="eyebrow hero-eyebrow"><span className="eyebrow-line" /> BERKARYA DAN BERSENANG-SENANG</div>
@@ -397,7 +397,7 @@ export default function Home() {
           <div>
             <span className="eyebrow"><span className="eyebrow-line" /> GALERI PILIHAN</span>
             <h2>Galeri <em>contoh.</em></h2>
-            <p>Ini galeri contoh statis, bukan kiriman tester. Karya yang dipublikasikan admin tersedia di halaman Karya terbit.</p>
+            <p>Ini galeri contoh statis, bukan kiriman peserta. Karya yang dipublikasikan admin tersedia di halaman Karya terbit.</p>
           </div>
           <button className="text-link" type="button" onClick={() => setModal("about")}>Tentang galeri <ArrowUpRight size={16} /></button>
         </div>
@@ -467,13 +467,13 @@ export default function Home() {
             <Link className="button button-light" href="/dashboard">Lihat poin saya <ArrowRight size={16} /></Link>
           </div>
 
-          <section className="dashboard-card" id="dashboard-demo" aria-labelledby="dashboard-title">
+          <section className="dashboard-card" id="dashboard-preview" aria-labelledby="dashboard-title">
             <div className="dashboard-topline">
               <div className="dashboard-person">
-                <div className="avatar avatar-demo">A</div>
+                <div className="avatar avatar-preview">A</div>
                 <div><span className="small-label">DASHBOARD CONTOH</span><h3 id="dashboard-title">Halo, Seniman #024 <span className="verified"><BadgeCheck size={14} /></span></h3></div>
               </div>
-              <span className="demo-account-pill"><span /> akun fiktif</span>
+              <span className="preview-account-pill"><span /> akun fiktif</span>
             </div>
             <div className="dashboard-progress">
               <div className="progress-head"><div><span className="small-label">PROGRES POIN SEASON CONTOH</span><p><strong>65</strong><span> / 100</span></p></div><div className="level-badge"><Sparkles size={14} /> Tunas</div></div>
@@ -520,7 +520,7 @@ export default function Home() {
             <span className="season-chip"><Sparkles size={13} /> FIKTIF</span>
           </div>
           <ol className="leaderboard-list" aria-label="Urutan peserta fiktif berdasarkan poin contoh">
-            {demoLeaderboard.map((participant, index) => (
+            {previewLeaderboard.map((participant, index) => (
               <li className="leaderboard-row" key={participant.alias}>
                 <span className={`leaderboard-rank leaderboard-rank-${index + 1}`}>{String(index + 1).padStart(2, "0")}</span>
                 <div className="leaderboard-person">
@@ -618,7 +618,7 @@ export default function Home() {
           ))}
         </div>
         <div className="privacy-caution">
-          <span className="demo-note-icon"><ShieldCheck size={20} /></span>
+          <span className="preview-note-icon"><ShieldCheck size={20} /></span>
           <div>
             <strong>Identitas privat dan hak cipta</strong>
             <p>Nama lengkap, sekolah dan kelas peserta dampingan disimpan privat pada profil yang terhubung ke akun pendamping yang sama. Data tersebut dan dokumen persetujuan tidak ditampilkan dalam galeri publik atau disediakan kepada pengiklan. Penarikan persetujuan tersedia di menu Profil & peserta dampingan. Pernyataan orisinalitas dan prosedur laporan/takedown perlu ditinjau penasihat hukum; disclaimer tidak menghapus kewajiban hukum.</p>
@@ -632,10 +632,10 @@ export default function Home() {
         <div className="closing-actions"><a className="button button-primary" href="/auth?mode=register">Daftar akun <ArrowUpRight size={16} /></a><button className="button button-outline" type="button" onClick={() => setModal("upload")}>Tentang kirim karya <Upload size={16} /></button></div>
       </section>
 
-      <section className="demo-note section-wrap" id="catatan-demo">
-        <div className="demo-note-icon"><ShieldCheck size={20} /></div>
+      <section className="preview-note section-wrap" id="catatan-preview">
+        <div className="preview-note-icon"><ShieldCheck size={20} /></div>
         <div><strong>Catatan penting untuk uji coba</strong><p>Galeri ilustrasi, papan peserta, dan angka poin di beranda merupakan contoh visual, bukan statistik peserta nyata. Karya yang benar-benar diterbitkan tersedia di Karya; poin aktual tersedia di dashboard. Peserta di bawah 18 tahun didaftarkan lewat akun pendamping dewasa, surat persetujuan privat, dan review admin. Identitas/kontak resmi pengelola serta kebijakan retensi masih dilengkapi; persetujuan admin bukan jaminan kepatuhan hukum.</p></div>
-        <span className="demo-note-badge">INFORMASI LAYANAN</span>
+        <span className="preview-note-badge">INFORMASI LAYANAN</span>
       </section>
       </main>
 
