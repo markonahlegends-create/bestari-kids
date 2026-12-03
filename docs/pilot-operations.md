@@ -64,9 +64,12 @@ Yang tersedia:
 2. Di komputer operator tepercaya, instal PostgreSQL client sesuai versi server
    (dukungan `PGSSLROOTCERT=system`, PostgreSQL 17+) dan age. Buat kunci age;
    simpan private key terpisah dari vault. Simpan hanya public recipient di env.
-3. Ambil host/DB user dari pengaturan dedicated project. Script sengaja hanya
-   mengizinkan direct host `db.brgxbnpndnlsenfesliy.supabase.co`; bila jaringan
-   tidak mendukung host direct, berhenti dan tinjau koneksi pooler secara terpisah.
+3. Ambil host/DB user dari pengaturan dedicated project. Script mengizinkan direct host
+   `db.brgxbnpndnlsenfesliy.supabase.co` dengan user `postgres`, atau session
+   pooler yang dikonfirmasi pemilik: `aws-1-ap-southeast-1.pooler.supabase.com`
+   dengan user `postgres.brgxbnpndnlsenfesliy`. Keduanya wajib port 5432 dan DB
+   `postgres`; host shared saja tidak cukup untuk mengidentifikasi project.
+   Jangan gunakan transaction pooling (misalnya port 6543).
 4. Atur `PGHOST`, `PGUSER`, `PGDATABASE=postgres`, `PGPORT`, `AGE_RECIPIENT`,
    `BACKUP_DIR` di environment lokal. Simpan DB password di `.pgpass` mode 0600
    atau pengelola rahasia lokal—jangan chat, Git, argumen command, atau screenshot.

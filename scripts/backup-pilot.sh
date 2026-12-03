@@ -2,14 +2,19 @@
 # Run on the operator's trusted machine. Does not read/store secrets in Git.
 set -euo pipefail
 umask 077
-for tool in pg_dump age realpath; do command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }; done
+for tool in pg_dump age realpath sha256sum; do command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }; done
 : "${PGHOST:?Set the dedicated pilot DB host in your secure environment}"
 : "${PGUSER:?Set the DB user in your secure environment}"
 : "${PGDATABASE:?Set PGDATABASE}"
 : "${AGE_RECIPIENT:?Set an approved age public recipient (not a private key)}"
 : "${BACKUP_DIR:?Set an encrypted/offsite vault directory outside this repository}"
-# Deliberately supports the dedicated direct host only; do not substitute another project.
-[[ "$PGHOST" == 'db.brgxbnpndnlsenfesliy.supabase.co' ]] || { echo 'Wrong project host; refusing backup.' >&2; exit 1; }
+# The shared pooler host is NOT project-specific: bind it to the exact project user.
+export PGPORT="${PGPORT:-5432}"
+[[ "$PGPORT" == '5432' ]] || { echo 'Only direct/session port 5432 allowed; transaction pooling refused.' >&2; exit 1; }
+case "$PGHOST:$PGUSER" in
+ 'db.brgxbnpndnlsenfesliy.supabase.co:postgres'| 'aws-1-ap-southeast-1.pooler.supabase.com:postgres.brgxbnpndnlsenfesliy') ;;
+ *) echo 'Wrong project host/user pair; refusing backup.' >&2; exit 1;;
+esac
 [[ "$PGDATABASE" == 'postgres' ]] || { echo 'Unexpected database; refusing backup.' >&2; exit 1; }
 export PGSSLMODE=verify-full
 export PGSSLROOTCERT="${PGSSLROOTCERT:-system}"
