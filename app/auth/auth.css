@@ -6,3 +6,59 @@
 .auth-callback-message svg { flex: 0 0 auto; margin-top: 2px; }
 .auth-callback-message-error { color: #76551e; }
 .auth-callback-card .auth-submit { margin-top: 22px; }
+
+/* Account entry: the same editorial palette as the public site, with a quiet form surface. */
+.auth-page { min-height: 100vh; padding: 32px max(24px, calc((100vw - 1180px) / 2)) 64px; background: var(--paper); }
+.auth-back-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); font-size: 14px; }
+.auth-back-link:hover { color: var(--terracotta); }
+.auth-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); align-items: start; gap: clamp(40px, 7vw, 100px); margin-top: 48px; }
+.auth-story { padding-top: 32px; }
+.auth-brand-mark { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 28px; border-radius: 14px; color: var(--terracotta); background: #f3e5d9; }
+.auth-story h1 { margin: 24px 0; font-family: var(--serif); font-size: clamp(36px, 4vw, 56px); line-height: 1.14; font-weight: 500; letter-spacing: -.035em; }
+.auth-story > p { max-width: 440px; color: var(--muted); font-size: 15px; line-height: 1.85; }
+.auth-privacy-points { display: grid; gap: 24px; margin: 32px 0; }
+.auth-privacy-points > div { display: flex; align-items: flex-start; gap: 12px; }
+.auth-privacy-points svg { flex-shrink: 0; margin-top: 3px; color: var(--leaf); }
+.auth-privacy-points span { display: grid; gap: 5px; }
+.auth-privacy-points strong { font-size: 14px; }
+.auth-privacy-points small { max-width: 350px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.auth-scope-note { max-width: 440px; padding: 16px 18px; border-left: 3px solid var(--turmeric); border-radius: 0 8px 8px 0; color: #705924; background: #f9f0d8; font-size: 13px; line-height: 1.8; }
+.auth-card { min-width: 0; padding: 32px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); box-shadow: 0 12px 40px rgba(31, 42, 68, .05); }
+.auth-card-heading h2, .auth-card h1 { margin: 10px 0; font-family: var(--serif); font-size: 30px; font-weight: 500; line-height: 1.2; letter-spacing: -.025em; }
+.auth-card-heading p, .auth-card > p { color: var(--muted); font-size: 14px; line-height: 1.75; }
+.auth-card form { display: grid; gap: 18px; }
+.auth-card form > p { margin: 0; font-size: 13px; }
+.auth-card a:not(.button) { color: var(--terracotta); text-decoration: underline; text-underline-offset: 4px; }
+.auth-card .account-tabs { margin: 24px 0; }
+.auth-card .account-field { font-size: 14px; }
+.auth-card .account-field input { min-height: 48px; font-size: 16px; border-radius: 8px; }
+.auth-password-input { position: relative; display: block; }
+.auth-password-input input { padding-right: 52px; }
+.auth-password-toggle { position: absolute; right: 3px; top: 2px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.auth-password-toggle:hover { background: var(--paper-deep); }
+.auth-consent { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: 13px; line-height: 1.75; cursor: pointer; }
+.auth-consent input { width: 20px; height: 20px; flex-shrink: 0; margin: 4px 0 0; accent-color: var(--terracotta); }
+.auth-submit { width: 100%; }
+.auth-storage-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.auth-storage-note svg { flex-shrink: 0; margin-top: 4px; color: var(--leaf); }
+.auth-card .auth-storage-note, .auth-card .auth-terms { font-size: 12px; }
+.auth-config-warning { padding: 14px; border-radius: 8px; color: #705924; background: #f9f0d8; }
+@media (max-width: 800px) {
+  .auth-page { padding: 20px 24px 48px; }
+  .auth-layout { grid-template-columns: 1fr; max-width: 520px; margin: 24px auto 0; gap: 28px; }
+  .auth-story { padding-top: 0; }
+  .auth-story h1 { margin: 16px 0; }
+  .auth-brand-mark { display: none; }
+  .auth-privacy-points { gap: 16px; margin: 24px 0; }
+  .auth-callback-card { margin-top: 48px; }
+}
+@media (max-width: 480px) {
+  .auth-page { padding-inline: 16px; }
+  .auth-card { padding: 24px 20px; border-radius: 14px; }
+  .auth-story .eyebrow { font-size: 10px; letter-spacing: .1em; }
+}
+@media (max-width: 800px) {
+  .auth-story .auth-privacy-points { display: none; }
+  .auth-story h1 { font-size: 34px; }
+  .auth-story > p { margin-bottom: 16px; }
+}

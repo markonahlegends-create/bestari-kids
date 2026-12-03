@@ -187,12 +187,13 @@ export default function UserDashboardPage() {
 
   return (
     <div className="workspace-page">
+      <a className="skip-link" href="#ringkasan">Lewati ke konten utama</a>
       <header className="workspace-header">
         <Link className="workspace-brand" href="/"><span className="workspace-brand-icon"><PenLine size={17} /></span><span><strong>bestari<span>kids</span></strong><small>RUANG APRESIASI</small></span></Link>
         <div className="workspace-header-actions">
           {profile?.role === "admin" && <Link className="workspace-admin-link" href="/admin"><UsersRound size={15} /> Panel admin</Link>}
           <span className="workspace-user-pill"><span className="workspace-online-dot" />{profile?.alias ?? "Akun"}</span>
-          <button className="workspace-logout" type="button" onClick={signOut}><LogOut size={15} /><span>Keluar</span></button>
+          <button className="workspace-logout" aria-label="Keluar dari akun" type="button" onClick={signOut}><LogOut size={15} /><span>Keluar</span></button>
         </div>
       </header>
 

@@ -73,6 +73,22 @@ await test('Expired draft is removed when opened',async()=>{const f=await fixtur
 await test('Storage failure warns without erasing typed content',async()=>{const f=await fixture();try{await f.context.addInitScript(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k.startsWith('bestari:draft:'))throw new DOMException('Quota exceeded','QuotaExceededError');return original.call(this,k,v);};});await f.page.goto(base+'/dashboard');await f.page.locator('#submission-content').fill('Teks tetap di formulir');await visible(f.page,'Draft gagal disimpan');assert.equal(await f.page.locator('#submission-content').inputValue(),'Teks tetap di formulir');}finally{await f.context.close();}});
 await test('Cross-tab draft change pauses autosave and preserves in-memory text',async()=>{const f=await fixture();try{await f.page.goto(base+'/dashboard');await f.page.locator('#submission-content').fill('Teks tab pertama');await f.page.waitForFunction(k=>!!localStorage.getItem(k),newDraftKey);const other=await f.context.newPage();await other.goto(base+'/dashboard');await other.getByRole('button',{name:'Pulihkan draft',exact:true}).click();await other.locator('#submission-content').fill('Teks tab kedua');await visible(f.page,'Draft berubah di tab lain');assert.equal(await f.page.locator('#submission-content').inputValue(),'Teks tab pertama');await other.close();}finally{await f.context.close();}});
 await test('Mobile draft controls fit viewport and have named keyboard buttons',async()=>{const f=await fixture();try{await f.page.setViewportSize({width:390,height:844});await f.page.goto(base+'/dashboard');await f.page.locator('#submission-content').fill('Draft HP fiktif');await visible(f.page,'Draft tersimpan otomatis');const button=f.page.getByRole('button',{name:'Hapus draft & kosongkan formulir'});await button.focus();assert.equal(await button.evaluate(el=>el===document.activeElement),true);assert.equal(await f.page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);}finally{await f.context.close();}});
+await test('Responsive UI audit: public, auth, member and admin at four widths',async()=>{
+ for(const width of [360,390,768,1440]) {
+  for(const [route,role,loggedIn] of [['/','member',false],['/auth?mode=login','member',false],['/auth?mode=register','member',false],['/auth/forgot','member',false],['/auth/reset?error=access_denied','member',false],['/auth/callback?error=access_denied','member',false],['/karya','member',false],['/dashboard','member',true],['/admin','admin',true],[`/dashboard/karya/${wid}`,'member',true]]) {
+   const f=await fixture(role,'rejected',loggedIn);
+   try {
+    await f.page.setViewportSize({width,height:900});
+    await f.page.goto(base+route); await f.page.waitForTimeout(350);
+    await f.page.evaluate(()=>document.fonts.ready);
+    assert.equal(await f.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`${route} overflows at ${width}`);
+    const sizes=await f.page.locator('input:not([type=checkbox]),textarea,select').evaluateAll(els=>els.filter(el=>el.getBoundingClientRect().width>0).map(el=>parseFloat(getComputedStyle(el).fontSize)));
+    assert.ok(sizes.every(n=>n>=16),`${route} input text too small at ${width}`);
+    if([390,1440].includes(width)) await f.page.screenshot({path:`.cache/ui-review/${role}-${route.split('?')[0].replaceAll('/','_')||'home'}-${width}.png`,fullPage:true});
+   } finally { await f.context.close(); }
+  }
+ }
+});
 await browser.close();
 console.log(JSON.stringify({scope:'LOCAL BROWSER + FICTIONAL API FIXTURES, not live E2E',results},null,2));
 if(results.some(r=>r.status==='FAIL')) process.exitCode=1;

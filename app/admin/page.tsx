@@ -184,9 +184,10 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="workspace-page">
+      <a className="skip-link" href="#antrean">Lewati ke konten utama</a>
       <header className="workspace-header">
         <Link className="workspace-brand" href="/"><span className="workspace-brand-icon"><ShieldCheck size={17} /></span><span><strong>bestari<span>kids</span></strong><small>PANEL ADMIN</small></span></Link>
-        <div className="workspace-header-actions"><Link className="workspace-admin-link" href="/dashboard">Dashboard pengguna</Link><span className="workspace-user-pill"><span className="workspace-online-dot" />{profile?.alias ?? "Akun"}</span><button className="workspace-logout" type="button" onClick={signOut}><LogOut size={15} /><span>Keluar</span></button></div>
+        <div className="workspace-header-actions"><Link className="workspace-admin-link" href="/dashboard">Dashboard pengguna</Link><span className="workspace-user-pill"><span className="workspace-online-dot" />{profile?.alias ?? "Akun"}</span><button className="workspace-logout" aria-label="Keluar dari akun" type="button" onClick={signOut}><LogOut size={15} /><span>Keluar</span></button></div>
       </header>
 
       <div className="workspace-layout">

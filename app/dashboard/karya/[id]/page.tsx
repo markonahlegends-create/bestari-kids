@@ -30,7 +30,7 @@ export default function WorkDetail() {
     finally { setLoading(false); }
   }, [id]);
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
-  return <main className="published-page">
+  return <main className="published-page work-detail-page">
     <header className="published-header"><Link href="/dashboard">← Dashboard saya</Link><Link href="/admin">Panel admin</Link><button className="workspace-refresh" disabled={loading} onClick={() => void load()}>Muat ulang</button></header>
     {loading && <p role="status">Memuat detail…</p>}
     {error && <p className="workspace-alert workspace-alert-error" role="alert">{error}</p>}
