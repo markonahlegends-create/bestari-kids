@@ -123,10 +123,10 @@ await test('Admin alias lookup is bounded and applied server-side with status fi
  }finally{await f.context.close();}
 });
 await test('Gallery searches title and category in database and paginates ten works',async()=>{
- const f=await fixture('member','pending',false);const urls=[];
+ const f=await fixture('member','pending',false);const urls=[];let shrink=false;
  try{
   await f.context.route('**/rest/v1/published_works?**',async route=>{
-   const u=new URL(route.request().url());urls.push(u);const start=Number(u.searchParams.get('offset')||0);const total=u.searchParams.has('title')?0:12;
+   const u=new URL(route.request().url());urls.push(u);const start=Number(u.searchParams.get('offset')||0);if(shrink&&start>0)return route.fulfill({status:416,contentType:'application/json',body:JSON.stringify({code:'PGRST103',message:'Range not satisfiable'})});const total=u.searchParams.has('title')?0:12;
    const rows=Array.from({length:Math.max(0,Math.min(10,total-start))},(_,i)=>({id:String(start+i),title:`Publik ${start+i}`,content:'Fiktif',category:'Puisi',author_alias:'AliasQA',published_at:now}));
    return route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-expose-headers':'content-range','content-range':`${start}-${start+9}/${total}`},body:JSON.stringify(rows)});
   });
@@ -134,6 +134,7 @@ await test('Gallery searches title and category in database and paginates ten wo
   await f.page.locator('#gallery-category').selectOption('Puisi');await visible(f.page,'Halaman 1 dari 2');
   await f.page.locator('#gallery-search').fill('Tidak ada');await f.page.getByRole('button',{name:'Cari',exact:true}).click();await visible(f.page,'Tidak ada karya yang cocok');
   assert.equal(urls.at(-1).searchParams.get('category'),'eq.Puisi');assert.equal(urls.at(-1).searchParams.get('title'),'ilike.%Tidak ada%');assert.equal(urls.at(-1).searchParams.get('order'),'published_at.desc,id.desc');
+  await f.page.getByRole('button',{name:'Hapus pencarian',exact:true}).click();await visible(f.page,'12 hasil');shrink=true;await f.page.getByRole('button',{name:'Berikutnya',exact:true}).click();await visible(f.page,'Halaman 1 dari 2');
  }finally{await f.context.close();}
 });
 await browser.close();

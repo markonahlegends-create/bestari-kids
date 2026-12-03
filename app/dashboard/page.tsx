@@ -84,6 +84,7 @@ export default function UserDashboardPage() {
     ]);
     if (generation !== authGeneration.current || request !== listRequest.current) return;
     setListBusy(false);
+    if (submissionError?.code === "PGRST103" && listPage > 0) { setListPage(0); return; }
     if (profileError || submissionError) {
       setSubmissions([]); setTotal(0);
       void reportPilotError("data_load", "dashboard");

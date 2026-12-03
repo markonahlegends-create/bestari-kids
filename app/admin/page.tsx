@@ -87,6 +87,7 @@ export default function AdminDashboardPage() {
       .range(listPage * PAGE_SIZE, (listPage + 1) * PAGE_SIZE - 1);
     if (request !== listRequest.current) return;
     setListBusy(false);
+    if (submissionError?.code === "PGRST103" && listPage > 0) { setListPage(0); return; }
     if (submissionError) {
       setSubmissions([]); setTotal(0);
       void reportPilotError("data_load", "admin");

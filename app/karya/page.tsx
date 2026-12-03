@@ -42,6 +42,7 @@ export default function PublishedWorksPage() {
       if (query) listQuery = listQuery.ilike("title", searchPattern(query));
       if (category !== "all") listQuery = listQuery.eq("category", category as "Cerpen" | "Puisi" | "Jurnalistik");
       const { data, error: worksError, count } = await listQuery.order("published_at", { ascending: false }).order("id", { ascending: false }).range(listPage * PAGE_SIZE, (listPage + 1) * PAGE_SIZE - 1);
+      if (worksError?.code === "PGRST103" && listPage > 0) { if (active) setListPage(0); return; }
       if (worksError) {
         void reportPilotError("data_load", "gallery");
         if (active) {
