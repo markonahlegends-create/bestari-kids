@@ -9,6 +9,7 @@ import "./globals.css";
 import MobileNav from "./components/mobile-nav";
 import SiteFrame from "./components/site-frame";
 import "./heritage.css";
+import "./studio.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://bestari-kids.vercel.app"),

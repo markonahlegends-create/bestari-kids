@@ -61,3 +61,27 @@ and before/after participant reading content. CMS editorial article placements
 now use the same variant. Every placement is labelled IKLAN, links to the existing
 partnership page when vacant, and displays active sponsor records when available.
 No new advertiser records, billing, impression metrics or per-slot targeting added.
+
+## Unified private workspace and contact
+
+Dedicated `WorkspaceFrame` and `studio.css` provide admin and user dashboards with
+an ivory sidebar, teal editorial welcome panel, terracotta actions, grouped navigation,
+consistent forms/cards and compact horizontally scrollable mobile navigation. Public
+masthead/footer are replaced (not duplicated) on private routes. Existing page-level
+identity, sign-out, account gates and all Supabase permissions/RPCs remain in place.
+No database migration or role changes are needed for this information architecture.
+Admin navigation groups moderation, statistics, editorial CMS, participant review,
+account directory, ads and partnership inquiries. User navigation groups overview,
+submissions, notifications, package creation, profile/participants. URL query states
+remain bookmarkable. Failed statistics requests no longer render zero-valued charts.
+
+`/kontak` displays the user-provided Cilegon - Banten location, editorial email,
++62 819-4993-5400 and website, with mailto/tel/WhatsApp links. No precise street address,
+opening hours, operator identity or response-time promise is invented. Accessible
+from the public header/footer, mobile More menu and workspace help links. Existing
+minor/guardian submission guidance is preserved.
+
+Browser fixture checks cover public/contact pages at 360/768/1440px, private layouts
+at 360/1440px, contact link targets, sidebar-to-CMS tab navigation, user notification
+URL state, mobile admin entry and anonymous interactions. This is not a live privileged
+CRUD or physical device test.
