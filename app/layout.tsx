@@ -7,6 +7,8 @@ import "@fontsource/fraunces/500.css";
 import "@fontsource/fraunces/600.css";
 import "./globals.css";
 import MobileNav from "./components/mobile-nav";
+import SiteFrame from "./components/site-frame";
+import "./heritage.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://bestari-kids.vercel.app"),
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="id">
-      <body>{children}<MobileNav/></body>
+      <body><SiteFrame>{children}</SiteFrame><MobileNav/></body>
     </html>
   );
 }

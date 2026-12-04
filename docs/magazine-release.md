@@ -28,3 +28,26 @@ stock photograph presented as the work. Homepage fixture QA covers 360/768/1440p
 16 works, category filtering, empty/error/retry states and app manifest. Existing
 anonymous-interaction and admin-menu browser checks also passed. Fixtures do not
 verify remote image retrieval or physical installed-device behavior.
+
+## Reference-image revision
+
+- Shared `SiteFrame` now supplies the same transparent-logo masthead, navigation,
+  corner ornaments and footer on public, story, account and protected workspace routes.
+- `heritage.css` aligns gallery, reading, submissions, partnership, authentication,
+  dashboard and CMS surfaces with the ivory/ink/terracotta magazine identity.
+- Homepage follows the attached reference hierarchy: photographic mission lead,
+  illustrated story choice, three editorial columns, stacked features, quote,
+  panorama banner, four-card row, compact partnership strip and landscape closing.
+- Five generated editorial illustrations are optimized WebP assets. Disclosure in
+  the shared footer and story captions distinguishes them from participant artwork.
+  Real published participant cards keep their actual first photo (or book motif).
+- Six original introductory learning texts live in `lib/editorial-stories.ts` and
+  `/cerita/[slug]`, separate from participant points and the Supabase editorial CMS.
+  They have no invented publication dates, readership rankings or documentary claims.
+  They are code-managed; the existing CMS entries remain independently editable.
+- No nonfunctional video controls or fictitious social links were added. The culture
+  banner links to a real reading page. Active sponsor records still populate the sidebar.
+- Browser fixtures passed public routes at 360/768/1440px, authenticated workspace
+  routes at 360/1440px, working story/filter links, mobile admin entry and anonymous
+  likes/comments. These are browser fixtures, not live content/storage or physical
+  installed-app verification. Pixel-identical rendering is not claimed.
