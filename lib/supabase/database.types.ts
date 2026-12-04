@@ -117,6 +117,8 @@ export type Database = {
       submit_participant: { Args: { application_id: string; consent_confirmed: boolean }; Returns: undefined };
       review_participant: { Args: { application_id: string; decision: string; review_note?: string }; Returns: undefined };
       withdraw_participant: { Args: { application_id: string }; Returns: undefined };
+      reader_interact: { Args: {target:string;visitor:string;action:string;message?:string}; Returns: Json };
+      reader_status: { Args: {target:string;visitor:string}; Returns: Json };
       interact_work: { Args: { target: string; action: string; message?: string }; Returns: Json };
       read_work_interactions: { Args: { target: string; page_offset?: number }; Returns: Json };
       review_work_comment: { Args: { comment_id: string; decision: string; review_note?: string }; Returns: undefined };
