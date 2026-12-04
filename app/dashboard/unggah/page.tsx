@@ -1,4 +1,5 @@
 "use client";
+import {RUBRICS,isRubric} from "@/lib/rubrics";
 import "../dashboard.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -30,7 +31,7 @@ export default function UploadWorkPage() {
         if (!active) return;
         if (error || !data?.work_package || data.user_id !== user.id || data.status !== "rejected" || data.is_public) { setError("Paket tidak ditemukan, bukan milik Anda, atau belum berstatus perlu revisi."); return; }
         setPack(data.work_package as unknown as WorkPackage); setRevision(revisionId);
-      }
+      } else if(active){const initialRubric=new URLSearchParams(window.location.search).get("rubrik");if(isRubric(initialRubric))setPack(blankPackage(initialRubric));}
       if (active) setReady(true);
     };
     void load().catch(() => { if (active) setError("Koneksi tidak tersedia. Muat ulang halaman."); });
@@ -84,7 +85,7 @@ export default function UploadWorkPage() {
           <label className="account-field" htmlFor="package-category"><span>Rubrik karya</span><select id="package-category" value={pack.category} onChange={(event) => {
             if (dirty && !window.confirm("Ganti rubrik dan kosongkan form? Foto yang sudah diunggah tetap privat; hapus lewat Kelola foto lepas.")) return;
             change({...blankPackage(event.target.value as SubmissionCategory),participant_id:pack.participant_id});
-          }}>{Object.keys(packageRules).map((category) => <option key={category}>{category}</option>)}</select></label>
+          }}>{RUBRICS.map((category) => <option key={category}>{category}</option>)}</select></label>
           <p><strong>{rules.audience}</strong> · Jenjang peserta harus sesuai rubrik; diperiksa kembali di server.</p><p>{rules.hint}</p>
           <p>Jadwal editorial: minimal 2 hari sekali. Belum diberlakukan sebagai validasi jadwal pilot. Antispam teknis tetap 60 detik dan 10 kiriman/revisi per 24 jam.</p>
           {pack.category === "Jurnalistik" && <label className="account-field" htmlFor="news-type"><span>Bentuk berita</span><select id="news-type" value={pack.news_type} onChange={(event) => change({ ...pack, news_type: event.target.value })}><option>Straight News</option><option>Feature</option></select></label>}

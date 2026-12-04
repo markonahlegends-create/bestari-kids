@@ -1,4 +1,7 @@
 "use client";
+import {RUBRICS} from "@/lib/rubrics";
+import {useRubricFilter} from "@/lib/use-rubric-filter";
+import RubricWorkspace from "../components/rubric-workspace";
 
 import "../dashboard/dashboard.css";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -27,6 +30,7 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const [adminView,setAdminView]=useWorkspaceView("queue",["queue","comments","messages","stats"]);
   const [query, setQuery] = useState("");
+  const [rubricFilter,setRubricFilter]=useRubricFilter();
   const [searchField, setSearchField] = useState("title");
   const [listPage, setListPage] = useState(0);
   const [total, setTotal] = useState(0);
@@ -76,6 +80,7 @@ export default function AdminDashboardPage() {
       return;
     }
     let listQuery = supabase.from("submissions").select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at,work_package", { count: "exact" });
+    if(rubricFilter!=="all")listQuery=listQuery.eq("category",rubricFilter);
     if (query && searchField === "alias") {
       const { data: matches, error: aliasError } = await supabase.from("profiles").select("id").ilike("alias", searchPattern(query)).order("id").limit(101);
       if (request !== listRequest.current) return;
@@ -120,7 +125,7 @@ export default function AdminDashboardPage() {
     }
     setError("");
     setLoading(false);
-  }, [router, query, searchField, filter, listPage, inboxPage]);
+  }, [router, query, searchField, filter, listPage, inboxPage, rubricFilter]);
 
   useEffect(() => {
     void Promise.resolve().then(() => loadAdminData());
@@ -253,7 +258,7 @@ export default function AdminDashboardPage() {
             <>
 
               <section hidden={adminView!=="messages"} className="workspace-panel"><h2>Notifikasi admin ({inbox.filter((item) => !item.read_at).length} belum dibaca di halaman ini)</h2><p>Kiriman baru dan revisi masuk diperiksa setiap 15 detik saat panel terbuka.</p>{inboxError && <p role="alert">{inboxError}</p>}<div className="compact-inbox" aria-live="polite">{!inbox.length && <p>Belum ada notifikasi.</p>}{inbox.map((item) => <article className="workspace-submission-card" key={item.id}><strong>{!item.read_at && "Baru · "}{item.title}</strong><p>{item.message}</p><small>{formatDate(item.created_at)}</small>{item.submission_id && <p><Link href={`/dashboard/karya/${item.submission_id}`}>Buka detail & riwayat</Link></p>}{!item.read_at && <button className="button button-outline" onClick={() => void markRead(item.id)}>Tandai dibaca</button>}</article>)}</div><nav className="points-live-pagination" aria-label="Halaman inbox admin"><button className="button button-outline" disabled={!inboxPage} onClick={()=>setInboxPage(n=>n-1)}>Pesan sebelumnya</button><span>{inboxTotal} pesan · Halaman {inboxPage+1}</span><button className="button button-outline" disabled={(inboxPage+1)*10>=inboxTotal} onClick={()=>setInboxPage(n=>n+1)}>Pesan berikutnya</button></nav></section>
-              <div hidden={adminView!=="queue"}><p className="list-scope-note">Ringkasan hasil pada halaman ini, bukan total seluruh antrean.</p>
+              <div hidden={adminView!=="queue"}><RubricWorkspace admin/><p className="list-scope-note">Ringkasan hasil pada halaman ini, bukan total seluruh antrean.</p>
               <div className="workspace-stat-grid">
                 <article className="workspace-stat-card"><span className="workspace-stat-icon"><Clock3 size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.status === "pending").length}</span><span className="workspace-stat-label">Menunggu moderasi</span></article>
                 <article className="workspace-stat-card"><span className="workspace-stat-icon workspace-stat-icon-green"><Check size={18} /></span><span className="workspace-stat-number">{submissions.filter((row) => row.status === "approved" && !row.is_public).length}</span><span className="workspace-stat-label">Disetujui privat</span></article>
@@ -263,7 +268,7 @@ export default function AdminDashboardPage() {
               <section className="workspace-panel">
                 <div className="workspace-panel-heading"><div><span className="small-label">KIRIMAN AKUN TERKONFIRMASI</span><h2>Antrean moderasi</h2><p>Periksa isi dan foto sebelum menyetujui. Publikasi dilakukan terpisah.</p></div><span className="workspace-panel-icon"><UsersRound size={18} /></span></div>
                 <ListControls id="admin" query={query} onSearch={(value) => { setQuery(value); setListPage(0); }} page={listPage} total={total} busy={listBusy} onPage={setListPage}>
-                  <label className="account-field" htmlFor="search-field"><span>Cari berdasarkan</span><select id="search-field" value={searchField} onChange={(event) => { setSearchField(event.target.value); setListPage(0); }}><option value="title">Judul karya</option><option value="alias">Alias peserta</option></select></label>
+                  <label className="account-field" htmlFor="admin-rubric"><span>Rubrik karya</span><select id="admin-rubric" value={rubricFilter} onChange={e=>{setRubricFilter(e.target.value);setListPage(0);}}><option value="all">Semua rubrik</option>{RUBRICS.map(r=><option key={r} value={r}>{r}</option>)}</select></label><label className="account-field" htmlFor="search-field"><span>Cari berdasarkan</span><select id="search-field" value={searchField} onChange={(event) => { setSearchField(event.target.value); setListPage(0); }}><option value="title">Judul karya</option><option value="alias">Alias peserta</option></select></label>
                 </ListControls>
                 <label className="account-field" htmlFor="queue-filter"><span>Filter antrean</span><select id="queue-filter" value={filter} onChange={(event) => { setFilter(event.target.value); setListPage(0); }}><option value="all">Semua status</option><option value="pending">Menunggu</option><option value="rejected">Perlu revisi</option><option value="private">Disetujui privat</option><option value="public">Tayang publik</option></select></label>
                 {listBusy ? <p role="status">Memuat antrean…</p> : visibleSubmissions.length === 0 ? <div className="workspace-empty"><span><Clock3 size={20} /></span><strong>Tidak ada kiriman pada filter ini</strong><p>Kiriman muncul setelah peserta atau pendamping mengirim karya.</p></div> : (

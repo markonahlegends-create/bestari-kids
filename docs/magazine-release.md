@@ -85,3 +85,26 @@ Browser fixture checks cover public/contact pages at 360/768/1440px, private lay
 at 360/1440px, contact link targets, sidebar-to-CMS tab navigation, user notification
 URL state, mobile admin entry and anonymous interactions. This is not a live privileged
 CRUD or physical device test.
+
+## Restore the original seven rubrics
+
+`lib/rubrics.ts` is the canonical ordered list matching the existing submission enum:
+Puisi, Cerpen, Jurnalistik, Visual Art, Gambar Mewarnai, Komik, Poster. Public navigation,
+footer, homepage filters, gallery, package selection, moderator/user list filters and
+new editorial CMS choices now use it. No new participant rubric or SQL enum migration.
+
+Gallery and private lists support `?rubrik=...`; database category predicates apply
+before server pagination, and invalid values fall back to all categories. Dashboard
+rubric cards link to moderator queues, the user's own submissions and preselected
+new packages. Revision packages retain their stored rubric. Each rubric reuses the
+original `packageRules` audience/minimum/media guidance, including paired coloring
+photos, ordered comic pages and the 1,000-character journalism limit.
+
+Magazine-level Sastra/Budaya/Multimedia grouping labels no longer replace participant
+rubrics. Art learning reads are labelled Visual Art; cultural essays are explicitly
+Catatan budaya under editorial reading, not silently recategorized as participant
+journalism. Existing database records/custom historical editorial labels are preserved;
+the CMS shows any legacy label when editing rather than silently overwriting it.
+
+Rubric fixture QA checks all seven gallery query predicates, private rubric filters,
+seven dashboard cards, package URL preset, CMS selection and invalid URL handling.

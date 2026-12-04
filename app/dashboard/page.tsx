@@ -1,4 +1,7 @@
 "use client";
+import {RUBRICS} from "@/lib/rubrics";
+import {useRubricFilter} from "@/lib/use-rubric-filter";
+import RubricWorkspace from "../components/rubric-workspace";
 
 import "./dashboard.css";
 import ListControls, { PAGE_SIZE, searchPattern } from "./list-controls";
@@ -34,6 +37,7 @@ export default function UserDashboardPage() {
   const [view,setView]=useWorkspaceView("ringkasan",["ringkasan","kiriman","pesan","teks"]);
   useEffect(()=>{const sync=()=>{const h=window.location.hash;if(h.startsWith('#work-'))setView('kiriman');if(h==='#kirim-karya')setView('teks');};window.addEventListener('hashchange',sync);void Promise.resolve().then(sync);return()=>window.removeEventListener('hashchange',sync);},[setView]);
   const [query, setQuery] = useState("");
+  const [rubricFilter,setRubricFilter]=useRubricFilter();
   const [listFilter, setListFilter] = useState("all");
   const [listPage, setListPage] = useState(0);
   const [total, setTotal] = useState(0);
@@ -82,6 +86,7 @@ export default function UserDashboardPage() {
     draftOwner.current = authData.user.id;
     setUserId(authData.user.id);
     let listQuery = supabase.from("submissions").select("id,user_id,category,title,content,status,is_public,reviewer_note,reviewer_id,reviewed_at,created_at,published_at,work_package", { count: "exact" }).eq("user_id", authData.user.id);
+    if(rubricFilter!=="all")listQuery=listQuery.eq("category",rubricFilter);
     if (query) listQuery = listQuery.ilike("title", searchPattern(query));
     if (listFilter !== "all") listQuery = listQuery.eq("status", listFilter as Submission["status"]);
     const [{ data: profileData, error: profileError }, { data: submissionData, error: submissionError, count }] = await Promise.all([
@@ -113,7 +118,7 @@ export default function UserDashboardPage() {
     setSubmissions(submissionData ?? []);
     setPageError("");
     setLoading(false);
-  }, [router, query, listFilter, listPage, notificationPage]);
+  }, [router, query, listFilter, listPage, notificationPage, rubricFilter]);
 
   useEffect(() => {
     void Promise.resolve().then(() => loadDashboard());
@@ -236,7 +241,7 @@ export default function UserDashboardPage() {
             <span className="workspace-live-badge"><span className="workspace-online-dot" /> Terhubung ke akun</span>
           </div>
 
-          <nav className="workspace-view-tabs" aria-label="Bagian dashboard">{[['ringkasan','Ringkasan'],['kiriman','Kiriman saya'],['pesan','Notifikasi']].map(([key,label])=><button key={key} type="button" aria-pressed={view===key} onClick={()=>setView(key)}>{label}</button>)}<Link href="/dashboard/unggah">＋ Kirim karya</Link></nav>
+          <section hidden={view!=="ringkasan"}><RubricWorkspace/></section><nav className="workspace-view-tabs" aria-label="Bagian dashboard">{[['ringkasan','Ringkasan'],['kiriman','Kiriman saya'],['pesan','Notifikasi']].map(([key,label])=><button key={key} type="button" aria-pressed={view===key} onClick={()=>setView(key)}>{label}</button>)}<Link href="/dashboard/unggah">＋ Kirim karya</Link></nav>
           {pageError && <div className="workspace-alert workspace-alert-error" role="alert">{pageError}<button type="button" onClick={() => void loadDashboard()}>Coba muat ulang</button></div>}
 
           <section hidden={view!=="pesan"} className="workspace-panel" aria-labelledby="notifications-title">
@@ -281,7 +286,7 @@ export default function UserDashboardPage() {
           <section hidden={view!=="kiriman"} className="workspace-panel" aria-labelledby="works-title">
             <div className="workspace-panel-heading"><div><span className="small-label">HANYA TERLIHAT UNTUK ANDA & ADMIN</span><h2 id="works-title">Kiriman saya</h2><p>Status diperbarui setelah admin meninjau.</p></div><span className="workspace-panel-icon"><BookOpen size={18} /></span></div>
             <ListControls id="member" query={query} onSearch={(value) => { setQuery(value); setListPage(0); }} page={listPage} total={total} busy={listBusy} onPage={setListPage}>
-              <label className="account-field" htmlFor="member-filter"><span>Status kiriman</span><select id="member-filter" value={listFilter} onChange={(event) => { setListFilter(event.target.value); setListPage(0); }}><option value="all">Semua status</option><option value="pending">Menunggu</option><option value="rejected">Perlu revisi</option><option value="approved">Disetujui</option></select></label>
+              <label className="account-field" htmlFor="user-rubric"><span>Rubrik karya</span><select id="user-rubric" value={rubricFilter} onChange={e=>{setRubricFilter(e.target.value);setListPage(0);}}><option value="all">Semua rubrik</option>{RUBRICS.map(r=><option key={r} value={r}>{r}</option>)}</select></label><label className="account-field" htmlFor="member-filter"><span>Status kiriman</span><select id="member-filter" value={listFilter} onChange={(event) => { setListFilter(event.target.value); setListPage(0); }}><option value="all">Semua status</option><option value="pending">Menunggu</option><option value="rejected">Perlu revisi</option><option value="approved">Disetujui</option></select></label>
             </ListControls>
             {listBusy ? <p role="status">Memuat kiriman…</p> : submissions.length === 0 ? (
               <div className="workspace-empty"><span><BookOpen size={20} /></span><strong>Tidak ada kiriman yang cocok</strong><p>Ubah pencarian/filter, atau pilih Kirim karya untuk memulai.</p></div>
