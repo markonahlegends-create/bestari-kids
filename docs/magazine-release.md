@@ -11,3 +11,20 @@ Owner explicitly approved no-login reading, likes, comments and sharing; email s
 - Existing public comment read/admin queue functions changed to LEFT JOIN profiles with anonymous fallback alias; my_interaction_points includes anonymous rows rather than excluding NULL actor IDs. Private participant identities/documents never granted to anon.
 
 QA: ESLint and production build passed19routes; browser-magazine fixture test passed no public login links, 360/768/1440 overflow check, anonymous like and pending-comment flow. Live rollback SQL tested anon like/unlike/status, pending-comment nonvisibility, early view not active; fixture rows rolled back. New public-write model does not have production load/bot-resistance assurance; real phone/WhatsApp and email editorial workflow require operator testing. Historical UI suites referring to old homepage/login-required interactions need new acceptance expectations.
+
+## Approved editorial identity
+
+Homepage now uses the selected desktop/mobile magazine direction: ivory paper,
+terracotta/teal/gold accents, typographic masthead, rubric filters, lead story,
+three-column desktop reading area, responsive cards and the retained mobile dock.
+The selected raster logo is used in the masthead/footer and cropped into application
+icons, Apple touch icon, and favicon. `app/manifest.ts` supplies standalone-app metadata.
+These are raster assets, not a vector logo master. Existing installations may cache icons.
+
+All story titles, excerpts, dates and images come from published Supabase records.
+Sections disappear when insufficient content exists; no popularity or readership ranking
+is invented. Works without a photo receive a clearly decorative book motif, not a
+stock photograph presented as the work. Homepage fixture QA covers 360/768/1440px,
+16 works, category filtering, empty/error/retry states and app manifest. Existing
+anonymous-interaction and admin-menu browser checks also passed. Fixtures do not
+verify remote image retrieval or physical installed-device behavior.

@@ -1,0 +1,2 @@
+import type {MetadataRoute} from 'next';
+export default function manifest():MetadataRoute.Manifest{return {name:'Bestari Kids — Seni, Cerita, Budaya',short_name:'Bestari Kids',description:'Media pembelajaran dan kreativitas pelajar dalam seni dan budaya.',start_url:'/',scope:'/',display:'standalone',background_color:'#fcf9ef',theme_color:'#a84d2e',lang:'id',icons:[{src:'/brand/icon-192.png',sizes:'192x192',type:'image/png'},{src:'/brand/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'}]};}

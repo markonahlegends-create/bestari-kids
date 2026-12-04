@@ -22,6 +22,8 @@ export const metadata: Metadata = {
     "BERKARYA DAN BERSENANG-SENANG. Galeri seni, sastra, dan budaya pelajar.",
   robots: { index: false, follow: false, nocache: true },
   applicationName: "Bestari Kids",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: [{url: "/favicon.ico"}, {url: "/brand/icon-192.png", sizes: "192x192", type: "image/png"}], apple: [{url: "/brand/apple-touch-icon.png", sizes: "180x180"}] },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
