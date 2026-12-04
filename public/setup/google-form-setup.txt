@@ -1,0 +1,19 @@
+BESTARI KIDS — AKTIVASI GOOGLE FORM
+Status: template siap; belum merupakan Form Google aktif.
+
+1. Buka script.google.com dengan akun dewasa pengelola. Buat proyek dan tempel bestari-google-form.gs.
+2. Jalankan createBestariForm. Otorisasi Forms/Sheets/Drive sesuai dialog Google. Jangan membagikan edit Form, Spreadsheet respons, atau proyek Apps Script kepada publik.
+3. Log menampilkan Form ID, tautan responden (/viewform), tautan edit dan spreadsheet privat. Periksa semua tujuh cabang pada Preview. Bila akun Google meminta publikasi Form, publikasikan untuk menerima respons, bukan spreadsheet atau ringkasan jawaban.
+4. Admin Bestari Kids → Pusat pengelolaan redaksi → Kiriman Google Form → Penyiapan. Isi URL responden dan Form ID. Simpan; token hanya tampil sekali. JANGAN masukkan service-role key atau kata sandi Google.
+5. Apps Script → Project Settings → Script Properties:
+   BESTARI_FORM_ID = ID dari langkah 3 (sudah otomatis diisi)
+   BESTARI_SUPABASE_URL = https://brgxbnpndnlsenfesliy.supabase.co
+   BESTARI_PUBLISHABLE_KEY = sb_publishable_CHDwmbq6WOZ5OtYRrBkzAw_RLhH1KSg
+   BESTARI_SHARED_SECRET = token dari dashboard (rahasia)
+6. Jalankan installBestariTrigger dan izinkan trigger + UrlFetch.
+7. Kirim contoh respons masing-masing rubrik. Periksa dashboard admin: jawaban, rubrik, kontak dewasa dan lampiran tautan. Status harus Baru, bukan terbit. Uji ulang retryBestariSync: tidak boleh menambah duplikat.
+8. Jika ada kegagalan, respons tetap ada di Form/Sheet; periksa Apps Script Executions. retryBestariSync memproses maksimal 25 per panggilan dengan cursor. Trigger per jam melanjutkan backlog. Memutar token di dashboard perlu mengganti Script Property.
+9. Skrip menggunakan tautan Drive privat, BUKAN fitur unggah berkas Google Form (tidak disediakan Apps Script FormApp). Pengirim harus berbagi hanya dengan alvarendrakusumah1804@gmail.com sebagai Viewer. Redaksi wajib mengecek akses berkas; jangan mengubah data anak menjadi publik.
+10. Aturan jumlah judul/jenjang/urutan gambar diverifikasi admin. Validasi Jurnalistik maksimal 1.000 karakter disediakan di Form. Respons tidak otomatis menjadi paket peserta, publikasi atau poin. Revisi melalui respons baru dengan ID respons sebelumnya, dan kontak email manual. Persetujuan wali diverifikasi terpisah; konfirmasi Google Form saja tidak cukup.
+
+Sebelum peluncuran, lengkapi identitas pengelola, kontak privasi, retensi, dan penjelasan persetujuan sesuai kebijakan pengelola. Template bukan jaminan kepatuhan hukum.

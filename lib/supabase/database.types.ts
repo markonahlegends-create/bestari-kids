@@ -94,7 +94,8 @@ export type Database = {
     };
     Views: {
       published_editorial: { Row: { id:string; title:string; rubric:string; body:string; updated_at:string }; Relationships: [] };
-      active_sponsors: { Row: { id:string; sponsor:string; title:string; body:string; link:string }; Relationships: [] };
+      published_intake_settings: { Row: {form_url:string}; Relationships: [] };
+      active_sponsors: { Row: { id:string; sponsor:string; title:string; body:string; link:string; image_path:string|null; placements:string[] }; Relationships: [] };
       published_work_photos: { Row: { work_id: string; photo_id: string; path: string; title: string; label: string; item_order: number; photo_order: number }; Relationships: [] };
       published_works: {
         Row: {
@@ -109,6 +110,13 @@ export type Database = {
       };
     };
     Functions: {
+      save_sponsor_banner: {Args:{details:Json;record_id?:string|null};Returns:string};
+      submit_public_partnership: {Args:{organization:string;contact_name:string;contact_email:string;message:string;visitor_id:string};Returns:string};
+      admin_partnerships: {Args:{page_offset?:number};Returns:Json};
+      configure_google_form: {Args:{form_url:string;form_id:string};Returns:string};
+      admin_form_inbox: {Args:{page_offset?:number};Returns:Json};
+      review_form_submission: {Args:{record_id:string;new_status:string;review_note:string;guardian_verified:boolean};Returns:undefined};
+
       send_partnership: { Args: { organization:string; message:string }; Returns:string };
       admin_workspace: { Args: { section:string; search_text?:string; page_offset?:number }; Returns:Json };
       delete_admin_content: { Args: {section:string;record_id:string}; Returns: undefined };

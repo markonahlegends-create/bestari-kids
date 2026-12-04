@@ -14,6 +14,7 @@ export default function WorkspaceFrame({children}:{children:React.ReactNode}){
  {href:'/admin/peserta',label:'Review peserta',icon:UsersRound,group:'PENGELOLAAN'},
  {href:'/admin/kelola?tab=users',label:'Direktori akun',icon:UserRound,group:''},
  {href:'/admin/kelola?tab=ads',label:'Iklan & mitra',icon:Megaphone,group:''},
+ {href:'/admin/kelola?tab=forms',label:'Kiriman Google Form',icon:FilePenLine,group:''},
  {href:'/admin/kelola?tab=inquiries',label:'Permintaan kerja sama',icon:Handshake,group:''},
  {href:'/dashboard/profil',label:'Profil saya',icon:UserRound,group:'AKUN'}
  ]:[
