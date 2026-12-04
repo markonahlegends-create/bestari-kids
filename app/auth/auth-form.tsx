@@ -20,8 +20,9 @@ function friendlyAuthError(message: string) {
   return message;
 }
 
-export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
+export default function AuthForm({ initialMode, adminReturn=false }: { initialMode: AuthMode; adminReturn?: boolean }) {
   const router = useRouter();
+  const destination=adminReturn?"/admin":"/dashboard";
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState("");
   const [alias, setAlias] = useState("");
@@ -41,16 +42,16 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
     const client = getSupabaseBrowserClient();
     let active = true;
     void client.auth.getSession().then(({ data }) => {
-      if (active && data.session) router.replace("/dashboard");
+      if (active && data.session) router.replace(destination);
     });
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
-      if (active && session) router.replace("/dashboard");
+      if (active && session) router.replace(destination);
     });
     return () => {
       active = false;
       listener.subscription.unsubscribe();
     };
-  }, [router]);
+  }, [router,destination]);
 
   const setAuthMode = useCallback((next: AuthMode) => {
     setMode(next);
@@ -95,7 +96,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
       if (mode === "login") {
         const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (signInError) throw signInError;
-        router.replace("/dashboard");
+        router.replace(destination);
         router.refresh();
         return;
       }
@@ -110,7 +111,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
       });
       if (signUpError) throw signUpError;
       if (data.session) {
-        router.replace("/dashboard");
+        router.replace(destination);
         router.refresh();
         return;
       }

@@ -58,7 +58,7 @@ export default function AdminDashboardPage() {
     const supabase = getSupabaseBrowserClient();
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (authError || !authData.user) {
-      router.replace("/auth?mode=login");
+      router.replace("/auth?mode=login&next=admin");
       return;
     }
     if (request !== listRequest.current) return;
@@ -127,7 +127,7 @@ export default function AdminDashboardPage() {
     if (!isSupabaseConfigured()) return;
     const supabase = getSupabaseBrowserClient();
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") { listRequest.current++; setSubmissions([]); setNotes({}); setAliases({}); setProfile(null); router.replace("/auth?mode=login"); }
+      if (event === "SIGNED_OUT") { listRequest.current++; setSubmissions([]); setNotes({}); setAliases({}); setProfile(null); router.replace("/auth?mode=login&next=admin"); }
     });
     const refresh = () => { if (document.visibilityState === "visible") void loadAdminData(); };
     const timer = window.setInterval(refresh, 15000);
@@ -217,7 +217,7 @@ export default function AdminDashboardPage() {
 
   const signOut = async () => {
     await getSupabaseBrowserClient().auth.signOut();
-    router.replace("/auth?mode=login");
+    router.replace("/auth?mode=login&next=admin");
   };
 
   if (loading) return <main className="workspace-loading"><LoaderCircle size={24} className="auth-spinner" /><p>Memeriksa peran admin…</p></main>;
