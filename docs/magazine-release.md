@@ -51,3 +51,13 @@ verify remote image retrieval or physical installed-device behavior.
   routes at 360/1440px, working story/filter links, mobile admin entry and anonymous
   likes/comments. These are browser fixtures, not live content/storage or physical
   installed-app verification. Pixel-identical rendering is not claimed.
+
+## Additional publication ad spaces
+
+Removed the requested AI sentence from the shared footer; article-specific image
+captions are unchanged. Added an in-flow magazine ad variant at the homepage lead
+and after the latest row, in the introductory stories (reading break and ending),
+and before/after participant reading content. CMS editorial article placements
+now use the same variant. Every placement is labelled IKLAN, links to the existing
+partnership page when vacant, and displays active sponsor records when available.
+No new advertiser records, billing, impression metrics or per-slot targeting added.
