@@ -7,6 +7,7 @@ export const AD_SLOTS=[
  {id:'work_top',label:'Karya peserta · pembuka',href:'/karya',size:'1000 × 400'},
  {id:'work_end',label:'Karya peserta · sebelum interaksi',href:'/karya',size:'1000 × 400'},
  {id:'editorial_middle',label:'Artikel CMS · tengah',href:'/redaksi',size:'1000 × 400'},
+ {id:'sponsor_logos',label:'Logo sponsor · beranda & artikel',href:'/#iklan-sponsor_logos',size:'480 × 200'},
  {id:'editorial_end',label:'Artikel CMS · akhir',href:'/redaksi',size:'1200 × 300'}
 ] as const;
 export type AdSlot=typeof AD_SLOTS[number]['id'];
