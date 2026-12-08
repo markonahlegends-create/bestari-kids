@@ -40,3 +40,19 @@
 - `tests/browser-magazine-cms.mjs` fixture PASS: 10 opsi rubrik, 6 posisi beranda, save payload, korelasi link publik, viewport 390/768/1440 tanpa overflow, flipbook next+mode gulir, redirect upload, HTTP PDF + signature.
 - Browser awal memakai GPU SwiftShader crash pada pengulangan; tes akhirnya PASS dengan GPU dinonaktifkan, tanpa melonggarkan web security. Screenshot fixture bukan bukti privileged CRUD live.
 - Belum diuji: upload gambar nyata melalui sesi admin produksi, end-to-end Google Form bergambar sampai publikasi, semua menu admin dengan akun nyata, perangkat PWA fisik.
+
+## Revision: dedicated rubrics and specialized panels (2 December 2026)
+- Ten canonical `/rubrik/[slug]` pages replace the archive selector; public DB query filters rubric and paginates 12 articles. Search, retry, empty state and responsive 3/2/1 grids implemented.
+- Navigation details close on link click, route change, Escape and outside pointer.
+- Classic WordPress-inspired content list/editor (not WordPress software or a literal pixel-perfect clone): status counts, title/author search, rubric filter, selection/bulk operations, 20-row pagination, title/body, excerpt, featured image, publication box and placement metadata. Editor remains plain text, not Gutenberg, and deletion is permanent after confirmation (no Trash/revisions/autosave).
+- Separate `/admin/komik` and `/admin/lomba` editing panels. Comics expose ordered pages; contests expose organizer, deadline (end of day WIB), source HTTPS URL, eligibility, fees and registration status. SQL RPC validates published contests and requires comic pages. Existing publication and source-review protections retained.
+- Proposal HTML/PDF includes real Bestari Kids logo and event arrangements initiated by Bestari Kids or requested by prospective partners; negotiated scope/budget only.
+- Original fictional three-page comic `Penjaga Taman Kecil`, AI-assisted illustrations reviewed visually; optimized WebP files total about 1.2 MB. Content seed is idempotent; execute only after images deploy. Existing 2025 competition archive gets explicit metadata; no fabricated open deadlines.
+
+### Tests before revision commit/push
+- `npm run lint`: PASS.
+- Environment-configured `npm run build`: PASS (34 static pages, including ten rubric routes).
+- `git diff --check`: PASS.
+- Updated `tests/browser-magazine-cms.mjs`: PASS against local production build. Fixture browser coverage: eight general rubric controls + two specialized panels, draft save and six placements, home/flipbook, PDF, retired upload redirect, all ten canonical routes, 12/12/1 pagination for 25 records, search empty, failed fetch/retry, invalid slug 404, dropdown click/Escape/outside closure, category/home overflow checks at 390/768/1440px. Screenshots reviewed for editor/category layout.
+- Live Supabase transaction with rollback: PASS for draft hidden from public view, contest JSON persistence and publish, invalid contest rejection, empty comic rejection, permanent delete and non-admin RPC rejection. No QA content retained.
+- Bounds: fixture browser tests do not prove real production admin image upload/authentication, bulk operations under partial network failure, or end-to-end private Google Form image handling. No claim of zero bugs or 100% WordPress equivalence. Full points/ads/auth regression suite not rerun for this revision.
