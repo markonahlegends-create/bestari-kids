@@ -93,6 +93,7 @@ export type Database = {
       };
     };
     Views: {
+      magazine_articles: {Row: import("../magazine").MagazineArticle;Relationships:[]};
       published_editorial: { Row: { id:string; title:string; rubric:string; body:string; updated_at:string }; Relationships: [] };
       published_intake_settings: { Row: {form_url:string}; Relationships: [] };
       active_sponsors: { Row: { id:string; sponsor:string; title:string; body:string; link:string; image_path:string|null; placements:string[] }; Relationships: [] };
@@ -110,6 +111,7 @@ export type Database = {
       };
     };
     Functions: {
+      manage_magazine: {Args:{action:string;details?:Json;record_id?:string|null};Returns:Json};
       save_sponsor_banner: {Args:{details:Json;record_id?:string|null};Returns:string};
       submit_public_partnership: {Args:{organization:string;contact_name:string;contact_email:string;message:string;visitor_id:string};Returns:string};
       admin_partnerships: {Args:{page_offset?:number};Returns:Json};

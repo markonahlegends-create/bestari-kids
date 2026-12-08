@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useEffect,useState} from 'react';
-import {BarChart3,ShieldCheck,FilePenLine,UsersRound,Megaphone,Mail,Home,BookOpen,Bell,UserRound,Plus,ArrowUpRight,Handshake} from 'lucide-react';
+import {BarChart3,ShieldCheck,FilePenLine,UsersRound,Megaphone,Mail,UserRound,ArrowUpRight,Handshake} from 'lucide-react';
 import Brand from './brand';
 export default function WorkspaceFrame({children}:{children:React.ReactNode}){
  const path=usePathname();const admin=path.startsWith('/admin');const [search,setSearch]=useState('');
@@ -10,7 +10,7 @@ export default function WorkspaceFrame({children}:{children:React.ReactNode}){
  const items=admin?[
  {href:'/admin',label:'Moderasi karya',icon:ShieldCheck,group:'REDAKSI'},
  {href:'/admin/kelola?tab=stats',label:'Statistik & laporan',icon:BarChart3,group:''},
- {href:'/admin/kelola?tab=editorial',label:'Konten redaksi',icon:FilePenLine,group:''},
+ {href:'/admin/kelola?tab=editorial',label:'Artikel & posisi beranda',icon:FilePenLine,group:''},
  {href:'/admin/peserta',label:'Review peserta',icon:UsersRound,group:'PENGELOLAAN'},
  {href:'/admin/kelola?tab=users',label:'Direktori akun',icon:UserRound,group:''},
  {href:'/admin/kelola?tab=ads',label:'Iklan & mitra',icon:Megaphone,group:''},
@@ -18,11 +18,8 @@ export default function WorkspaceFrame({children}:{children:React.ReactNode}){
  {href:'/admin/kelola?tab=inquiries',label:'Permintaan kerja sama',icon:Handshake,group:''},
  {href:'/dashboard/profil',label:'Profil saya',icon:UserRound,group:'AKUN'}
  ]:[
- {href:'/dashboard?view=ringkasan',label:'Ringkasan',icon:Home,group:'RUANG KARYA'},
- {href:'/dashboard?view=kiriman',label:'Kiriman saya',icon:BookOpen,group:''},
- {href:'/dashboard?view=pesan',label:'Notifikasi',icon:Bell,group:''},
- {href:'/dashboard/unggah',label:'Paket karya baru',icon:Plus,group:'BERKARYA'},
- {href:'/dashboard/profil',label:'Profil & peserta',icon:UsersRound,group:''}
+ {href:'/kirim-karya',label:'Penerimaan bahan via Form',icon:FilePenLine,group:'REDAKSI'},
+ {href:'/dashboard/profil',label:'Profil akun',icon:UserRound,group:''}
  ];
  const isActive=(href:string)=>{const [p,q]=href.split('?');if(p!==path)return false;if(!q)return true;const param=admin?'tab':'view';return new URLSearchParams(q).get(param)===(new URLSearchParams(search).get(param)??(admin?'stats':'ringkasan'));};
  const active=items.find(i=>isActive(i.href));
