@@ -1,3 +1,5 @@
-import {ImageResponse} from 'next/og';
+import {readFile} from 'node:fs/promises';
+import path from 'node:path';
 export const runtime='nodejs';
-export async function GET(){return new ImageResponse(<div style={{width:'100%',height:'100%',display:'flex',background:'#f2f6f5',padding:64,fontFamily:'sans-serif',position:'relative'}}><div style={{display:'flex',flexDirection:'column',justifyContent:'space-between',width:'100%',border:'2px solid #d2e3de',borderRadius:32,padding:48,background:'#ffffff'}}><div style={{display:'flex',fontSize:36,fontWeight:700,color:'#176d70'}}>bestari<span style={{color:'#af5237'}}>kids</span></div><div style={{display:'flex',flexDirection:'column',gap:20}}><div style={{display:'flex',fontSize:68,fontWeight:700,color:'#22344d',lineHeight:1.12}}>Karya kecil, cerita besar.</div><div style={{display:'flex',fontSize:28,color:'#526b72'}}>Ruang apresiasi seni, sastra & budaya pelajar</div></div><div style={{display:'flex',justifyContent:'space-between',fontSize:22,color:'#176d70'}}><span>Berkarya dan bersenang-senang</span><span>bestari-kids.vercel.app</span></div></div></div>,{width:1200,height:630,headers:{'Cache-Control':'public, max-age=3600'}});}
+// Preserve old share-image URLs while serving the real, uncropped Bestari Kids logo.
+export async function GET(){const image=await readFile(path.join(process.cwd(),'public/brand/share-logo-v2.png'));return new Response(image,{headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=3600'}});}
