@@ -12,4 +12,4 @@ export const AD_SLOTS=[
 ] as const;
 export type AdSlot=typeof AD_SLOTS[number]['id'];
 export type SponsorBanner={id:string;sponsor:string;title:string;body:string;link:string;active:boolean;image_path:string|null;placements:string[]};
-export function bannerUrl(path:string|null|undefined){return path?`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/bestari-ad-banners/${path}`:'';}
+export function bannerUrl(path:string|null|undefined){return path?.startsWith('/ads/swara-')?path:path?`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/bestari-ad-banners/${path}`:'';}
