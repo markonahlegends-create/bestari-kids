@@ -111,6 +111,8 @@ export type Database = {
       };
     };
     Functions: {
+      record_editorial_visit:{Args:{session_key:string;page_path:string;source_kind:string;device_kind:string;heartbeat:boolean};Returns:undefined};
+      admin_editorial_analytics:{Args:{period_days:number};Returns:Json};
       manage_magazine: {Args:{action:string;details?:Json;record_id?:string|null};Returns:Json};
       save_sponsor_banner: {Args:{details:Json;record_id?:string|null};Returns:string};
       submit_public_partnership: {Args:{organization:string;contact_name:string;contact_email:string;message:string;visitor_id:string};Returns:string};

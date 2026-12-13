@@ -5,3 +5,6 @@
 /* Compact reading rhythm; reader can still enlarge text using Aa controls. */
 .article-prose{line-height:1.85}.article-masthead h1{font-size:clamp(30px,3.8vw,50px);line-height:1.2}.article-deck{font-size:16px}.article-related-grid h3{font-size:21px}@media(max-width:600px){.article-masthead h1{font-size:29px}.article-deck{font-size:14px}.article-prose{line-height:1.85}.article-prose:first-child p:first-child:first-letter{font-size:3em}}
 .article-hero-image.contest-poster img{max-height:none;object-fit:contain}
+/* Swara Bestari reference: aprose clamp(1.06rem,1.15vw,1.2rem), 1.78 leading, 68ch. */
+.article-prose{font-size:clamp(1.06rem,1.15vw,1.2rem);line-height:1.78;max-width:68ch;margin-inline:auto}.article-inline-image{margin:1.8em 0;break-inside:avoid}.article-inline-image img{display:block;width:100%;height:auto;border-radius:4px}.article-inline-image figcaption{font-family:var(--sans,sans-serif);font-size:.72rem;line-height:1.6;color:#837966;margin-top:10px}
+.article-masthead h1{font-size:clamp(2.2rem,5.6vw,4.4rem)}.article-deck{font-size:clamp(1.05rem,1.7vw,1.35rem)}.article-prose p{margin-bottom:1.5em}

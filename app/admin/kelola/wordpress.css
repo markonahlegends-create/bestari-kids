@@ -3,3 +3,4 @@
 
 @media(max-width:999px){.wp-workspace{grid-template-columns:1fr}.wp-workspace .studio-sidebar{width:100%}}
 .wp-workspace .studio-topbar strong{font-family:inherit;font-size:14px}.wp-workspace .studio-identity .brand{max-width:100%}
+.wp-inline-image-tools{border:1px solid #c3c4c7;border-bottom:0;padding:12px;background:#fff;display:flex;gap:10px;align-items:end;flex-wrap:wrap}.wp-inline-image-tools label:not(.wp-file-label){flex:1;min-width:150px;font-size:12px}.wp-inline-image-tools label input:not([type=file]){display:block;width:100%;margin-top:5px}.wp-inline-image-tools p{width:100%;font-size:11px;color:#646970;margin:0}.wp-inline-preview{border:1px solid #c3c4c7;background:#fff;padding:20px;overflow-wrap:anywhere}.wp-inline-preview img{max-width:100%;height:auto}.wp-inline-preview figure{margin:15px 0}.wp-inline-preview figcaption{font-size:12px;color:#646970}
