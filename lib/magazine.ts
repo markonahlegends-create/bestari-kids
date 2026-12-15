@@ -1,4 +1,4 @@
-export const MAGAZINE_RUBRICS=['Puisi','Cerpen','Jurnalistik','Visual Art','Gambar Mewarnai','Komik','Poster','Kabar Kreatif','Prestasi','Info Lomba'] as const;
+export const MAGAZINE_RUBRICS=['Puisi','Cerpen','Jurnalistik','Visual Art','Gambar Mewarnai','Komik','Poster','Kabar Kreatif','Prestasi','Info Lomba','Karya Guru'] as const;
 export const HOME_SECTIONS=['Cerita Utama','Cerita Pilihan','Pilihan Redaksi','Jelajah Bacaan','Cerita Budaya','Banner Bawah'] as const;
 export type MagazineArticle={contest?:ContestInfo;id:string;title:string;rubric:string;body:string;status:string;excerpt:string;author_alias:string;cover:string;pages:string[];sections:string[];sort_order:number;guardian_verified:boolean;source_inbox_id:string|null;updated_at:string};
 export function mediaUrl(path:string){return path.startsWith('/editorial/')?path:`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/bestari-editorial-media/${path}`;}
@@ -12,6 +12,7 @@ export const RUBRIC_PAGES=[
  {name:'Poster',slug:'poster',kicker:'GAGASAN YANG TERLIHAT',description:'Pertemuan gambar dan pesan yang singkat, kuat, dan penuh makna.'},
  {name:'Kabar Kreatif',slug:'kabar-kreatif',kicker:'DARI RUANG KREATIF',description:'Kabar, gagasan, dan inspirasi dari dunia seni, literasi, dan budaya.'},
  {name:'Prestasi',slug:'prestasi',kicker:'PROSES YANG DIRAYAKAN',description:'Kisah pencapaian dan semangat belajar di balik setiap langkah maju.'},
+ {name:'Karya Guru',slug:'karya-guru',kicker:'DARI RUANG PENDIDIK',description:'Karya, refleksi, dan inspirasi para guru untuk merawat kreativitas, literasi, dan budaya belajar.'},
  {name:'Info Lomba',slug:'info-lomba',kicker:'TEMUKAN KESEMPATANMU',description:'Informasi ajang kreatif dengan penyelenggara, sumber, dan status pendaftaran yang jelas.'}
 ] as const;
 export function categoryHref(name:string){return '/rubrik/'+(RUBRIC_PAGES.find(r=>r.name===name)?.slug??'kabar-kreatif');}
