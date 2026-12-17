@@ -1,7 +1,7 @@
 export const AD_SLOTS=[
- {id:'home_lead',label:'Beranda · setelah hero',href:'/#iklan-home_lead',size:'1200 × 300'},
+ {id:'home_lead',label:'Beranda · sorotan (2 blok 70:30)',href:'/#iklan-home_lead',size:'Utama 840 × 220 · pendamping 360 × 220'},
  {id:'home_sidebar',label:'Beranda · sidebar',href:'/#iklan-home_sidebar',size:'600 × 600'},
- {id:'home_latest',label:'Beranda · setelah karya terbaru',href:'/#iklan-home_latest',size:'1200 × 300'},
+ {id:'home_latest',label:'Beranda · setelah karya terbaru (3 blok)',href:'/#iklan-home_latest',size:'400 × 200 per blok'},
  {id:'gallery_top',label:'Galeri · sebelum daftar karya',href:'/karya#iklan-gallery_top',size:'1200 × 300'},
  {id:'gallery_sidebar',label:'Galeri · sidebar',href:'/karya#iklan-gallery_sidebar',size:'600 × 600'},
  {id:'work_top',label:'Karya peserta · pembuka',href:'/karya',size:'1000 × 400'},

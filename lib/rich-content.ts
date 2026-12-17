@@ -1,0 +1,6 @@
+import sanitize from 'sanitize-html';
+import {editorialBlocks} from './editorial-content';
+export const RICH_PREFIX='<!--bestari-rich-v1-->';
+export function cleanHtml(html:string){return sanitize(html,{allowedTags:['p','br','strong','b','em','i','u','s','strike','h2','h3','h4','h5','h6','blockquote','ul','ol','li','a','span','hr','pre','code','sub','sup'],allowedAttributes:{a:['href','title','target','rel'],'*':['style']},allowedSchemes:['https','http','mailto'],allowedStyles:{'*':{'text-align':[/^(left|center|right|justify)$/],'font-family':[/^(Georgia|Arial|Verdana|Tahoma|monospace|serif|sans-serif)$/],'font-size':[/^(12|14|16|18|20|24|28|32|36)px$/],color:[/^#[0-9a-fA-F]{6}$/] }},transformTags:{a:sanitize.simpleTransform('a',{rel:'noopener noreferrer'})}});}
+export function textHtml(text:string){return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').split(/\n\s*\n/).map(p=>'<p>'+p.replaceAll('\n','<br>')+'</p>').join('');}
+export function visualHtml(body:string){const rich=body.startsWith(RICH_PREFIX);return editorialBlocks(rich?body.slice(RICH_PREFIX.length):body).map(b=>b.type==='image'?textHtml(`[[gambar:${encodeURIComponent(JSON.stringify(b.image))}]]`):rich?cleanHtml(b.text):textHtml(b.text)).join('');}
